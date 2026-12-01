@@ -238,11 +238,12 @@ const A = {
     const g = S.games.find((x) => x.id === ui.gameId);
     const doIt = () => {
       g.bracket = genBracket(g.entrants);
+      if (g.quiz) g.quiz = newQuiz();
       sfxRoll(0.6);
       save();
       toast('대진을 새로 섞었어요');
     };
-    if (Object.keys(g.bracket.winners).length)
+    if (Object.keys(g.bracket.winners).length || Object.keys(g.quiz?.matches || {}).length)
       confirmBox('대진을 다시 섞을까요?', '지금까지 입력한 승패 기록이 사라져요.', '다시 섞기', doIt);
     else doIt();
   },
@@ -269,48 +270,16 @@ const A = {
     ui.draft.mode = el.dataset.v;
     refreshEditor();
   },
-  'd-qcat': (el) => {
-    const d = ui.draft,
-      c = el.dataset.v,
-      i = d.quizCats.indexOf(c);
-    if (i >= 0) d.quizCats.splice(i, 1);
-    else d.quizCats.push(c);
-    refreshEditor();
-  },
-  'd-qcount': (el) => {
-    const d = ui.draft;
-    d.quizCount = Math.min(100, Math.max(1, d.quizCount + +el.dataset.d));
-    refreshEditor();
-  },
-  qOpen: () => qOpen(),
+  qOpen: (el) => qOpen(el.dataset.k),
   qClose: () => qClose(),
+  qDraw: () => qDraw(),
   qBegin: () => qBegin(),
   qHint: () => qHint(),
   qPass: () => qPass(),
   qNext: () => qNext(),
   qUndo: () => qUndo(),
-  qMore: () => qMore(),
-  qCh: (el) => qChallenge(el.dataset.id),
-  qCorrect: () => qCorrect(),
-  qWrong: () => qWrong(),
-  qCancel: () => {
-    curGame().quiz.ch = null;
-    renderQuiz();
-  },
-  qReset: () =>
-    confirmBox(
-      '퀴즈를 처음부터 다시 할까요?',
-      '획득 기록이 모두 지워지고 문제를 새로 뽑아요.',
-      '다시 하기',
-      () => {
-        const g = curGame(),
-          q = g.quiz;
-        g.quiz = newQuiz(q.cats, q.custom, q.count);
-        g.overrides = {};
-        save();
-        toast('문제를 새로 뽑았어요');
-      }
-    ),
+  qBackToLast: () => qBackToLast(),
+  qCh: (el) => qCredit(+el.dataset.i),
   'd-type': (el) => {
     const d = ui.draft;
     if (d.type === el.dataset.v) return;
@@ -365,9 +334,6 @@ const IN = {
   'd-link': (el) => {
     ui.draft.links[+el.dataset.i] = el.value;
   },
-  'd-qcustom': (el) => {
-    ui.draft.quizCustom = el.value;
-  },
 };
 const CH = {
   cfg: (el) => {
@@ -380,12 +346,6 @@ const CH = {
     if (el.value) g.overrides[el.dataset.k] = el.value;
     else delete g.overrides[el.dataset.k];
     save();
-  },
-  'd-qcustom': () => refreshEditor(),
-  'd-qcountv': (el) => {
-    const v = parseInt(el.value, 10);
-    ui.draft.quizCount = isNaN(v) ? 10 : Math.min(100, Math.max(1, v));
-    refreshEditor();
   },
   'd-third': (el) => {
     ui.draft.thirdPlace = el.checked;
@@ -414,44 +374,30 @@ document.addEventListener('keydown', (e) => {
   if ($('#modal').innerHTML) {
     if (e.key === 'Escape') closeModal();
   } else if (ui.quizOpen) {
-    const g = curGame();
-    if (!g || !g.quiz) return;
-    const q = g.quiz,
+    const { rec } = qCtx(),
       k = e.key;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (k === 'Escape') {
-      if (q.ch) {
-        q.ch = null;
-        renderQuiz();
-      } else qClose();
-      return;
-    }
-    if (ui.qIntro) {
+    if (k === 'Escape') return qClose();
+    if (!rec || rec.phase === 'ready') {
       if (k === 'Enter' || e.code === 'Space') {
         e.preventDefault();
-        qBegin();
+        rec ? qBegin() : qDraw();
       }
       return;
     }
-    if (q.finished) return;
-    if (k === 'Enter') {
+    if (rec.phase !== 'play') return;
+    if (k === 'Enter' || k === 'ArrowRight') {
       e.preventDefault();
-      if (q.ch) qCorrect();
-      else if (q.revealed) qNext();
-    } else if (e.code === 'KeyO' || k === 'ㅐ') {
-      if (q.ch) qCorrect();
-    } else if (e.code === 'KeyX' || k === 'ㅌ' || k === 'Backspace') {
-      e.preventDefault();
-      if (q.ch) qWrong();
-    } else if (e.code === 'KeyH' || k === 'ㅗ') {
-      if (!q.ch) qHint();
-    } else if (e.code === 'KeyP' || k === 'ㅔ') {
-      if (!q.ch) qPass();
-    } else if (k === 'ArrowRight') {
       qNext();
-    } else if (/^[0-9]$/.test(k)) {
-      const id = g.entrants[(+k + 9) % 10];
-      if (id) qChallenge(id);
+    } else if (k === 'Backspace') {
+      e.preventDefault();
+      qUndo();
+    } else if (e.code === 'KeyH' || k === 'ㅗ') {
+      qHint();
+    } else if (e.code === 'KeyP' || k === 'ㅔ') {
+      qPass();
+    } else if (k === '1' || k === '2') {
+      qCredit(+k - 1);
     }
     return;
   }

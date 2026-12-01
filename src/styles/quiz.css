@@ -1,4 +1,4 @@
-/* 초성퀴즈(간식 게임) 진행 화면 */
+/* 초성퀴즈(워크샵 대전) 진행 화면 */
 body.noscroll {
   overflow: hidden;
 }
@@ -184,9 +184,6 @@ body.noscroll {
 .stamp.o {
   color: #40c057;
 }
-.stamp.x {
-  color: #fa5252;
-}
 @keyframes stamp {
   0% {
     transform: translate(-50%, -50%) scale(2.6) rotate(-14deg);
@@ -204,23 +201,31 @@ body.noscroll {
     opacity: 0;
   }
 }
-.qz-status {
-  min-height: 44px;
-  font-size: 28px;
+.qz-vs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: clamp(30px, 5vw, 60px);
 }
-.qz-ch {
-  background: #ff5c8a;
-  color: #fff;
-  border: 3px solid #1b1b1b;
-  border-radius: 14px;
-  padding: 4px 18px;
-  box-shadow: 4px 4px 0 #1b1b1b;
-  display: inline-block;
-  animation: bump 0.45s;
+.qz-vs b {
+  color: #e8396b;
+  -webkit-text-stroke: 2px #1b1b1b;
 }
-.qz-wait {
-  opacity: 0.75;
-  font-size: 22px;
+.qz-roulette.spin {
+  opacity: 0.85;
+  filter: blur(1px);
+}
+.pl.used {
+  opacity: 0.4;
+  text-decoration: line-through;
+  box-shadow: none;
+}
+.qz-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: min(900px, 92vw);
 }
 .qz-ctrl {
   display: flex;
@@ -354,16 +359,14 @@ button.pl:hover {
   background: #ff5c8a;
   color: #fff;
   transform: translateY(-4px);
+  animation: bump 0.45s;
 }
 .pl:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.pl.won {
-  background: #e9ecef;
-  box-shadow: none;
-  border-style: dashed;
-  color: #666;
+.pl.ch:disabled {
+  opacity: 1;
 }
 .pl .key {
   font:
@@ -375,14 +378,17 @@ button.pl:hover {
   border-radius: 6px;
   padding: 2px 6px;
 }
-.pl .pw {
-  font-size: 13px;
-  background: #fa5252;
-  color: #fff;
-  border-radius: 7px;
-  padding: 2px 6px;
+.pl .sc,
+.qz-rrow .sc {
+  min-width: 28px;
+  text-align: center;
+  font-size: 16px;
+  background: #1b1b1b;
+  color: #ffd43b;
+  border-radius: 8px;
+  padding: 2px 8px;
 }
-.pl .pm {
+.qz-rrow .sc {
   font-size: 20px;
 }
 @keyframes bump {

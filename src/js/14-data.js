@@ -20,22 +20,6 @@ $('#importFile').addEventListener('change', (e) => {
       if (!Array.isArray(d.participants)) throw 0;
       S = Object.assign(defaultState(), d);
       S.draw = Object.assign(defaultState().draw, d.draw || {});
-      S.games.forEach((g) => {
-        if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
-        g.links = g.links || [];
-        if (g.quiz === undefined) g.quiz = null;
-        if (g.quiz && !g.quiz.winners)
-          Object.assign(g.quiz, {
-            idx: 0,
-            revealed: false,
-            hint: 0,
-            finished: false,
-            winners: [],
-            wrongs: {},
-            noWin: [],
-            ch: null,
-          });
-      });
       ui.ladder = null;
       ui.gameId = null;
       upgradeQuizzes();

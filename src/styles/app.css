@@ -833,6 +833,10 @@ button.chip:hover {
 .mrow + .mrow {
   border-top: 1px solid var(--g200);
 }
+.match .mquiz {
+  width: 100%;
+  border-radius: 0;
+}
 .mrow .nm {
   flex: 1;
   overflow: hidden;

@@ -843,6 +843,10 @@ button.chip:hover {
 .mrow + .mrow {
   border-top: 1px solid var(--g200);
 }
+.match .mquiz {
+  width: 100%;
+  border-radius: 0;
+}
 .mrow .nm {
   flex: 1;
   overflow: hidden;
@@ -1145,7 +1149,7 @@ table.t td.b {
 }
 
 /* ===== quiz.css ===== */
-/* 초성퀴즈(간식 게임) 진행 화면 */
+/* 초성퀴즈(워크샵 대전) 진행 화면 */
 body.noscroll {
   overflow: hidden;
 }
@@ -1331,9 +1335,6 @@ body.noscroll {
 .stamp.o {
   color: #40c057;
 }
-.stamp.x {
-  color: #fa5252;
-}
 @keyframes stamp {
   0% {
     transform: translate(-50%, -50%) scale(2.6) rotate(-14deg);
@@ -1351,23 +1352,31 @@ body.noscroll {
     opacity: 0;
   }
 }
-.qz-status {
-  min-height: 44px;
-  font-size: 28px;
+.qz-vs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: clamp(30px, 5vw, 60px);
 }
-.qz-ch {
-  background: #ff5c8a;
-  color: #fff;
-  border: 3px solid #1b1b1b;
-  border-radius: 14px;
-  padding: 4px 18px;
-  box-shadow: 4px 4px 0 #1b1b1b;
-  display: inline-block;
-  animation: bump 0.45s;
+.qz-vs b {
+  color: #e8396b;
+  -webkit-text-stroke: 2px #1b1b1b;
 }
-.qz-wait {
-  opacity: 0.75;
-  font-size: 22px;
+.qz-roulette.spin {
+  opacity: 0.85;
+  filter: blur(1px);
+}
+.pl.used {
+  opacity: 0.4;
+  text-decoration: line-through;
+  box-shadow: none;
+}
+.qz-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: min(900px, 92vw);
 }
 .qz-ctrl {
   display: flex;
@@ -1501,16 +1510,14 @@ button.pl:hover {
   background: #ff5c8a;
   color: #fff;
   transform: translateY(-4px);
+  animation: bump 0.45s;
 }
 .pl:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.pl.won {
-  background: #e9ecef;
-  box-shadow: none;
-  border-style: dashed;
-  color: #666;
+.pl.ch:disabled {
+  opacity: 1;
 }
 .pl .key {
   font:
@@ -1522,14 +1529,17 @@ button.pl:hover {
   border-radius: 6px;
   padding: 2px 6px;
 }
-.pl .pw {
-  font-size: 13px;
-  background: #fa5252;
-  color: #fff;
-  border-radius: 7px;
-  padding: 2px 6px;
+.pl .sc,
+.qz-rrow .sc {
+  min-width: 28px;
+  text-align: center;
+  font-size: 16px;
+  background: #1b1b1b;
+  color: #ffd43b;
+  border-radius: 8px;
+  padding: 2px 8px;
 }
-.pl .pm {
+.qz-rrow .sc {
   font-size: 20px;
 }
 @keyframes bump {
@@ -1772,37 +1782,16 @@ function persist() {
 }
 let S = Object.assign(defaultState(), load() || {});
 S.draw = Object.assign(defaultState().draw, S.draw || {});
-S.games.forEach((g) => {
-  if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
-  g.links = g.links || [];
-  if (g.quiz === undefined) g.quiz = null;
-  if (g.quiz && !g.quiz.winners)
-    Object.assign(g.quiz, {
-      idx: 0,
-      revealed: false,
-      hint: 0,
-      finished: false,
-      winners: [],
-      wrongs: {},
-      noWin: [],
-      ch: null,
-    });
-});
+// 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작해요.
 function upgradeQuizzes() {
   S.games.forEach((g) => {
-    const q = g.quiz;
-    if (!q) return;
-    const cu = new Set(parseCustom(q.custom).map((x) => x.a));
-    if (
-      q.qs.some((x) => qLen(x.a) < QUIZ_MIN || (!cu.has(x.a) && !(QUIZ_BANK[x.c] || []).includes(x.a))) &&
-      !q.winners.length &&
-      q.idx === 0 &&
-      !q.revealed
-    ) {
-      let cats = q.cats.filter((c) => QUIZ_BANK[c]);
-      if (!cats.length && !parseCustom(q.custom).length) cats = Object.keys(QUIZ_BANK);
-      Object.assign(q, newQuiz(cats, q.custom, q.count));
-    }
+    if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
+    g.links = g.links || [];
+    if (g.mode !== 'quiz') return void (g.quiz = null);
+    if (g.quiz?.matches && g.bracket) return;
+    g.bracket = g.entrants.length >= 2 ? genBracket(g.entrants) : null;
+    g.quiz = newQuiz();
+    g.overrides = {};
   });
 }
 const ui = {
@@ -1815,7 +1804,8 @@ const ui = {
   quizOpen: false,
   qAnim: false,
   qStamp: null,
-  qIntro: false,
+  qKey: null,
+  qSpin: false,
 };
 function save() {
   persist();
@@ -2553,94 +2543,40 @@ async function runAll() {
 
 /* ===== 11-quiz-bank.js ===== */
 /* ---------- 초성퀴즈 문제 은행 ----------
-   분야를 추가하려면 QUIZ_BANK에 '분야명':['정답1','정답2',...] 형태로 넣으세요.
-   정답은 띄어쓰기를 빼고 QUIZ_MIN(10)글자 이상이어야 하며, 짧은 문제는 자동으로 빠져요. */
-const QUIZ_MIN = 10;
-const qLen = (a) => [...String(a).replace(/\s/g, '')].length;
+   분야마다 10문제짜리 세트를 3개씩 둬요. 경기 하나가 세트 하나를 써요.
+   분야를 추가하려면 '분야명': [[세트1 10개], [세트2 10개], [세트3 10개]] 형태로 넣으세요. */
 const QUIZ_BANK = {
-  속담: [
-    '가는 말이 고와야 오는 말이 곱다',
-    '낮말은 새가 듣고 밤말은 쥐가 듣는다',
-    '원숭이도 나무에서 떨어진다',
-    '벼는 익을수록 고개를 숙인다',
-    '고래 싸움에 새우 등 터진다',
-    '하늘이 무너져도 솟아날 구멍이 있다',
-    '열 번 찍어 안 넘어가는 나무 없다',
-    '아니 땐 굴뚝에 연기 날까',
-    '오르지 못할 나무는 쳐다보지도 마라',
-    '가랑비에 옷 젖는 줄 모른다',
-    '돌다리도 두들겨 보고 건너라',
-    '말 한마디로 천 냥 빚을 갚는다',
-    '지렁이도 밟으면 꿈틀한다',
-    '호랑이도 제 말 하면 온다',
-    '윗물이 맑아야 아랫물이 맑다',
-    '될성부른 나무는 떡잎부터 알아본다',
-    '사공이 많으면 배가 산으로 간다',
-    '콩 심은 데 콩 나고 팥 심은 데 팥 난다',
-    '낫 놓고 기역 자도 모른다',
-    '개구리 올챙이 적 생각 못 한다',
-    '믿는 도끼에 발등 찍힌다',
-    '호랑이 굴에 가야 호랑이 새끼를 잡는다',
-    '웃는 얼굴에 침 못 뱉는다',
-    '뛰는 놈 위에 나는 놈 있다',
-    '구슬이 서 말이라도 꿰어야 보배',
+  과자: [
+    ['새우깡', '꼬깔콘', '포카칩', '홈런볼', '빼빼로', '초코파이', '오징어땅콩', '맛동산', '꿀꽈배기', '칸쵸'],
+    ['양파링', '고래밥', '꼬북칩', '바나나킥', '죠리퐁', '에이스', '사또밥', '알새우칩', '허니버터칩', '쿠크다스'],
+    ['와클', '투니스', '감자깡', '자갈치', '버터링', '오예스', '후렌치파이', '엄마손파이', '꼬북칩 초코츄러스맛', '마켓오 리얼브라우니'],
+  ],
+  라면: [
+    ['신라면', '진라면', '안성탕면', '너구리', '짜파게티', '삼양라면', '열라면', '육개장', '팔도비빔면', '불닭볶음면'],
+    ['참깨라면', '사리곰탕면', '왕뚜껑', '김치사발면', '오징어짬뽕', '스낵면', '진짬뽕', '짜왕', '꼬꼬면', '튀김우동'],
+    ['나가사끼짬뽕', '신라면 블랙', '신라면 건면', '앵그리 너구리', '까르보불닭볶음면', '육개장 사발면', '진진짜라', '라면왕 김통깨', '틈새라면', '짜장범벅'],
+  ],
+  아이스크림: [
+    ['메로나', '붕어싸만코', '월드콘', '부라보콘', '비비빅', '죠스바', '스크류바', '수박바', '돼지바', '빵빠레'],
+    ['누가바', '바밤바', '빠삐코', '쌍쌍바', '뽕따', '탱크보이', '설레임', '폴라포', '구구콘', '엑셀런트'],
+    ['거북알', '체리마루', '캔디바', '아맛나', '옥동자', '와일드바디', '찰떡아이스', '투게더', '슈퍼콘', '더위사냥'],
+  ],
+  치킨: [
+    ['후라이드치킨', '양념치킨', '간장치킨', '파닭', '반반치킨', '순살치킨', '닭강정', '치킨너겟', '마늘치킨', '깐풍치킨'],
+    ['허니콤보', '레드콤보', '뿌링클', '맛초킹', '황금올리브치킨', '고추바사삭', '갈비천왕', '볼케이노', '스노윙치킨', '슈프림양념치킨'],
+    ['자메이카 통다리구이', '오리엔탈파닭', '블랙알리오', '골드킹', '치즐링', '시크릿양념치킨', '숯불양념구이', '땡초치킨', '교촌오리지날', '핫후라이드치킨'],
   ],
   '영화 제목': [
-    '센과 치히로의 행방불명',
-    '해리 포터와 마법사의 돌',
-    '해리 포터와 아즈카반의 죄수',
-    '해리 포터와 불사조 기사단',
-    '해리 포터와 죽음의 성물',
-    '반지의 제왕 반지 원정대',
-    '캐리비안의 해적 블랙펄의 저주',
-    '미션 임파서블 고스트 프로토콜',
-    '미션 임파서블 데드 레코닝',
-    '트랜스포머 패자의 역습',
-    '신비한 동물들과 그린델왈드의 범죄',
-    '벤자민 버튼의 시간은 거꾸로 간다',
-    '그 시절 우리가 좋아했던 소녀',
-    '좋은 놈 나쁜 놈 이상한 놈',
-    '범죄와의 전쟁 나쁜 놈들 전성시대',
-    '나니아 연대기 사자와 마녀와 옷장',
-    '월터의 상상은 현실이 된다',
-    '블랙 팬서 와칸다 포에버',
-    '닥터 스트레인지 대혼돈의 멀티버스',
-    '캡틴 아메리카 윈터 솔져',
-    '백설공주와 일곱 난쟁이',
-    '귀멸의 칼날 무한열차편',
-    '킹스맨 시크릿 에이전트',
-    '신비한 동물들과 덤블도어의 비밀',
-    '어벤져스 에이지 오브 울트론',
-    '스파이더맨 어크로스 더 유니버스',
-    '인디아나 존스와 운명의 다이얼',
+    ['기생충', '극한직업', '부산행', '명량', '베테랑', '범죄도시', '국제시장', '서울의 봄', '파묘', '왕의 남자'],
+    ['겨울왕국', '어벤져스 엔드게임', '타이타닉', '아바타', '인터스텔라', '해리 포터와 마법사의 돌', '센과 치히로의 행방불명', '하울의 움직이는 성', '찰리와 초콜릿 공장', '쇼생크 탈출'],
+    ['좋은 놈 나쁜 놈 이상한 놈', '범죄와의 전쟁 나쁜 놈들 전성시대', '벤자민 버튼의 시간은 거꾸로 간다', '그 시절 우리가 좋아했던 소녀', '월터의 상상은 현실이 된다', '나니아 연대기 사자와 마녀와 옷장', '닥터 스트레인지 대혼돈의 멀티버스', '캐리비안의 해적 블랙펄의 저주', '미션 임파서블 고스트 프로토콜', '너의 췌장을 먹고 싶어'],
   ],
-  '드라마·예능 제목': [
-    '하늘에서 내리는 일억개의 별',
-    '그녀는 거짓말을 너무 사랑해',
-    '사랑은 뷰티풀 인생은 원더풀',
-    '기상청 사람들 사내연애 잔혹사',
-    '내일 지구가 망해버렸으면 좋겠어',
-    '불후의 명곡 전설을 노래하다',
-    '알아두면 쓸데없는 신비한 잡학사전',
-    '흑백요리사 요리 계급 전쟁',
-    '놀라운 토요일 도레미 마켓',
-    '대국민 토크쇼 안녕하세요',
-    '꼬리에 꼬리를 무는 그날 이야기',
-  ],
-  '책 제목': [
-    '죽고 싶지만 떡볶이는 먹고 싶어',
-    '우리가 빛의 속도로 갈 수 없다면',
-    '하마터면 열심히 살 뻔했다',
-    '지적 대화를 위한 넓고 얕은 지식',
-    '곰돌이 푸 행복한 일은 매일 있어',
-    '물고기는 존재하지 않는다',
-    '기분이 태도가 되지 말자',
-    '나는 오늘도 경제적 자유를 꿈꾼다',
-    '언젠가 우리가 같은 별을 바라본다면',
-    '멈추면 비로소 보이는 것들',
+  '노래 제목': [
+    ['강남스타일', '벚꽃 엔딩', '좋은 날', '거짓말', '소원을 말해봐', '소주 한 잔', '내 나이가 어때서', '아로하', '응급실', '사랑을 했다'],
+    ['밤양갱', '첫눈처럼 너에게 가겠다', '너의 의미', '걱정말아요 그대', '붉은 노을', '애상', '아파트', '취중진담', '여수 밤바다', '마지막처럼'],
+    ['서른 즈음에', '너에게 난 나에게 넌', '어떻게 사랑이 그래요', '내 사랑 내 곁에', '사랑은 늘 도망가', '이제 나만 믿어요', '다시 만난 세계', '빨간 맛', '나는 나비', '그대에게'],
   ],
 };
-for (const k in QUIZ_BANK) QUIZ_BANK[k] = QUIZ_BANK[k].filter((a) => qLen(a) >= QUIZ_MIN);
 
 /* ===== 12-games.js ===== */
 /* ---------- 게임 ---------- */
@@ -2675,16 +2611,13 @@ function prizeHTML(g, i, fallback = '상품 미정') {
     ? `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}<span class="ext" aria-hidden="true">↗</span></a>`
     : t;
 }
+const usesBracket = (mode) => mode === 'bracket' || mode === 'quiz';
+const roundName = (c) => (c === 1 ? '결승' : c === 2 ? '준결승' : `${c * 2}강`);
 function gameStatus(g) {
-  if (g.mode === 'quiz' && g.quiz) {
-    const q = g.quiz;
-    if (q.finished) return 'done';
-    if (q.idx > 0 || q.winners.length || q.revealed) return 'live';
-  }
   const rk = finalRanks(g);
   if ((rk[1] || []).length) return 'done';
-  if (g.mode === 'bracket' && g.bracket && Object.keys(g.bracket.winners).length) return 'live';
-
+  if (g.bracket && Object.keys(g.bracket.winners).length) return 'live';
+  if (g.quiz && Object.keys(g.quiz.matches).length) return 'live';
   if (Object.keys(g.overrides || {}).length) return 'live';
   return 'wait';
 }
@@ -2756,12 +2689,7 @@ function bracketData(g) {
   return { rounds, third };
 }
 function autoRanks(g) {
-  if (g.mode === 'quiz') {
-    const R = {};
-    (g.quiz?.winners || []).forEach((w, i) => (R[i + 1] = [w.id]));
-    return R;
-  }
-  if (g.mode !== 'bracket') return {};
+  if (!usesBracket(g.mode)) return {};
   const bd = bracketData(g);
   if (!bd) return {};
   const fin = bd.rounds[bd.rounds.length - 1][0],
@@ -2800,7 +2728,7 @@ function vGames() {
      ? `<div class="grid">${S.games
          .map((g) => {
            const rk = finalRanks(g);
-           return `<div class="gcard" role="button" tabindex="0" data-a="openGame" data-id="${g.id}"><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="gname">${esc(g.name)}</div><div class="sub" style="margin:0">🏆 ${(rk[1] || []).length ? esc(entName(g, rk[1][0])) : '우승자 미정'}</div><div class="sub" style="margin:0;font-size:14px">${MODES[g.mode]} · 상품 ${g.prizes.length}개 · 참가 ${g.entrants.length}${g.type === 'team' ? '팀' : '명'}${g.mode === 'quiz' && g.quiz ? ` · ${g.quiz.qs.length}문제` : ''}</div></div>`;
+           return `<div class="gcard" role="button" tabindex="0" data-a="openGame" data-id="${g.id}"><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="gname">${esc(g.name)}</div><div class="sub" style="margin:0">🏆 ${(rk[1] || []).length ? esc(entName(g, rk[1][0])) : '우승자 미정'}</div><div class="sub" style="margin:0;font-size:14px">${MODES[g.mode]} · 상품 ${g.prizes.length}개 · 참가 ${g.entrants.length}${g.type === 'team' ? '팀' : '명'}</div></div>`;
          })
          .join('')}</div>`
      : `<div class="card empty-state"><div class="em">🎯</div><div class="h2" style="color:var(--g900)">첫 게임을 등록해보세요</div><div class="sub">토너먼트, 초성퀴즈, 직접 순위 중에서 골라 진행할 수 있어요.</div><button class="btn" style="margin-top:18px" data-a="newGame">＋ 게임 추가</button></div>`
@@ -2813,13 +2741,12 @@ function vGameDetail(g) {
   const opts = g.entrants.map((id) => `<option value="${id}">${esc(entName(g, id))}</option>`).join('');
   const subMsg = {
     bracket: '대진표 결과로 자동 채워져요. 필요하면 직접 지정할 수 있어요.',
-    quiz: '정답을 맞힌 순서대로 자동 채워져요. 필요하면 직접 지정할 수 있어요.',
+    quiz: '대진표 결과로 자동 채워져요. 필요하면 직접 지정할 수 있어요.',
     manual: '순위를 직접 골라주세요.',
   }[g.mode];
   let h = `<button class="back" data-a="back">‹ 게임 목록</button>
  <div class="card"><div class="row between"><div><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="h1" style="margin-top:8px">${esc(g.name)}</div><div class="sub">${MODES[g.mode]} · 참가 ${g.entrants.length}${unit}</div></div>
  <div class="row"><button class="btn sm gray" data-a="editGame">수정</button><button class="btn sm red" data-a="delGame">삭제</button></div></div></div>`;
-  if (g.mode === 'quiz' && g.quiz) h += quizCard(g);
   h += `<div class="card"><div class="h2">순위 · 상품</div><div class="sub">${subMsg}</div><div style="margin-top:10px">`;
   if (!g.prizes.length) h += '<div class="sub">등록된 상품이 없어요. 수정에서 추가해주세요.</div>';
   g.prizes.forEach((p, i) => {
@@ -2829,33 +2756,35 @@ function vGameDetail(g) {
   <select class="field" data-in="override" data-k="${k}" aria-label="${k}등 직접 지정"><option value="">${g.mode === 'manual' ? '선택' : '자동'}</option>${opts}</select></div>`;
   });
   h += `</div></div>`;
-  if (g.mode === 'bracket' && g.bracket) {
+  if (usesBracket(g.mode) && g.bracket) {
     const bd = bracketData(g);
-    h += `<div class="card"><div class="row between"><div><div class="h2">대진표</div><div class="sub">이긴 쪽 이름을 누르면 다음 라운드로 올라가요. 다시 누르면 취소돼요.</div></div><button class="btn sm gray" data-a="reshuffle">🔀 대진 다시 섞기</button></div>
+    const hint =
+      g.mode === 'quiz'
+        ? '경기의 ▶ 퀴즈 대결을 눌러 진행해요. 이긴 팀은 자동으로 올라가요. 이름을 눌러 직접 정할 수도 있어요.'
+        : '이긴 쪽 이름을 누르면 다음 라운드로 올라가요. 다시 누르면 취소돼요.';
+    h += `<div class="card"><div class="row between"><div><div class="h2">대진표</div><div class="sub">${hint}</div></div><button class="btn sm gray" data-a="reshuffle">🔀 대진 다시 섞기</button></div>
   <div class="bracket">${bd.rounds
-    .map((ms) => {
-      const c = ms.length;
-      const t = c === 1 ? '결승' : c === 2 ? '준결승' : `${c * 2}강`;
-      return `<div class="bround"><div class="bround-t">${t}</div><div class="bmatches">${ms.map((m) => matchHTML(g, m)).join('')}</div></div>`;
-    })
+    .map(
+      (ms) =>
+        `<div class="bround"><div class="bround-t">${roundName(ms.length)}</div><div class="bmatches">${ms.map((m) => matchHTML(g, m)).join('')}</div></div>`
+    )
     .join('')}</div>
   ${bd.third ? `<div class="third"><div class="bround-t" style="text-align:left">3·4위전</div>${matchHTML(g, bd.third)}</div>` : ''}</div>`;
+    if (g.mode === 'quiz') h += quizLogCard(g, bd);
   }
   return h;
 }
-function quizCard(g) {
-  const q = g.quiz,
-    target = quizTarget(g),
-    started = q.idx > 0 || q.winners.length || q.revealed;
-  const wr = Object.entries(q.wrongs)
-    .filter(([, n]) => n)
-    .sort((a, b) => b[1] - a[1]);
-  return `<div class="card"><div class="row between"><div><div class="h2">초성퀴즈 · 간식 게임</div><div class="sub">${q.finished ? '퀴즈가 끝났어요.' : `맞힌 순서대로 상품을 가져가고 빠져요 · ${target}명(팀)이 나올 때까지 · ${started ? `${q.idx + 1}번 문제 진행 중` : '아직 시작 전'}`}</div></div>
- <div class="row"><button class="btn" data-a="qOpen">${q.finished ? '🏆 결과 화면' : started ? '▶ 이어하기' : '▶ 퀴즈 시작'}</button><button class="btn sm gray" data-a="qReset">처음부터 다시</button></div></div>
- <div class="label">획득 현황 <span style="color:var(--blue)">${q.winners.length}/${target}</span></div>
- ${q.winners.length ? `<div class="chips">${q.winners.map((w, i) => `<span class="chip">${medal(i + 1)} <b>${esc(entName(g, w.id))}</b><small>${w.qi + 1}번 문제</small></span>`).join('')}</div>` : '<div class="sub" style="margin:0">아직 정답자가 없어요</div>'}
- ${wr.length ? `<div class="label">땡 기록</div><div class="chips">${wr.map(([id, n]) => `<span class="chip">${esc(entName(g, id))} <small>땡×${n}</small></span>`).join('')}</div>` : ''}
- <details class="qlist"><summary>문제와 정답 보기 (진행자용)</summary><ol>${q.qs.map((x, i) => `<li class="${i === q.idx && !q.finished ? 'cur' : ''}"><b>${esc(cho(x.a))}</b> → ${esc(x.a)} <span class="badge">${esc(x.c)}</span></li>`).join('')}</ol></details></div>`;
+function quizLogCard(g, bd) {
+  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
+  const left = Object.keys(QUIZ_BANK).filter((c) => !Object.values(g.quiz.matches).some((r) => r.cat === c));
+  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map(esc).join(', ') : '없음 (이제부터는 안 쓴 세트로 다시 나와요)'}</div>
+ ${ms
+   .map((m) => {
+     const r = matchRecord(g, m),
+       s = matchScore(r);
+     return `<details class="qlist"><summary><b>${esc(matchLabel(g, m.key))}</b> ${esc(entName(g, m.a))} ${s[0]} : ${s[1]} ${esc(entName(g, m.b))} <span class="badge">${esc(r.cat)} ${r.set + 1}세트</span>${r.phase === 'done' ? '' : ' <span class="badge red">진행 중</span>'}</summary><ol>${r.qs.map((a, i) => `<li class="${i === r.idx && r.phase === 'play' ? 'cur' : ''}"><b>${esc(cho(a))}</b> → ${esc(a)}</li>`).join('')}</ol></details>`;
+   })
+   .join('')}</div>`;
 }
 function matchHTML(g, m) {
   const row = (v) => {
@@ -2867,71 +2796,18 @@ function matchHTML(g, m) {
       ? `<button class="mrow ${cls}" data-a="pick" data-k="${m.key}" data-id="${v}"><span class="nm">${esc(entName(g, v))}</span>${m.w === v ? '✓' : ''}</button>`
       : `<div class="mrow ${m.w === v ? 'win' : ''}"><span class="nm">${esc(entName(g, v))}</span>${m.bye && m.w === v ? '<small>부전승</small>' : ''}</div>`;
   };
-  return `<div class="match">${row(m.a)}${row(m.b)}</div>`;
+  let quiz = '';
+  if (g.mode === 'quiz' && typeof m.a === 'string' && typeof m.b === 'string') {
+    const r = matchRecord(g, m),
+      s = r && matchScore(r);
+    const label = !r ? '▶ 퀴즈 대결' : r.phase === 'done' ? `${r.cat} ${s[0]} : ${s[1]}` : `▶ 이어하기 · ${r.cat}`;
+    quiz = `<button class="btn sm ${r?.phase === 'done' ? 'gray' : ''} mquiz" data-a="qOpen" data-k="${m.key}">${esc(label)}</button>`;
+  }
+  return `<div class="match">${row(m.a)}${row(m.b)}${quiz}</div>`;
 }
-
-/* 초성퀴즈 문제 만들기 */
-function parseCustomAll(t) {
-  return (t || '')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => {
-      const [a, c] = l.split('/').map((x) => x.trim());
-      return { a, c: c || '직접 입력' };
-    })
-    .filter((x) => x.a);
-}
-function parseCustom(t) {
-  return parseCustomAll(t).filter((x) => qLen(x.a) >= QUIZ_MIN);
-}
-function quizPoolSize(d) {
-  return parseCustom(d.quizCustom).length + d.quizCats.reduce((s, c) => s + (QUIZ_BANK[c] || []).length, 0);
-}
-function genQuestions(cats, custom, count) {
-  cats = cats.filter((c) => QUIZ_BANK[c]);
-  const cu = shuffle(parseCustom(custom)),
-    bank = shuffle(cats.flatMap((c) => (QUIZ_BANK[c] || []).map((a) => ({ a, c }))));
-  return shuffle([...cu, ...bank].slice(0, count));
-}
-function newQuiz(cats, custom, count) {
-  return {
-    cats: cats.slice(),
-    custom,
-    count,
-    qs: genQuestions(cats, custom, count),
-    idx: 0,
-    revealed: false,
-    hint: 0,
-    finished: false,
-    winners: [],
-    wrongs: {},
-    noWin: [],
-    ch: null,
-  };
-}
+const newQuiz = () => ({ matches: {} });
 
 /* 게임 편집 */
-function quizEditorHTML(d) {
-  const pool = quizPoolSize(d);
-  return `<div class="label">문제 분야 <span class="lsub">여러 개 고를 수 있어요</span></div>
- <div class="chips">${Object.keys(QUIZ_BANK)
-   .map(
-     (c) =>
-       `<button class="chip ${d.quizCats.includes(c) ? 'on' : ''}" data-a="d-qcat" data-v="${esc(c)}">${esc(c)} <small>${QUIZ_BANK[c].length}</small></button>`
-   )
-   .join('')}</div>
- <div class="label">직접 문제 넣기 <span class="lsub">한 줄에 하나 · 띄어쓰기 빼고 10글자 이상 · "정답 / 분야"로 쓰면 분야도 보여줘요</span></div>
- <textarea class="field" rows="3" data-in="d-qcustom" placeholder="우리팀화이팅&#10;김부장님 / 사내 퀴즈">${esc(d.quizCustom)}</textarea>
- <div class="row" style="gap:16px;align-items:flex-end"><div><div class="label">문제 수</div><div class="stepper"><button data-a="d-qcount" data-d="-5" aria-label="문제 수 줄이기">−</button><input data-in="d-qcountv" value="${d.quizCount}" inputmode="numeric" aria-label="문제 수"><button data-a="d-qcount" data-d="5" aria-label="문제 수 늘리기">+</button></div></div>
- </div>
- ${(() => {
-   const short = parseCustomAll(d.quizCustom).length - parseCustom(d.quizCustom).length;
-   return short
-     ? `<div class="notice warn">⚠️ 직접 넣은 문제 중 ${short}개는 10글자가 안 돼서 빠져요</div>`
-     : '';
- })()}<div class="notice ${pool ? 'info' : 'warn'}">${pool ? `모든 정답은 띄어쓰기 빼고 10글자 이상이에요 · 후보 ${pool}개 중 ${Math.min(d.quizCount, pool)}문제 출제 · 상품 수만큼 정답자가 나오면 끝나요` : '⚠️ 분야를 고르거나 10글자 이상 문제를 직접 넣어주세요'}</div>`;
-}
 function editorHTML() {
   const d = ui.draft,
     all = allEntrants(d.type),
@@ -2945,9 +2821,8 @@ function editorHTML() {
  <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
    .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
    .join('')}</div>
- <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: '간식 게임처럼 초성을 보고 먼저 맞힌 순서대로 1등부터 상품을 가져가고 빠져요. 제한 시간은 없어요.', manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
- ${d.mode === 'bracket' ? `<label class="toggle-row"><span>3·4위전 하기</span><input type="checkbox" class="sw" data-in="d-third" ${d.thirdPlace ? 'checked' : ''}></label>` : ''}
- ${d.mode === 'quiz' ? quizEditorHTML(d) : ''}
+ <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑아 10문제를 풀고, 더 많이 맞힌 팀이 올라가요. 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
+ ${usesBracket(d.mode) ? `<label class="toggle-row"><span>3·4위전 하기</span><input type="checkbox" class="sw" data-in="d-third" ${d.thirdPlace ? 'checked' : ''}></label>` : ''}
  <div class="label">상품 <span class="lsub">링크는 선택이에요</span></div>${d.prizes.map((p, i) => `<div class="prize-row"><span class="prk">${i + 1}등</span><div class="pin"><input class="field" data-in="d-prize" data-i="${i}" value="${esc(p)}" placeholder="상품명 (예: 무선 이어폰)" maxlength="30"><input class="field link" data-in="d-link" data-i="${i}" value="${esc(d.links[i] || '')}" placeholder="🔗 상품 링크 (선택)" inputmode="url" maxlength="500"></div><button class="icon-btn" data-a="d-prizeDel" data-i="${i}" aria-label="${i + 1}등 삭제">✕</button></div>`).join('')}
  <button class="btn sm sec" data-a="d-prizeAdd">＋ 등수 추가</button>
  <div class="label">참가 ${d.type === 'team' ? '팀' : '자'} <span style="color:var(--blue)">${sel.size}/${all.length}${unit}</span><button class="ghost-btn" style="margin-left:auto" data-a="d-all">${sel.size === all.length ? '전체 해제' : '전체 선택'}</button></div>
@@ -2965,9 +2840,6 @@ function openEditor(g) {
         links: g.prizes.map((_, i) => (g.links || [])[i] || ''),
         thirdPlace: !!g.thirdPlace,
         entrants: g.entrants.slice(),
-        quizCats: g.quiz ? g.quiz.cats.filter((c) => QUIZ_BANK[c]) : Object.keys(QUIZ_BANK),
-        quizCustom: g.quiz ? g.quiz.custom : '',
-        quizCount: g.quiz ? g.quiz.count : 15,
       }
     : {
         id: null,
@@ -2978,9 +2850,6 @@ function openEditor(g) {
         links: ['', '', ''],
         thirdPlace: false,
         entrants: allEntrants('individual'),
-        quizCats: Object.keys(QUIZ_BANK),
-        quizCustom: '',
-        quizCount: 15,
       };
   openModal(editorHTML());
 }
@@ -3000,9 +2869,7 @@ function saveGame() {
   if (!d.name.trim()) return toast('게임 이름을 입력해주세요');
   if (d.type === 'team' && !S.teams.length) return toast('팀전은 조편성을 먼저 해주세요');
   if (!d.entrants.length) return toast('참가자를 선택해주세요');
-  if (d.mode === 'bracket' && d.entrants.length < 2) return toast('대진표는 2명(팀) 이상이 필요해요');
-  if (d.mode === 'quiz' && !quizPoolSize(d))
-    return toast('분야를 고르거나 10글자 이상 문제를 직접 넣어주세요');
+  if (usesBracket(d.mode) && d.entrants.length < 2) return toast('대진표는 2명(팀) 이상이 필요해요');
   const badLink = d.links.findIndex((u) => u.trim() && !safeUrl(u));
   if (badLink >= 0) return toast(`${badLink + 1}등 상품 링크 주소를 확인해주세요`);
   let g = S.games.find((x) => x.id === d.id);
@@ -3015,28 +2882,14 @@ function saveGame() {
     !isNew && g.type === d.type && [...g.entrants].sort().join() === [...d.entrants].sort().join();
   const modeChanged = g.mode !== d.mode;
   let msg = isNew ? '게임을 등록했어요' : '저장했어요';
-  if (d.mode === 'bracket') {
+  if (usesBracket(d.mode)) {
     if (!g.bracket || !sameEnt || modeChanged) {
       g.bracket = genBracket(d.entrants);
+      g.quiz = null;
       if (!isNew) msg = '대진표를 새로 만들었어요';
     }
   } else g.bracket = null;
-  if (d.mode === 'quiz') {
-    const q = g.quiz;
-    const same =
-      q &&
-      !modeChanged &&
-      q.cats.join() === d.quizCats.join() &&
-      q.custom === d.quizCustom &&
-      q.count === d.quizCount;
-    if (!same) {
-      g.quiz = newQuiz(d.quizCats, d.quizCustom, d.quizCount);
-      if (!isNew) msg = '문제를 새로 뽑았어요';
-    } else if (!sameEnt) {
-      Object.assign(q, newQuiz(q.cats, q.custom, q.count));
-      msg = '참가자가 바뀌어 퀴즈를 새로 시작해요';
-    }
-  } else g.quiz = null;
+  g.quiz = d.mode === 'quiz' ? g.quiz || newQuiz() : null;
   if (!sameEnt || modeChanged) g.overrides = {};
   Object.assign(g, {
     name: d.name.trim(),
@@ -3044,7 +2897,7 @@ function saveGame() {
     mode: d.mode,
     prizes: d.prizes.map((p) => p.trim()),
     links: d.links.map((u) => u.trim()),
-    thirdPlace: d.mode === 'bracket' && d.thirdPlace,
+    thirdPlace: usesBracket(d.mode) && d.thirdPlace,
     entrants: d.entrants.slice(),
   });
   Object.keys(g.overrides).forEach((k) => {
@@ -3057,15 +2910,48 @@ function saveGame() {
 }
 
 /* ===== 13-quiz-play.js ===== */
-/* ---------- 초성퀴즈 진행 화면 (간식 게임 방식) ---------- */
+/* ---------- 초성퀴즈 토너먼트 경기 화면 (워크샵 대전) ----------
+   대진표의 경기 하나를 두 팀이 초성퀴즈로 겨뤄요. 기록은 g.quiz.matches[경기 키]에 있고
+   phase가 ready(카테고리 뽑음) → play → done 으로 넘어가요. 기록이 없으면 카테고리 뽑기 화면이에요.
+   경기에 나선 팀이 바뀌면(앞 경기 결과를 고친 경우) 예전 기록은 없는 것으로 봐요. */
 const curGame = () => S.games.find((x) => x.id === ui.gameId);
-const quizTarget = (g) => Math.min(g.entrants.length, g.prizes.length || g.entrants.length);
-const wonSet = (g) => new Set(g.quiz.winners.map((w) => w.id));
-const activeIds = (g) => {
-  const w = wonSet(g);
-  return g.entrants.filter((id) => !w.has(id));
-};
-const medal = (k) => (k <= 3 ? ['🥇', '🥈', '🥉'][k - 1] : `${k}등`);
+const letterCount = (a) => [...a].filter((c) => c.trim()).length;
+function findMatch(g, key) {
+  const bd = bracketData(g);
+  if (!bd) return null;
+  if (key === 'third') return bd.third;
+  const [r, i] = key.split('-').map(Number);
+  return bd.rounds[r]?.[i] || null;
+}
+function matchLabel(g, key) {
+  if (key === 'third') return '3·4위전';
+  const bd = bracketData(g),
+    [r, i] = key.split('-').map(Number),
+    c = bd.rounds[r].length;
+  return `${roundName(c)}${c > 1 ? ` ${i + 1}경기` : ''}`;
+}
+function matchRecord(g, m) {
+  const rec = m && g.quiz?.matches[m.key];
+  return rec && rec.teams[0] === m.a && rec.teams[1] === m.b ? rec : null;
+}
+const matchScore = (rec) => rec.teams.map((id) => rec.winners.filter((w) => w.id === id).length);
+function usedSets(g, exceptKey) {
+  return Object.entries(g.quiz.matches)
+    .filter(([k]) => k !== exceptKey)
+    .map(([, r]) => r);
+}
+function drawCategory(g, key) {
+  const used = usedSets(g, key),
+    cats = Object.keys(QUIZ_BANK);
+  const setsLeft = (c) =>
+    QUIZ_BANK[c].map((_, i) => i).filter((i) => !used.some((r) => r.cat === c && r.set === i));
+  const fresh = cats.filter((c) => !used.some((r) => r.cat === c));
+  const pool = fresh.length ? fresh : cats.filter((c) => setsLeft(c).length);
+  const cat = pick(pool.length ? pool : cats),
+    left = setsLeft(cat);
+  return { cat, set: left.length ? pick(left) : Math.floor(Math.random() * QUIZ_BANK[cat].length) };
+}
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const sfxSelect = () => {
   tone(880, 0.1, 'square', 0.08);
   tone(1320, 0.16, 'square', 0.08, 0.09);
@@ -3074,10 +2960,6 @@ const sfxDingdong = () => {
   tone(784, 0.4, 'triangle', 0.2);
   tone(988, 0.4, 'triangle', 0.2, 0.22);
   tone(1175, 0.7, 'triangle', 0.2, 0.44);
-};
-const sfxDdaeng = () => {
-  tone(150, 0.65, 'square', 0.13);
-  tone(156, 0.65, 'sawtooth', 0.08);
 };
 const sfxWah = () => {
   [392, 370, 349, 330].forEach((f, i) =>
@@ -3091,49 +2973,82 @@ const sfxDudung = () => {
 const sfxIntro = () =>
   [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, 0.17, 'square', 0.06, i * 0.1));
 const sfxSparkle = () => [1568, 2093, 2637].forEach((f, i) => tone(f, 0.14, 'sine', 0.08, i * 0.06));
-function qOpen() {
-  const g = curGame();
-  if (!g || !g.quiz) return;
-  const q = g.quiz;
+function qCtx() {
+  const g = curGame(),
+    m = g && findMatch(g, ui.qKey);
+  return { g, m, rec: matchRecord(g, m) };
+}
+function qOpen(key) {
+  const g = curGame(),
+    m = g && findMatch(g, key);
+  if (!m || typeof m.a !== 'string' || typeof m.b !== 'string') return toast('두 팀이 정해진 경기만 할 수 있어요');
+  ui.qKey = key;
   ui.quizOpen = true;
   ui.qAnim = true;
-  ui.qIntro = !q.finished && q.idx === 0 && !q.winners.length && !q.revealed;
   document.body.classList.add('noscroll');
-  if (ui.qIntro) sfxIntro();
+  if (!matchRecord(g, m)) sfxIntro();
   renderQuiz();
 }
 function qClose() {
-  const q = curGame()?.quiz;
-  if (q) q.ch = null;
   ui.quizOpen = false;
+  ui.qSpin = false;
   $('#quiz').innerHTML = '';
   document.body.classList.remove('noscroll');
   persist();
   render();
 }
+function qDraw() {
+  const { g, m, rec } = qCtx();
+  if (rec || ui.qSpin) return;
+  const { cat, set } = drawCategory(g, m.key);
+  g.quiz.matches[m.key] = {
+    teams: [m.a, m.b],
+    cat,
+    set,
+    qs: shuffle(QUIZ_BANK[cat][set]),
+    phase: 'ready',
+    idx: 0,
+    revealed: false,
+    shown: [],
+    winners: [],
+  };
+  persist();
+  ui.qSpin = true;
+  renderQuiz();
+  const cats = Object.keys(QUIZ_BANK),
+    el = () => $('#qzSpin');
+  let n = 0;
+  const step = () => {
+    if (!ui.qSpin || !el()) return;
+    if (n++ < 16) {
+      el().textContent = cats[n % cats.length];
+      tone(600 + (n % 4) * 120, 0.05, 'square', 0.05);
+      setTimeout(step, 50 + n * 12);
+    } else {
+      ui.qSpin = false;
+      sfxFanfare();
+      renderQuiz();
+    }
+  };
+  step();
+}
 function qBegin() {
-  ui.qIntro = false;
+  const { rec } = qCtx();
+  if (!rec || rec.phase !== 'ready' || ui.qSpin) return;
+  rec.phase = 'play';
   ui.qAnim = true;
+  persist();
   sfxDudung();
   renderQuiz();
 }
-function qChallenge(id) {
-  const g = curGame(),
-    q = g.quiz;
-  if (ui.qIntro || q.revealed || q.finished || wonSet(g).has(id)) return;
-  q.ch = q.ch === id ? null : id;
-  if (q.ch) sfxSelect();
-  renderQuiz();
-}
-function qCorrect() {
-  const g = curGame(),
-    q = g.quiz;
-  if (!q.ch) return;
-  q.winners.push({ id: q.ch, qi: q.idx });
-  q.ch = null;
-  q.revealed = true;
+const playing = (rec) => rec && rec.phase === 'play';
+function qCredit(slot) {
+  const { rec } = qCtx();
+  if (!playing(rec) || rec.revealed) return;
+  rec.winners.push({ id: rec.teams[slot], qi: rec.idx });
+  rec.revealed = true;
   ui.qAnim = true;
-  ui.qStamp = 'o';
+  ui.qStamp = true;
   persist();
   sfxDingdong();
   setTimeout(() => {
@@ -3142,128 +3057,120 @@ function qCorrect() {
   }, 650);
   renderQuiz();
 }
-function qWrong() {
-  const q = curGame().quiz;
-  if (!q.ch) return;
-  q.wrongs[q.ch] = (q.wrongs[q.ch] || 0) + 1;
-  q.ch = null;
-  ui.qStamp = 'x';
-  persist();
-  sfxDdaeng();
-  renderQuiz();
-}
 function qPass() {
-  const q = curGame().quiz;
-  if (q.revealed || q.finished) return;
-  q.ch = null;
-  q.revealed = true;
-  q.noWin.push(q.idx);
+  const { rec } = qCtx();
+  if (!playing(rec) || rec.revealed) return;
+  rec.revealed = true;
   ui.qAnim = true;
   persist();
   sfxWah();
   renderQuiz();
 }
 function qHint() {
-  const q = curGame().quiz;
-  if (q.revealed || q.finished) return;
-  const L = [...q.qs[q.idx].a].filter((c) => c.trim()).length;
-  if (q.hint >= L - 1) return toast('더 줄 수 있는 힌트가 없어요');
-  q.hint++;
+  const { rec } = qCtx();
+  if (!playing(rec) || rec.revealed) return;
+  const L = letterCount(rec.qs[rec.idx]);
+  const hidden = [...Array(L).keys()].filter((k) => !rec.shown.includes(k));
+  if (rec.shown.length >= Math.floor(L / 2) || !hidden.length)
+    return toast('글자 수의 절반까지만 공개할 수 있어요');
+  rec.shown.push(pick(hidden));
   persist();
   sfxSparkle();
   renderQuiz();
 }
+function overtimeQuestion(g, rec) {
+  const seen = new Set(Object.values(g.quiz.matches).flatMap((r) => r.qs));
+  const sameCat = QUIZ_BANK[rec.cat].flat().filter((a) => !seen.has(a));
+  const any = Object.values(QUIZ_BANK)
+    .flat(2)
+    .filter((a) => !seen.has(a));
+  return pick(sameCat.length ? sameCat : any.length ? any : QUIZ_BANK[rec.cat].flat());
+}
 function qNext() {
-  const g = curGame(),
-    q = g.quiz;
-  if (!q.revealed || q.finished) return;
-  if (q.winners.length >= quizTarget(g) || !activeIds(g).length || q.idx + 1 >= q.qs.length) {
-    q.finished = true;
-    persist();
-    sfxFanfare();
-    confetti();
-    renderQuiz();
-    return;
+  const { g, m, rec } = qCtx();
+  if (!playing(rec) || !rec.revealed) return;
+  if (rec.idx + 1 >= rec.qs.length) {
+    const [s0, s1] = matchScore(rec);
+    if (s0 === s1) {
+      rec.qs.push(overtimeQuestion(g, rec));
+      toast('동점! 연장전 한 문제 더');
+    } else {
+      rec.phase = 'done';
+      g.bracket.winners[m.key] = rec.teams[s0 > s1 ? 0 : 1];
+      persist();
+      sfxFanfare();
+      confetti();
+      renderQuiz();
+      return;
+    }
   }
-  q.idx++;
-  q.revealed = false;
-  q.hint = 0;
-  q.ch = null;
+  rec.idx++;
+  rec.revealed = false;
+  rec.shown = [];
   ui.qAnim = true;
   persist();
   sfxDudung();
   renderQuiz();
 }
 function qUndo() {
-  const g = curGame(),
-    q = g.quiz;
-  const last = q.winners[q.winners.length - 1];
-  if (!last) return;
-  q.winners.pop();
-  q.finished = false;
-  q.idx = last.qi;
-  q.revealed = false;
-  q.ch = null;
-  q.noWin = q.noWin.filter((i) => i !== last.qi);
+  const { g, rec } = qCtx();
+  if (!playing(rec) || !rec.revealed) return;
+  const w = rec.winners.find((x) => x.qi === rec.idx);
+  rec.winners = rec.winners.filter((x) => x.qi !== rec.idx);
+  rec.revealed = false;
   ui.qAnim = true;
   persist();
-  toast(`${entName(g, last.id)}의 정답을 취소했어요`);
+  toast(w ? `${entName(g, w.id)}의 정답을 취소했어요` : '다시 문제로 돌아왔어요');
   renderQuiz();
 }
-function qMore() {
-  const g = curGame(),
-    q = g.quiz;
-  const used = new Set(q.qs.map((x) => x.a));
-  const extra = genQuestions(q.cats, q.custom, 9999)
-    .filter((x) => !used.has(x.a))
-    .slice(0, 10);
-  if (!extra.length) return toast('더 낼 문제가 없어요. 게임 수정에서 분야를 추가해주세요');
-  q.qs.push(...extra);
-  q.count = q.qs.length;
-  q.finished = false;
-  q.idx++;
-  q.revealed = false;
-  q.hint = 0;
-  ui.qAnim = true;
+function qBackToLast() {
+  const { g, m, rec } = qCtx();
+  if (!rec || rec.phase !== 'done') return;
+  rec.phase = 'play';
+  delete g.bracket.winners[m.key];
   persist();
-  sfxDudung();
-  toast(`문제 ${extra.length}개를 더 뽑았어요`);
   renderQuiz();
 }
 function renderQuiz() {
-  const g = curGame(),
-    box = $('#quiz');
-  if (!ui.quizOpen || !g || !g.quiz) {
+  const box = $('#quiz');
+  const { g, m, rec } = ui.quizOpen ? qCtx() : {};
+  if (!m) {
     box.innerHTML = '';
     return;
   }
-  const q = g.quiz,
-    target = quizTarget(g),
-    won = q.winners.length,
-    unit = g.type === 'team' ? '팀' : '사람';
-  const top = `<div class="qz-top"><span class="qz-logo">간식<br>게임</span><b class="qz-title">${esc(g.name)}</b>${!ui.qIntro && !q.finished ? `<span class="qz-chip">Q${q.idx + 1}</span><span class="qz-chip">남은 상품 ${target - won}개</span>` : ''}<span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
-  if (ui.qIntro) {
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">오늘의 간식 게임</div><div class="qz-big">초성퀴즈</div>
-  <div class="qz-rule"><p>🙋 초성을 보고 정답을 아는 ${unit}은 <b>손 들고 외치기!</b></p><p>⭕ 맞히면 <b>${target > 1 ? `1등부터 ${target}등까지` : '1등'}</b> 순서대로 상품 획득</p><p>🍭 상품을 받은 ${unit}은 다음 문제부터 <b>빠져요</b></p><p>❌ 틀려도 다시 도전할 수 있어요</p></div>
-  <button class="pbtn lg go" data-a="qBegin">시작하기 ▶<kbd>Enter</kbd></button></div></div>`;
+  const names = [m.a, m.b].map((id) => esc(entName(g, id))),
+    score = rec ? matchScore(rec) : [0, 0];
+  const top = `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${playing(rec) ? `<span class="qz-chip">Q${rec.idx + 1}${rec.idx < 10 ? ' / 10' : ' 연장'}</span><span class="qz-chip">${names[0]} ${score[0]} : ${score[1]} ${names[1]}</span>` : ''}<span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
+  const vs = `<div class="qz-vs"><span>${names[0]}</span><b>VS</b><span>${names[1]}</span></div>`;
+  if (!rec) {
+    const used = new Set(usedSets(g, m.key).map((r) => r.cat));
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · 초성퀴즈 토너먼트</div>${vs}
+  <div class="qz-rule"><p>🎲 카테고리는 <b>무작위</b>로 떠요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p><p>📚 <b>10문제</b>를 풀고 더 많이 맞힌 팀이 다음 라운드로</p><p>⚔️ 동점이면 <b>연장전</b> 한 문제씩</p></div>
+  <div class="qz-cats">${Object.keys(QUIZ_BANK)
+    .map((c) => `<span class="pl ${used.has(c) ? 'used' : ''}">${esc(c)}</span>`)
+    .join('')}</div>
+  <div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>
+  <button class="pbtn lg go" data-a="qDraw">🎲 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
     return;
   }
-  if (q.finished) {
-    const rows = q.winners
-      .map(
-        (w, i) =>
-          `<div class="qz-rrow"><span class="m">${medal(i + 1)}</span><span class="nm">${esc(entName(g, w.id))}</span><span class="pz">${g.prizes[i] !== undefined ? prizeHTML(g, i) : ''}</span></div>`
-      )
-      .join('');
-    const out = quizTarget(g) > won && activeIds(g).length;
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">간식 획득 명단</div><div class="qz-big">${won ? `🏆 ${esc(entName(g, q.winners[0].id))}` : '아무도 못 맞혔어요'}</div>
-  <div class="qz-rank">${rows || ''}</div>${out ? `<div class="qz-note">문제가 다 떨어져서 상품 ${target - won}개가 남았어요</div>` : ''}
-  <div class="qz-ctrl">${won ? '<button class="pbtn" data-a="qUndo">↩ 마지막 정답 취소</button>' : ''}${out ? '<button class="pbtn blue" data-a="qMore">＋ 문제 10개 더</button>' : ''}<button class="pbtn go" data-a="qClose">완료</button></div></div></div>`;
+  if (rec.phase === 'ready') {
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">이번 경기 카테고리</div>${vs}
+  <div class="qz-big qz-roulette ${ui.qSpin ? 'spin' : ''}" id="qzSpin">${esc(rec.cat)}</div>
+  <div class="qz-note">${ui.qSpin ? '두구두구두구…' : `${rec.set + 1}세트 · 10문제`}</div>
+  ${ui.qSpin ? '' : '<button class="pbtn lg go" data-a="qBegin">시작하기 ▶<kbd>Enter</kbd></button>'}</div></div>`;
     return;
   }
-  const item = q.qs[q.idx],
-    words = item.a.split(' '),
-    total = [...item.a].filter((c) => c.trim()).length,
+  if (rec.phase === 'done') {
+    const w = score[0] > score[1] ? 0 : 1;
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">${esc(rec.cat)} · ${rec.qs.length}문제${rec.qs.length > 10 ? ' (연장 포함)' : ''}</div><div class="qz-big">🏆 ${names[w]} 승리!</div>
+  <div class="qz-rank"><div class="qz-rrow"><span class="nm">${names[0]}</span><span class="sc">${score[0]}</span></div><div class="qz-rrow"><span class="nm">${names[1]}</span><span class="sc">${score[1]}</span></div></div>
+  <div class="qz-ctrl"><button class="pbtn" data-a="qBackToLast">↩ 마지막 문제로</button><button class="pbtn go" data-a="qClose">대진표로</button></div></div></div>`;
+    return;
+  }
+  const item = rec.qs[rec.idx],
+    words = item.split(' '),
+    total = letterCount(item),
+    maxHint = Math.floor(total / 2),
     longest = Math.max(...words.map((w) => [...w].length));
   const perRow = Math.min(total + words.length - 1, Math.max(longest, 12));
   const size = Math.round(
@@ -3276,50 +3183,35 @@ function renderQuiz() {
         `<span class="qz-word">${[...w]
           .map((ch) => {
             const k = li++;
-            const show = q.revealed || k < q.hint;
-            return `<span class="qz-tile ${q.revealed ? 'rev' : show ? 'hint' : ''}" style="--d:${k * 45}ms">${esc(show ? ch : cho(ch))}</span>`;
+            const show = rec.revealed || rec.shown.includes(k);
+            return `<span class="qz-tile ${rec.revealed ? 'rev' : show ? 'hint' : ''}" style="--d:${k * 45}ms">${esc(show ? ch : cho(ch))}</span>`;
           })
           .join('')}</span>`
     )
     .join('');
-  const thisWin = q.revealed ? q.winners.find((w) => w.qi === q.idx) : null,
-    rankNow = won + (thisWin ? 0 : 1);
-  const prizeLine = thisWin
-    ? `🎉 <b>${esc(entName(g, thisWin.id))}</b> ${medal(won)} 획득!${g.prizes[won - 1] ? ` · ${prizeHTML(g, won - 1)}` : ''}`
-    : q.revealed
+  const thisWin = rec.revealed ? rec.winners.find((w) => w.qi === rec.idx) : null;
+  const line = thisWin
+    ? `🎉 <b>${esc(entName(g, thisWin.id))}</b> 정답!`
+    : rec.revealed
       ? '😭 아무도 못 맞혔어요'
-      : `이번 상품 ${medal(rankNow)}${g.prizes[rankNow - 1] ? ` · ${prizeHTML(g, rankNow - 1)}` : ''}`;
-  const status = q.ch
-    ? `<span class="qz-ch">🙋 ${esc(entName(g, q.ch))} 도전!</span>`
-    : q.revealed
-      ? ''
-      : `<span class="qz-wait">정답을 아는 ${unit}은 손을 들어주세요!</span>`;
-  let ctrl;
-  if (q.ch)
-    ctrl = `<button class="pbtn lg o" data-a="qCorrect">⭕ 정답<kbd>O</kbd></button><button class="pbtn lg x" data-a="qWrong">❌ 땡<kbd>X</kbd></button><button class="pbtn" data-a="qCancel">취소</button>`;
-  else if (!q.revealed)
-    ctrl = `<button class="pbtn" data-a="qHint">💡 한 글자 공개<kbd>H</kbd></button><button class="pbtn" data-a="qPass">🙅 아무도 몰라요<kbd>P</kbd></button>`;
-  else {
-    const last = won >= target || !activeIds(g).length || q.idx + 1 >= q.qs.length;
-    ctrl = `${thisWin ? '<button class="pbtn" data-a="qUndo">↩ 정답 취소</button>' : ''}<button class="pbtn lg go" data-a="qNext">${last ? '🏆 결과 보기' : '다음 문제 →'}<kbd>Enter</kbd></button>`;
-  }
-  const ws = wonSet(g);
-  const players = g.entrants
-    .map((id, i) => {
-      const wi = q.winners.findIndex((w) => w.id === id),
-        wr = q.wrongs[id] || 0;
-      return wi >= 0
-        ? `<div class="pl won"><span class="pm">${medal(wi + 1)}</span><span class="pn">${esc(entName(g, id))}</span></div>`
-        : `<button class="pl ${q.ch === id ? 'ch' : ''}" data-a="qCh" data-id="${id}" ${q.revealed ? 'disabled' : ''}>${i < 10 ? `<span class="key">${(i + 1) % 10}</span>` : ''}<span class="pn">${esc(entName(g, id))}</span>${wr ? `<span class="pw">땡×${wr}</span>` : ''}</button>`;
-    })
+      : '정답을 아는 팀은 손을 들어주세요!';
+  const last = rec.idx + 1 >= rec.qs.length,
+    tied = score[0] === score[1];
+  const ctrl = rec.revealed
+    ? `<button class="pbtn" data-a="qUndo">↩ 되돌리기</button><button class="pbtn lg go" data-a="qNext">${!last ? '다음 문제 →' : tied ? '⚔️ 동점! 연장전' : '🏆 결과 보기'}<kbd>Enter</kbd></button>`
+    : `<button class="pbtn" data-a="qHint" ${rec.shown.length >= maxHint ? 'disabled' : ''}>💡 한 글자 공개 ${rec.shown.length}/${maxHint}<kbd>H</kbd></button><button class="pbtn" data-a="qPass">🙅 아무도 몰라요<kbd>P</kbd></button>`;
+  const players = rec.teams
+    .map(
+      (id, i) =>
+        `<button class="pl ${thisWin?.id === id ? 'ch' : ''}" data-a="qCh" data-i="${i}" ${rec.revealed ? 'disabled' : ''}><span class="key">${i + 1}</span><span class="pn">${names[i]}</span><span class="sc">${score[i]}</span></button>`
+    )
     .join('');
   box.innerHTML = `<div class="qz">${top}<div class="qz-main">
-  <div class="qz-cat">${esc(item.c)} 편 · ${total}글자</div>
-  <div class="qz-prize">${prizeLine}</div>
-  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div>${ui.qStamp ? `<div class="stamp ${ui.qStamp}">${ui.qStamp === 'o' ? '딩동댕!' : '땡!'}</div>` : ''}</div>
-  <div class="qz-status">${status}</div>
+  <div class="qz-cat">${esc(rec.cat)} 편 · ${total}글자</div>
+  <div class="qz-prize">${line}</div>
+  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div>${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}</div>
   <div class="qz-ctrl">${ctrl}</div></div>
-  <div class="qz-foot"><div class="qz-foot-t">손 든 ${unit}을 누르거나 숫자 키 1~0을 누르면 도전! · 남은 도전자 ${g.entrants.length - ws.size}${g.type === 'team' ? '팀' : '명'}</div><div class="qz-players">${players}</div></div></div>`;
+  <div class="qz-foot"><div class="qz-foot-t">맞힌 팀을 누르거나 숫자 키 1, 2를 누르면 정답 처리하고 1점을 줘요</div><div class="qz-players">${players}</div></div></div>`;
   ui.qAnim = false;
   ui.qStamp = null;
 }
@@ -3347,22 +3239,6 @@ $('#importFile').addEventListener('change', (e) => {
       if (!Array.isArray(d.participants)) throw 0;
       S = Object.assign(defaultState(), d);
       S.draw = Object.assign(defaultState().draw, d.draw || {});
-      S.games.forEach((g) => {
-        if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
-        g.links = g.links || [];
-        if (g.quiz === undefined) g.quiz = null;
-        if (g.quiz && !g.quiz.winners)
-          Object.assign(g.quiz, {
-            idx: 0,
-            revealed: false,
-            hint: 0,
-            finished: false,
-            winners: [],
-            wrongs: {},
-            noWin: [],
-            ch: null,
-          });
-      });
       ui.ladder = null;
       ui.gameId = null;
       upgradeQuizzes();
@@ -3617,11 +3493,12 @@ const A = {
     const g = S.games.find((x) => x.id === ui.gameId);
     const doIt = () => {
       g.bracket = genBracket(g.entrants);
+      if (g.quiz) g.quiz = newQuiz();
       sfxRoll(0.6);
       save();
       toast('대진을 새로 섞었어요');
     };
-    if (Object.keys(g.bracket.winners).length)
+    if (Object.keys(g.bracket.winners).length || Object.keys(g.quiz?.matches || {}).length)
       confirmBox('대진을 다시 섞을까요?', '지금까지 입력한 승패 기록이 사라져요.', '다시 섞기', doIt);
     else doIt();
   },
@@ -3648,48 +3525,16 @@ const A = {
     ui.draft.mode = el.dataset.v;
     refreshEditor();
   },
-  'd-qcat': (el) => {
-    const d = ui.draft,
-      c = el.dataset.v,
-      i = d.quizCats.indexOf(c);
-    if (i >= 0) d.quizCats.splice(i, 1);
-    else d.quizCats.push(c);
-    refreshEditor();
-  },
-  'd-qcount': (el) => {
-    const d = ui.draft;
-    d.quizCount = Math.min(100, Math.max(1, d.quizCount + +el.dataset.d));
-    refreshEditor();
-  },
-  qOpen: () => qOpen(),
+  qOpen: (el) => qOpen(el.dataset.k),
   qClose: () => qClose(),
+  qDraw: () => qDraw(),
   qBegin: () => qBegin(),
   qHint: () => qHint(),
   qPass: () => qPass(),
   qNext: () => qNext(),
   qUndo: () => qUndo(),
-  qMore: () => qMore(),
-  qCh: (el) => qChallenge(el.dataset.id),
-  qCorrect: () => qCorrect(),
-  qWrong: () => qWrong(),
-  qCancel: () => {
-    curGame().quiz.ch = null;
-    renderQuiz();
-  },
-  qReset: () =>
-    confirmBox(
-      '퀴즈를 처음부터 다시 할까요?',
-      '획득 기록이 모두 지워지고 문제를 새로 뽑아요.',
-      '다시 하기',
-      () => {
-        const g = curGame(),
-          q = g.quiz;
-        g.quiz = newQuiz(q.cats, q.custom, q.count);
-        g.overrides = {};
-        save();
-        toast('문제를 새로 뽑았어요');
-      }
-    ),
+  qBackToLast: () => qBackToLast(),
+  qCh: (el) => qCredit(+el.dataset.i),
   'd-type': (el) => {
     const d = ui.draft;
     if (d.type === el.dataset.v) return;
@@ -3744,9 +3589,6 @@ const IN = {
   'd-link': (el) => {
     ui.draft.links[+el.dataset.i] = el.value;
   },
-  'd-qcustom': (el) => {
-    ui.draft.quizCustom = el.value;
-  },
 };
 const CH = {
   cfg: (el) => {
@@ -3759,12 +3601,6 @@ const CH = {
     if (el.value) g.overrides[el.dataset.k] = el.value;
     else delete g.overrides[el.dataset.k];
     save();
-  },
-  'd-qcustom': () => refreshEditor(),
-  'd-qcountv': (el) => {
-    const v = parseInt(el.value, 10);
-    ui.draft.quizCount = isNaN(v) ? 10 : Math.min(100, Math.max(1, v));
-    refreshEditor();
   },
   'd-third': (el) => {
     ui.draft.thirdPlace = el.checked;
@@ -3793,44 +3629,30 @@ document.addEventListener('keydown', (e) => {
   if ($('#modal').innerHTML) {
     if (e.key === 'Escape') closeModal();
   } else if (ui.quizOpen) {
-    const g = curGame();
-    if (!g || !g.quiz) return;
-    const q = g.quiz,
+    const { rec } = qCtx(),
       k = e.key;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    if (k === 'Escape') {
-      if (q.ch) {
-        q.ch = null;
-        renderQuiz();
-      } else qClose();
-      return;
-    }
-    if (ui.qIntro) {
+    if (k === 'Escape') return qClose();
+    if (!rec || rec.phase === 'ready') {
       if (k === 'Enter' || e.code === 'Space') {
         e.preventDefault();
-        qBegin();
+        rec ? qBegin() : qDraw();
       }
       return;
     }
-    if (q.finished) return;
-    if (k === 'Enter') {
+    if (rec.phase !== 'play') return;
+    if (k === 'Enter' || k === 'ArrowRight') {
       e.preventDefault();
-      if (q.ch) qCorrect();
-      else if (q.revealed) qNext();
-    } else if (e.code === 'KeyO' || k === 'ㅐ') {
-      if (q.ch) qCorrect();
-    } else if (e.code === 'KeyX' || k === 'ㅌ' || k === 'Backspace') {
-      e.preventDefault();
-      if (q.ch) qWrong();
-    } else if (e.code === 'KeyH' || k === 'ㅗ') {
-      if (!q.ch) qHint();
-    } else if (e.code === 'KeyP' || k === 'ㅔ') {
-      if (!q.ch) qPass();
-    } else if (k === 'ArrowRight') {
       qNext();
-    } else if (/^[0-9]$/.test(k)) {
-      const id = g.entrants[(+k + 9) % 10];
-      if (id) qChallenge(id);
+    } else if (k === 'Backspace') {
+      e.preventDefault();
+      qUndo();
+    } else if (e.code === 'KeyH' || k === 'ㅗ') {
+      qHint();
+    } else if (e.code === 'KeyP' || k === 'ㅔ') {
+      qPass();
+    } else if (k === '1' || k === '2') {
+      qCredit(+k - 1);
     }
     return;
   }

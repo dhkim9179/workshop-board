@@ -27,37 +27,16 @@ function persist() {
 }
 let S = Object.assign(defaultState(), load() || {});
 S.draw = Object.assign(defaultState().draw, S.draw || {});
-S.games.forEach((g) => {
-  if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
-  g.links = g.links || [];
-  if (g.quiz === undefined) g.quiz = null;
-  if (g.quiz && !g.quiz.winners)
-    Object.assign(g.quiz, {
-      idx: 0,
-      revealed: false,
-      hint: 0,
-      finished: false,
-      winners: [],
-      wrongs: {},
-      noWin: [],
-      ch: null,
-    });
-});
+// 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작해요.
 function upgradeQuizzes() {
   S.games.forEach((g) => {
-    const q = g.quiz;
-    if (!q) return;
-    const cu = new Set(parseCustom(q.custom).map((x) => x.a));
-    if (
-      q.qs.some((x) => qLen(x.a) < QUIZ_MIN || (!cu.has(x.a) && !(QUIZ_BANK[x.c] || []).includes(x.a))) &&
-      !q.winners.length &&
-      q.idx === 0 &&
-      !q.revealed
-    ) {
-      let cats = q.cats.filter((c) => QUIZ_BANK[c]);
-      if (!cats.length && !parseCustom(q.custom).length) cats = Object.keys(QUIZ_BANK);
-      Object.assign(q, newQuiz(cats, q.custom, q.count));
-    }
+    if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
+    g.links = g.links || [];
+    if (g.mode !== 'quiz') return void (g.quiz = null);
+    if (g.quiz?.matches && g.bracket) return;
+    g.bracket = g.entrants.length >= 2 ? genBracket(g.entrants) : null;
+    g.quiz = newQuiz();
+    g.overrides = {};
   });
 }
 const ui = {
@@ -70,7 +49,8 @@ const ui = {
   quizOpen: false,
   qAnim: false,
   qStamp: null,
-  qIntro: false,
+  qKey: null,
+  qSpin: false,
 };
 function save() {
   persist();
