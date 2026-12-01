@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>워크샵 현황판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<!-- @css -->
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo">W</span><input id="title" class="title-input" maxlength="40" aria-label="워크샵 이름"></div>
+    <button class="icon-btn" data-a="sound" id="soundBtn" title="사운드 켜기/끄기">🔊</button>
+    <button class="ghost-btn hide-m" data-a="present" id="presentBtn">발표 모드</button>
+    <button class="ghost-btn" data-a="menu">데이터</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main" class="wrap"></main>
+<div id="quiz"></div>
+<div id="modal"></div>
+<div id="toastBox"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<!-- @js -->
+</body>
+</html>

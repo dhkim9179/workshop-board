@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+/**
+ * src/ 폴더의 HTML·CSS·JS를 합쳐서 dist/index.html 한 파일로 만듭니다.
+ * 외부 패키지 없이 Node.js만 있으면 동작해요.
+ *
+ *   node scripts/build.js
+ *
+ * - src/styles/*.css → 이름 순서대로 합쳐 <!-- @css --> 자리에 <style>로 넣음
+ * - src/js/*.js      → 이름 순서대로(01-, 02- …) 합쳐 <!-- @js --> 자리에 <script>로 넣음
+ *   JS는 { … } 블록 하나로 감싸서 전역 변수를 만들지 않아요.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const src = path.join(root, 'src');
+const out = path.join(root, 'dist');
+
+const readDir = (dir, ext) =>
+  fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith(ext))
+    .sort()
+    .map((f) => ({ name: f, code: fs.readFileSync(path.join(dir, f), 'utf8') }));
+
+const template = fs.readFileSync(path.join(src, 'index.html'), 'utf8');
+const styles = readDir(path.join(src, 'styles'), '.css');
+const scripts = readDir(path.join(src, 'js'), '.js');
+
+if (!template.includes('<!-- @css -->') || !template.includes('<!-- @js -->')) {
+  console.error('src/index.html에 <!-- @css --> 와 <!-- @js --> 자리표시가 있어야 해요.');
+  process.exit(1);
+}
+
+const css = styles.map((f) => `/* ===== ${f.name} ===== */\n${f.code.trim()}`).join('\n\n');
+const js = scripts.map((f) => `/* ===== ${f.name} ===== */\n${f.code.trim()}`).join('\n\n');
+
+// 문자열 치환에서 $ 패턴이 해석되지 않도록 함수로 넘겨요.
+const html = template
+  .replace('<!-- @css -->', () => `<style>\n${css}\n</style>`)
+  .replace('<!-- @js -->', () => `<script>\n{\n${js}\n}\n</script>`);
+
+fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, 'index.html'), html);
+
+const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
+console.log(`✔ dist/index.html 생성 (${kb} KB · CSS ${styles.length}개 · JS ${scripts.length}개)`);

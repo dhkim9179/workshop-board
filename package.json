@@ -1,0 +1,51 @@
+{
+  "name": "workshop-board",
+  "productName": "워크샵 현황판",
+  "version": "1.0.0",
+  "description": "워크샵 참여자 관리, 사다리 조편성, 토너먼트·초성퀴즈 게임과 상품 현황판",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win portable nsis",
+    "dist:win:portable": "npm run build && electron-builder --win portable",
+    "format": "prettier --write \"src/**/*.{js,css,html}\" \"scripts/**/*.js\" \"electron/**/*.js\""
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "prettier": "^3.6.0"
+  },
+  "build": {
+    "appId": "com.workshop.board",
+    "productName": "워크샵 현황판",
+    "copyright": "",
+    "files": [
+      "dist/**",
+      "electron/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "artifactName": "워크샵현황판-${version}-${arch}-${target}.${ext}"
+    },
+    "portable": {
+      "artifactName": "워크샵현황판-${version}-포터블.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "워크샵 현황판",
+      "artifactName": "워크샵현황판-${version}-설치.exe"
+    },
+    "publish": null
+  }
+}
