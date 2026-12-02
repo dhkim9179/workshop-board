@@ -376,6 +376,14 @@ select.field {
 button.chip:hover {
   background: var(--g200);
 }
+.chip .nm {
+  font: inherit;
+  color: inherit;
+  cursor: text;
+}
+.chip .nm:hover {
+  text-decoration: underline dotted;
+}
 .chip .x {
   width: 22px;
   height: 22px;
@@ -1147,6 +1155,224 @@ table.t td.b {
   color: var(--blue);
   font-weight: 700;
 }
+.qsets {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.qsets > li > b {
+  font-size: 14px;
+  color: var(--g700);
+}
+
+/* ===== lucky.css ===== */
+/* 럭키드로우 돌림판 */
+.lno {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-w);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.lucky {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.lucky .card {
+  margin: 0;
+}
+.wheel-box {
+  position: relative;
+  width: min(100%, 520px);
+  margin: 18px auto;
+}
+.wheel {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 8px var(--g900),
+    0 12px 30px rgba(0, 0, 0, 0.18);
+}
+.wheel .wl {
+  fill: #fff;
+  font:
+    700 22px Pretendard,
+    'Malgun Gothic',
+    sans-serif;
+}
+.wheel .wl.dbl {
+  fill: var(--g900);
+  font-size: 17px;
+}
+.pointer {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  margin-left: -18px;
+  border: 18px solid transparent;
+  border-top: 34px solid var(--red);
+  border-bottom: 0;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.lucky-res {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 6px 0 16px;
+  min-height: 34px;
+  color: var(--g600);
+}
+.lucky-res.win {
+  color: var(--g900);
+  font-size: 30px;
+}
+.lucky-res.win b {
+  color: var(--blue);
+}
+.lucky-res.dbl {
+  color: var(--orange);
+  font-size: 30px;
+}
+.lucky-res small {
+  font-size: 16px;
+  color: var(--g600);
+  margin-left: 6px;
+}
+.lucky-res.wait {
+  color: var(--blue);
+}
+.odds {
+  margin-top: 12px;
+  display: grid;
+  gap: 4px;
+  max-height: 56vh;
+  overflow: auto;
+}
+.odd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 10px;
+}
+.odd:nth-child(odd) {
+  background: var(--g50);
+}
+.odd .no {
+  min-width: 30px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--blue);
+}
+.odd .nm {
+  flex: 1;
+}
+.odd.dbl .no {
+  color: var(--orange);
+}
+.odd.off {
+  opacity: 0.45;
+}
+.lucky-hist {
+  list-style: none;
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
+@media (max-width: 900px) {
+  .lucky {
+    grid-template-columns: 1fr;
+  }
+}
+.celebrate {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(25, 31, 40, 0.72);
+  animation: fade 0.25s;
+  cursor: pointer;
+}
+.cel-card {
+  width: min(640px, 100%);
+  background: #fff;
+  border-radius: 32px;
+  padding: 40px 28px 28px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: celPop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.cel-t {
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 800;
+  color: var(--orange);
+}
+.cel-no {
+  width: clamp(120px, 22vw, 180px);
+  height: clamp(120px, 22vw, 180px);
+  margin: 22px auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--blue);
+  color: #fff;
+  font: 800 clamp(56px, 11vw, 96px) / 1 Pretendard, 'Malgun Gothic', sans-serif;
+  box-shadow: 0 0 0 10px var(--blue-w);
+}
+.cel-no.dbl {
+  background: #ffd43b;
+  box-shadow: 0 0 0 10px var(--orange-w);
+}
+.cel-name {
+  font-size: clamp(40px, 8vw, 72px);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--g900);
+  word-break: keep-all;
+}
+.cel-sub {
+  margin-top: 8px;
+  font-size: clamp(18px, 3vw, 24px);
+  color: var(--g600);
+}
+.cel-x2 {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+}
+.cel-hint {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--g500);
+}
+@keyframes celPop {
+  0% {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
 
 /* ===== quiz.css ===== */
 /* 초성퀴즈(워크샵 대전) 진행 화면 */
@@ -1245,6 +1471,19 @@ body.noscroll {
   font-size: 22px;
   box-shadow: 4px 4px 0 #1b1b1b;
 }
+.qz-hint {
+  background: #fff;
+  border: 3px dashed #1b1b1b;
+  border-radius: 16px;
+  padding: 8px 20px;
+  font-size: clamp(20px, 2.6vw, 30px);
+  max-width: min(900px, 92vw);
+}
+.qz-code {
+  margin-top: -8px;
+  font-size: 15px;
+  color: #5c4a00;
+}
 .qz-big {
   font:
     clamp(48px, 8vw, 104px)/1.1 'Black Han Sans',
@@ -1295,9 +1534,6 @@ body.noscroll {
     'Malgun Gothic',
     sans-serif;
 }
-.qz-tile.hint {
-  background: #74c0fc;
-}
 .qz-tile.rev {
   background: #51cf66;
   color: #fff;
@@ -1320,10 +1556,11 @@ body.noscroll {
 }
 .stamp {
   position: absolute;
+  z-index: 2;
   left: 50%;
-  top: 50%;
+  top: 13%;
   font:
-    clamp(90px, 16vw, 200px)/1 'Black Han Sans',
+    clamp(64px, 10vw, 130px)/1 'Black Han Sans',
     'Malgun Gothic',
     sans-serif;
   white-space: nowrap;
@@ -1763,6 +2000,7 @@ function defaultState() {
     teams: [],
     draw: { status: 'setup', pool: [], round: 0, leaders: [] },
     games: [],
+    lucky: { nums: {}, order: [], spins: [] },
     sound: true,
     ladderSpeed: 'normal',
   };
@@ -1782,8 +2020,11 @@ function persist() {
 }
 let S = Object.assign(defaultState(), load() || {});
 S.draw = Object.assign(defaultState().draw, S.draw || {});
-// 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작해요.
-function upgradeQuizzes() {
+// 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작하고,
+// 럭키드로우 번호가 없던 조원에게는 번호를 붙여요.
+function upgradeState() {
+  S.lucky = Object.assign(defaultState().lucky, S.lucky);
+  assignLuckyNums([...assigned()]);
   S.games.forEach((g) => {
     if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
     g.links = g.links || [];
@@ -1806,6 +2047,9 @@ const ui = {
   qStamp: null,
   qKey: null,
   qSpin: false,
+  lucky: null,
+  luckyAngle: 0,
+  luckyResult: null,
 };
 function save() {
   persist();
@@ -1972,6 +2216,7 @@ function render() {
     ['people', '참여자', S.participants.length ? `<span class="cnt">${S.participants.length}</span>` : ''],
     ['team', '조편성', stLabel],
     ['games', '게임', S.games.length ? `<span class="cnt">${S.games.length}</span>` : ''],
+    ['lucky', '럭키드로우', ''],
   ];
   $('#tabs').innerHTML = tabs
     .map(
@@ -1979,7 +2224,7 @@ function render() {
         `<button class="tab ${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}${c}</button>`
     )
     .join('');
-  $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames }[S.tab]();
+  $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames, lucky: vLucky }[S.tab]();
   if (S.tab === 'team' && st === 'drawing') drawLadder();
   ui.newIds.clear();
 }
@@ -2054,20 +2299,17 @@ function unassignedList() {
 function vPeople() {
   const n = S.participants.length,
     locked = S.draw.status !== 'setup';
-  const a = assigned(),
-    pool = new Set(S.draw.pool);
   return `<div class="card"><div class="h1">워크샵에 함께하는<br>분들을 입력해주세요</div>
  <div class="sub">한 줄에 한 명씩, 또는 쉼표(,)로 구분해 한 번에 붙여넣을 수 있어요. <b>Ctrl+Enter</b>로 바로 추가돼요.</div>
  <div class="label">이름</div><textarea id="bulk" class="field" rows="4" placeholder="홍길동&#10;김철수, 이영희"></textarea>
  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn gray" data-a="sample">예시 20명 넣기</button><button class="btn" data-a="addBulk">추가하기</button></div></div>
- <div class="card"><div class="row between"><div><div class="h2">참여자 <span style="color:var(--blue)">${n}</span>명</div>${locked ? '<div class="sub">조편성이 시작돼서 조에 들어간 분은 삭제할 수 없어요. 새로 추가한 분은 현황판에서 조에 넣을 수 있어요.</div>' : ''}</div>${n && !locked ? '<button class="btn sm gray" data-a="clearPeople">전체 삭제</button>' : ''}</div>
+ <div class="card"><div class="row between"><div><div class="h2">참여자 <span style="color:var(--blue)">${n}</span>명</div><div class="sub">이름을 누르면 고칠 수 있어요.${locked ? ' 새로 추가한 분은 현황판에서 조에 넣을 수 있어요.' : ''}</div></div>${n && !locked ? '<button class="btn sm gray" data-a="clearPeople">전체 삭제</button>' : ''}</div>
  ${
    n
      ? `<div class="chips" style="margin-top:18px">${S.participants
          .map((p) => {
-           const fixed = locked && (a.has(p.id) || pool.has(p.id));
            const ti = teamOf(p.id);
-           return `<span class="chip">${ti >= 0 ? `<span class="dot" style="background:${color(ti)}"></span>` : ''}${esc(p.name)}${fixed ? '' : `<button class="x" data-a="delPerson" data-id="${p.id}" aria-label="${esc(p.name)} 삭제">✕</button>`}</span>`;
+           return `<span class="chip">${ti >= 0 ? `<span class="dot" style="background:${color(ti)}"></span>` : ''}<button class="nm" data-a="editPerson" data-id="${p.id}" title="이름 고치기">${esc(p.name)}</button><button class="x" data-a="delPerson" data-id="${p.id}" aria-label="${esc(p.name)} 삭제">✕</button></span>`;
          })
          .join('')}</div>`
      : '<div class="empty-state"><div class="em">📝</div>아직 입력된 참여자가 없어요</div>'
@@ -2103,6 +2345,28 @@ function addNames(list) {
         ? '이미 있는 이름이에요'
         : '이름을 입력해주세요'
   );
+}
+function renamePerson(id, raw) {
+  const nm = raw.trim().slice(0, 20);
+  if (!nm) return toast('이름을 입력해주세요'), false;
+  if (S.participants.some((p) => p.id !== id && p.name === nm)) return toast('이미 있는 이름이에요'), false;
+  S.participants.find((p) => p.id === id).name = nm;
+  save();
+  return true;
+}
+// 조에 들어간 사람을 지우면 조·추첨 대기열·럭키드로우 번호에서도 빠져요. 조장이면 첫 조원이 조장을 이어받아요.
+function removePerson(id) {
+  const t = S.teams.find((x) => x.leaderId === id);
+  if (t && !t.members.length) return toast('조원이 없는 조의 조장은 삭제할 수 없어요'), false;
+  if (t) t.leaderId = t.members.shift();
+  S.teams.forEach((x) => (x.members = x.members.filter((m) => m !== id)));
+  S.participants = S.participants.filter((p) => p.id !== id);
+  S.draw.pool = S.draw.pool.filter((x) => x !== id);
+  S.draw.leaders = (S.draw.leaders || []).map((x) => (x === id ? null : x));
+  delete S.lucky.nums[id];
+  S.lucky.order = S.lucky.order.filter((k) => k !== id);
+  save();
+  return true;
 }
 
 /* ===== 09-team.js ===== */
@@ -2205,8 +2469,8 @@ function teamBoard(showEmpty) {
       const cnt = 1 + t.members.length;
       const empties = showEmpty ? Math.max(0, m - cnt) : 0;
       return `<div class="team" style="border-top-color:${color(i)}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
- <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span></div>
- ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}</div>`).join('')}
+ <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span>${luckyTag(t.leaderId)}</div>
+ ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}${luckyTag(id)}</div>`).join('')}
  ${'<div class="empty-slot">대기 중</div>'.repeat(empties)}</div>`;
     })
     .join('')}</div>`;
@@ -2543,44 +2807,70 @@ async function runAll() {
 
 /* ===== 11-quiz-bank.js ===== */
 /* ---------- 초성퀴즈 문제 은행 ----------
-   분야마다 10문제짜리 세트를 3개씩 둬요. 경기 하나가 세트 하나를 써요.
-   분야를 추가하려면 '분야명': [[세트1 10개], [세트2 10개], [세트3 10개]] 형태로 넣으세요. */
+   한 문제는 '정답|힌트' 한 줄이에요. 힌트는 정답을 떠올릴 수 있는 단어나 짧은 설명이에요.
+   카테고리마다 쉬움·보통·어려움으로 나눠 두지만 화면에는 난이도를 보여주지 않아요.
+   판마다 보통·어려움 문제가 먼저 나오기 쉽게 섞어요(QUIZ_WEIGHT).
+   카테고리 번호는 적힌 순서(1번부터), 문제 번호는 쉬움 → 보통 → 어려움 순서로 매겨요.
+   사회자 정답표(dist/사회자-정답표.html)도 이 번호로 빌드할 때 만들어져요. */
+const QUIZ_LEVELS = ['쉬움', '보통', '어려움'];
+const QUIZ_WEIGHT = [1, 3, 3];
 const QUIZ_BANK = {
-  과자: [
-    ['새우깡', '꼬깔콘', '포카칩', '홈런볼', '빼빼로', '초코파이', '오징어땅콩', '맛동산', '꿀꽈배기', '칸쵸'],
-    ['양파링', '고래밥', '꼬북칩', '바나나킥', '죠리퐁', '에이스', '사또밥', '알새우칩', '허니버터칩', '쿠크다스'],
-    ['와클', '투니스', '감자깡', '자갈치', '버터링', '오예스', '후렌치파이', '엄마손파이', '꼬북칩 초코츄러스맛', '마켓오 리얼브라우니'],
-  ],
-  라면: [
-    ['신라면', '진라면', '안성탕면', '너구리', '짜파게티', '삼양라면', '열라면', '육개장', '팔도비빔면', '불닭볶음면'],
-    ['참깨라면', '사리곰탕면', '왕뚜껑', '김치사발면', '오징어짬뽕', '스낵면', '진짬뽕', '짜왕', '꼬꼬면', '튀김우동'],
-    ['나가사끼짬뽕', '신라면 블랙', '신라면 건면', '앵그리 너구리', '까르보불닭볶음면', '육개장 사발면', '진진짜라', '라면왕 김통깨', '틈새라면', '짜장범벅'],
-  ],
-  아이스크림: [
-    ['메로나', '붕어싸만코', '월드콘', '부라보콘', '비비빅', '죠스바', '스크류바', '수박바', '돼지바', '빵빠레'],
-    ['누가바', '바밤바', '빠삐코', '쌍쌍바', '뽕따', '탱크보이', '설레임', '폴라포', '구구콘', '엑셀런트'],
-    ['거북알', '체리마루', '캔디바', '아맛나', '옥동자', '와일드바디', '찰떡아이스', '투게더', '슈퍼콘', '더위사냥'],
-  ],
-  치킨: [
-    ['후라이드치킨', '양념치킨', '간장치킨', '파닭', '반반치킨', '순살치킨', '닭강정', '치킨너겟', '마늘치킨', '깐풍치킨'],
-    ['허니콤보', '레드콤보', '뿌링클', '맛초킹', '황금올리브치킨', '고추바사삭', '갈비천왕', '볼케이노', '스노윙치킨', '슈프림양념치킨'],
-    ['자메이카 통다리구이', '오리엔탈파닭', '블랙알리오', '골드킹', '치즐링', '시크릿양념치킨', '숯불양념구이', '땡초치킨', '교촌오리지날', '핫후라이드치킨'],
-  ],
-  '영화 제목': [
-    ['기생충', '극한직업', '부산행', '명량', '베테랑', '범죄도시', '국제시장', '서울의 봄', '파묘', '왕의 남자'],
-    ['겨울왕국', '어벤져스 엔드게임', '타이타닉', '아바타', '인터스텔라', '해리 포터와 마법사의 돌', '센과 치히로의 행방불명', '하울의 움직이는 성', '찰리와 초콜릿 공장', '쇼생크 탈출'],
-    ['좋은 놈 나쁜 놈 이상한 놈', '범죄와의 전쟁 나쁜 놈들 전성시대', '벤자민 버튼의 시간은 거꾸로 간다', '그 시절 우리가 좋아했던 소녀', '월터의 상상은 현실이 된다', '나니아 연대기 사자와 마녀와 옷장', '닥터 스트레인지 대혼돈의 멀티버스', '캐리비안의 해적 블랙펄의 저주', '미션 임파서블 고스트 프로토콜', '너의 췌장을 먹고 싶어'],
-  ],
-  '노래 제목': [
-    ['강남스타일', '벚꽃 엔딩', '좋은 날', '거짓말', '소원을 말해봐', '소주 한 잔', '내 나이가 어때서', '아로하', '응급실', '사랑을 했다'],
-    ['밤양갱', '첫눈처럼 너에게 가겠다', '너의 의미', '걱정말아요 그대', '붉은 노을', '애상', '아파트', '취중진담', '여수 밤바다', '마지막처럼'],
-    ['서른 즈음에', '너에게 난 나에게 넌', '어떻게 사랑이 그래요', '내 사랑 내 곁에', '사랑은 늘 도망가', '이제 나만 믿어요', '다시 만난 세계', '빨간 맛', '나는 나비', '그대에게'],
-  ],
+  과자: {
+    쉬움: ['새우깡|손이 가요 손이 가', '꼬깔콘|고깔 모양 옥수수 과자', '포카칩|얇게 썬 감자칩', '홈런볼|야구공처럼 둥근 슈 과자', '빼빼로|11월 11일', '초코파이|정(情)', '오징어땅콩|바다 친구와 견과류', '맛동산|땅콩 튀김 과자', '꿀꽈배기|꿀을 바른 꼬인 과자', '칸쵸|그림이 그려진 작은 초코 쿠키'],
+    보통: ['양파링|반지처럼 생긴 과자', '고래밥|바다 동물 모양 과자', '꼬북칩|네 겹으로 바삭', '바나나킥|노란 과일 맛 옥수수 과자', '죠리퐁|우유에 말아 먹는 과자', '에이스|커피에 찍어 먹는 크래커', '사또밥|하얗고 동그란 쌀과자', '알새우칩|통통하게 부푼 바다 맛 과자', '허니버터칩|품절 대란 감자칩', '쿠크다스|부서지기 쉬운 커피 과자'],
+    어려움: ['와클|추억의 와플 모양 과자', '투니스|빨대처럼 생긴 과자', '감자깡|새우깡 형제, 땅속 채소 맛', '자갈치|문어 맛 과자', '버터링|고소한 하트 모양 쿠키', '오예스|촉촉한 초코 케이크', '후렌치파이|딸기잼 든 페이스트리', '엄마손파이|결이 겹겹이 살아 있는 과자', '꼬북칩 초코츄러스맛|거북이 과자의 달콤한 변신', '마켓오 리얼브라우니|진한 초콜릿 케이크 과자'],
+  },
+  라면: {
+    쉬움: ['신라면|사나이 울리는', '진라면|순한맛과 매운맛', '안성탕면|지역 이름이 들어간 라면', '너구리|굵은 면과 다시마', '짜파게티|일요일엔 내가 요리사', '삼양라면|1963년에 나온 우리나라 첫 인스턴트 면', '열라면|이름부터 뜨겁고 매워요', '육개장|작은 컵에 담긴 얼큰한 컵라면', '팔도비빔면|여름에 비벼 먹는 라면', '불닭볶음면|매운맛 챌린지'],
+    보통: ['참깨라면|계란 블록이 들어 있어요', '사리곰탕면|뽀얀 국물 라면', '왕뚜껑|큰 컵라면', '김치사발면|빨간 발효 채소 맛 큰 그릇 컵면', '오징어짬뽕|다리 많은 해산물 이름이 들어간 빨간 국물', '스낵면|빨리 익는 얇은 면', '진짬뽕|불맛 나는 굵은 면 해물 국물', '짜왕|굵은 면 짜장 라면', '꼬꼬면|하얀 국물 닭 라면', '튀김우동|바삭한 건더기가 올라간 일본식 컵면'],
+    어려움: ['나가사끼짬뽕|일본 도시 이름이 붙은 하얀 국물', '신라면 블랙|검은 포장의 고급 버전', '신라면 건면|튀기지 않은 면', '앵그리 너구리|화난 동물이 그려진 매운 면', '까르보불닭볶음면|분홍 포장의 크림 맛 매운 면', '육개장 사발면|큰 그릇에 담긴 얼큰한 컵면', '진진짜라|이름을 두 번 강조한 짜장 면', '라면왕 김통깨|고소한 씨앗이 통째로', '틈새라면|빨계떡', '짜장범벅|작은 컵에 담긴 검은 소스 면'],
+  },
+  아이스크림: {
+    쉬움: ['메로나|초록색 멜론 바', '붕어싸만코|물고기 모양', '월드콘|뿔 모양 콘 아이스크림', '부라보콘|하트가 그려진 콘', '비비빅|팥 아이스바', '죠스바|상어 모양 바', '스크류바|배배 꼬인 바', '수박바|씨까지 초코', '돼지바|딸기 시럽과 초코 크런치', '빵빠레|트럼펫 소리 같은 이름'],
+    보통: ['누가바|땅콩 초코 코팅 바', '바밤바|밤 맛 아이스바', '빠삐코|쭉쭉 짜 먹는 초코', '쌍쌍바|둘로 나눠 먹는 바', '뽕따|뜯어서 쭉 빨아 먹는 소다 맛', '탱크보이|배 맛 짜 먹는 아이스크림', '설레임|흔들어 짜 먹는 밀크셰이크', '폴라포|포도 맛 짜 먹는 슬러시', '구구콘|땅콩이 잔뜩 붙은 콘', '엑셀런트|네모난 고급 아이스크림'],
+    어려움: ['거북알|둥근 알 모양 아이스크림', '체리마루|빨간 과일 맛 추억의 콘', '캔디바|하늘색 소다 맛 바', '아맛나|팥이 든 우유 바', '옥동자|귀여운 아기 얼굴 아이스크림', '와일드바디|초코 막대 아이스크림', '찰떡아이스|쫄깃한 겉 속에 차가운 속', '투게더|가족이 함께 먹는 통 아이스크림', '슈퍼콘|크고 바삭한 콘', '더위사냥|반으로 나눠 먹는 커피 맛'],
+  },
+  치킨: {
+    쉬움: ['후라이드치킨|양념 없이 바삭한 기본 맛', '양념치킨|빨갛고 달콤한 소스', '간장치킨|짭짤하고 달콤한 갈색 소스', '파닭|파를 듬뿍 올린 치킨', '반반치킨|두 가지 맛을 한 번에', '순살치킨|뼈 없이 살만', '닭강정|시장에서 파는 달콤한 닭튀김', '치킨너겟|한입 크기 닭고기 튀김', '마늘치킨|알싸한 향, 뱀파이어가 싫어해요', '깐풍치킨|중화풍 매콤한 소스'],
+    보통: ['허니콤보|꿀 소스 날개와 다리', '레드콤보|매운 소스 날개와 다리', '뿌링클|치즈 시즈닝 가루', '맛초킹|단짠 소스 치킨', '황금올리브치킨|비비큐 대표 메뉴', '고추바사삭|매운 채소 맛 바삭한 튀김옷', '갈비천왕|고기 구이 양념 맛의 왕', '볼케이노|화산처럼 매운 맛', '스노윙치킨|눈처럼 하얀 치즈 가루', '슈프림양념치킨|최고라는 뜻의 영어가 붙은 빨간 소스'],
+    어려움: ['자메이카 통다리구이|카리브해 나라 이름', '오리엔탈파닭|동양풍 소스에 채소를 듬뿍', '블랙알리오|검은 마늘 소스', '골드킹|황금 왕', '치즐링|치즈가 들어간 치킨', '시크릿양념치킨|비밀 레시피 빨간 소스', '숯불양념구이|불향 나는 구운 치킨', '땡초치킨|아주 매운 고추', '교촌오리지날|원조 간장 맛', '핫후라이드치킨|매콤한 튀김옷'],
+  },
+  '노래 제목': {
+    쉬움: ['강남스타일|말춤', '벚꽃 엔딩|봄이 오면 다시 들리는 노래', '좋은 날|3단 고음', '거짓말|빅뱅', '소원을 말해봐|소녀시대 마린룩', '소주 한 잔|임창정의 술 노래', '내 나이가 어때서|사랑하기 딱 좋은 나인데', '아로하|슬기로운 의사생활', '응급실|노래방 단골 이별 노래', '사랑을 했다|아이들이 떼창한 아이콘 노래'],
+    보통: ['밤양갱|달디달고 달디단', '첫눈처럼 너에게 가겠다|드라마 도깨비 OST', '너의 의미|산울림 노래를 아이유가 다시 불렀어요', '걱정말아요 그대|응답하라 1988', '붉은 노을|빅뱅이 다시 부른 이문세 노래', '애상|쿨의 여름 노래', '아파트|로제와 브루노 마스', '취중진담|술에 취해 고백', '여수 밤바다|버스커 버스커', '마지막처럼|블랙핑크'],
+    어려움: ['서른 즈음에|김광석', '너에게 난 나에게 넌|자전거 탄 풍경', '어떻게 사랑이 그래요|이승환', '내 사랑 내 곁에|김현식', '사랑은 늘 도망가|임영웅', '이제 나만 믿어요|임영웅 트롯', '다시 만난 세계|소녀시대 데뷔곡', '빨간 맛|레드벨벳 여름 노래', '나는 나비|윤도현 밴드', '그대에게|무한궤도 대학가요제'],
+  },
+  속담: {
+    쉬움: ['가는 말이 고와야 오는 말이 곱다|말을 곱게 해야 해요', '낮말은 새가 듣고 밤말은 쥐가 듣는다|말조심', '원숭이도 나무에서 떨어진다|잘하는 사람도 실수해요', '소 잃고 외양간 고친다|일이 터진 뒤에 대비', '발 없는 말이 천 리 간다|소문은 금방 퍼져요', '세 살 버릇 여든까지 간다|어릴 때 습관', '티끌 모아 태산|작은 것도 모이면 커요', '고래 싸움에 새우 등 터진다|센 사람끼리 다투면 약한 사람이 다쳐요', '백지장도 맞들면 낫다|함께하면 쉬워요', '우물 안 개구리|넓은 세상을 몰라요'],
+    보통: ['등잔 밑이 어둡다|가까운 것을 더 모른다', '개구리 올챙이 적 생각 못 한다|잘되고 나서 옛날을 잊어요', '금강산도 식후경|일단 밥부터', '누워서 떡 먹기|아주 쉬운 일', '돌다리도 두들겨 보고 건너라|확실해도 조심', '바늘 도둑이 소도둑 된다|작은 잘못이 커져요', '빈 수레가 요란하다|아는 게 없는 사람이 떠들어요', '사공이 많으면 배가 산으로 간다|참견하는 사람이 넘치면 일을 그르쳐요', '꿩 먹고 알 먹는다|한 번에 두 가지 이득', '도토리 키 재기|고만고만한 사람끼리 비교'],
+    어려움: ['가재는 게 편|비슷한 사람끼리 편을 들어요', '도랑 치고 가재 잡는다|일석이조', '언 발에 오줌 누기|잠깐만 효과 있는 임시방편', '되로 주고 말로 받는다|조금 건넸다가 몇 배로 돌려받아요', '열 길 물속은 알아도 한 길 사람 속은 모른다|남의 마음은 알기 어려워요', '굼벵이도 구르는 재주가 있다|누구나 잘하는 게 하나는 있어요', '마른하늘에 날벼락|뜻밖의 재난', '서당 개 삼 년이면 풍월을 읊는다|오래 보면 저절로 배워요', '아니 땐 굴뚝에 연기 날까|원인 없는 결과는 없어요', '달면 삼키고 쓰면 뱉는다|자기에게 유리할 때만 챙겨요'],
+  },
+  동물: {
+    쉬움: ['호랑이|산의 왕 줄무늬 맹수', '코끼리|긴 코', '기린|목이 가장 긴 동물', '원숭이|바나나를 좋아해요', '강아지|멍멍', '고양이|야옹', '토끼|깡충깡충 긴 귀', '사자|갈기가 있는 백수의 왕', '펭귄|남극에 사는 날지 못하는 새', '거북이|토끼와 경주한 느림보'],
+    보통: ['고슴도치|몸에 가시가 돋아 있어요', '다람쥐|도토리를 볼에 저장', '캥거루|배 주머니로 새끼를 키워요', '하마|입이 아주 큰 물가 동물', '코뿔소|코에 뿔이 있어요', '판다|대나무를 먹는 흑백 곰', '얼룩말|흑백 줄무늬 말', '오랑우탄|털이 붉은 숲의 사람', '북극곰|하얀 곰', '두더지|땅굴을 파요'],
+    어려움: ['아르마딜로|갑옷 입고 몸을 공처럼 말아요', '오리너구리|부리가 있는데 알을 낳는 포유류', '나무늘보|세상에서 가장 느린 동물', '미어캣|두 발로 서서 망을 봐요', '카멜레온|몸 색깔이 바뀌어요', '알파카|털이 복슬복슬한 남미 동물', '스컹크|지독한 방귀', '바다코끼리|긴 엄니가 있는 북극 해양 동물', '날다람쥐|나무 사이를 활공해요', '개미핥기|긴 혀로 작은 곤충을 먹어요'],
+  },
+  '나라-수도': {
+    쉬움: ['서울|대한민국의 수도', '도쿄|일본의 수도', '베이징|중국의 수도', '워싱턴|미국의 수도', '런던|영국의 수도', '파리|프랑스의 수도', '베를린|독일의 수도', '로마|이탈리아의 수도', '모스크바|러시아의 수도', '방콕|태국의 수도'],
+    보통: ['하노이|베트남의 수도', '마닐라|필리핀의 수도', '마드리드|스페인의 수도', '오타와|캐나다의 수도', '캔버라|호주의 수도', '카이로|이집트의 수도', '멕시코시티|멕시코의 수도', '뉴델리|인도의 수도', '아테네|그리스의 수도', '리스본|포르투갈의 수도'],
+    어려움: ['브라질리아|브라질의 수도', '부에노스아이레스|아르헨티나의 수도', '울란바토르|몽골의 수도', '타슈켄트|우즈베키스탄의 수도', '웰링턴|뉴질랜드의 수도', '베른|스위스의 수도', '앙카라|튀르키예의 수도', '프놈펜|캄보디아의 수도', '쿠알라룸푸르|말레이시아의 수도', '헬싱키|핀란드의 수도'],
+  },
+  '한국 음식': {
+    쉬움: ['김치찌개|묵은지로 끓인 얼큰한 국물', '된장찌개|구수한 콩 발효 국물 요리', '비빔밥|여러 나물을 넣고 비벼요', '불고기|달콤한 간장 양념 소 구이', '떡볶이|빨간 국물 분식', '김밥|소풍 도시락', '삼겹살|돼지고기 구이', '냉면|여름에 먹는 차가운 면', '순대|떡볶이 옆에 있는 당면 소', '갈비탕|뼈 붙은 고기를 맑게 끓인 국물'],
+    보통: ['부대찌개|햄과 소시지가 들어간 국물 요리', '감자탕|돼지 등뼈 요리', '제육볶음|매콤하게 볶은 돼지고기, 백반집 단골', '잡채|당면을 볶은 잔치 음식', '순두부찌개|몽글몽글한 콩 요리 국물', '닭갈비|춘천 명물', '족발|돼지 발 요리', '보쌈|수육을 배추에 싸 먹어요', '해물파전|비 오는 날 막걸리와 함께', '칼국수|칼로 썬 면'],
+    어려움: ['콩나물국밥|전주 해장 음식', '아귀찜|못생긴 생선 매운 찜', '육회비빔밥|날 소고기를 올려 섞어 먹는 밥', '김치볶음밥|빨간 발효 채소를 넣어 볶은 밥', '오징어볶음|다리 열 개 해산물을 매콤하게', '갈치조림|은빛 긴 생선을 간장 양념에 졸여요', '닭볶음탕|닭과 감자를 매콤하게', '소고기무국|흰 뿌리채소와 소 살코기로 끓인 맑은 국', '동태찌개|얼린 생선으로 끓인 얼큰한 국물', '쌈밥|채소에 싸 먹는 밥'],
+  },
+  직업: {
+    쉬움: ['선생님|학교에서 가르쳐요', '의사|병원에서 진료해요', '경찰관|범인을 잡아요', '소방관|불을 꺼요', '간호사|병원에서 환자를 돌봐요', '요리사|음식을 만들어요', '가수|노래를 불러요', '운동선수|경기에 나가요', '변호사|법정에서 변론해요', '회사원|직장인'],
+    보통: ['약사|약국에서 약을 지어요', '건축가|건물을 설계해요', '비행기 조종사|하늘을 나는 기장', '승무원|기내 서비스', '미용사|머리를 잘라요', '사진작가|카메라로 작품을 만들어요', '기자|뉴스를 취재해요', '판사|판결을 내려요', '프로그래머|코드를 짜요', '아나운서|뉴스를 진행해요'],
+    어려움: ['바리스타|커피를 내려요', '큐레이터|미술관 전시를 기획해요', '소믈리에|와인 전문가', '플로리스트|꽃을 다뤄요', '성우|목소리 연기', '웹툰 작가|인터넷 만화를 그려요', '택배 기사|물건을 배달해요', '수의사|아픈 반려동물을 치료해요', '통역사|외국어를 말로 옮겨요', '스턴트맨|위험한 장면 대역'],
+  },
+  스포츠: {
+    쉬움: ['축구|월드컵', '야구|홈런', '농구|덩크슛', '배구|스파이크', '탁구|작은 공과 라켓', '테니스|윔블던', '골프|홀인원', '수영|자유형과 접영', '마라톤|42.195km', '태권도|한국에서 시작된 무술'],
+    보통: ['배드민턴|셔틀콕', '볼링|스트라이크', '스키|눈 위를 미끄러져요', '스노보드|판 하나로 눈 위를', '피겨스케이팅|김연아', '양궁|활과 과녁', '펜싱|칼로 찌르는 경기', '씨름|모래판 위 샅바', '유도|업어치기', '당구|큐와 공'],
+    어려움: ['쇼트트랙|빙판 위 짧은 코스 스케이트 경기', '컬링|빗자루로 얼음을 닦아요', '리듬체조|리본과 후프', '봅슬레이|썰매를 타고 얼음 트랙을 질주', '아이스하키|빙판 위 퍽', '핸드볼|손으로 던지는 골대 경기', '클라이밍|벽을 타고 올라가요', '크리켓|영국에서 인기 있는 배트 경기', '승마|말을 타요', '역도|바벨을 들어 올려요'],
+  },
 };
-
-/* ===== 12-games.js ===== */
-/* ---------- 게임 ---------- */
-const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 const cho = (s) =>
   [...s]
@@ -2589,6 +2879,24 @@ const cho = (s) =>
       return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch;
     })
     .join('');
+const quizCatalog = (bank) =>
+  Object.entries(bank).map(([name, byLevel], ci) => ({
+    no: ci + 1,
+    name,
+    items: QUIZ_LEVELS.flatMap((lv, li) =>
+      (byLevel[lv] || []).map((line) => {
+        const [answer, hint = ''] = line.split('|');
+        return { answer, hint, level: li + 1 };
+      })
+    ).map((it, i) => ({ ...it, no: i + 1 })),
+  }));
+const QUIZ = quizCatalog(QUIZ_BANK);
+const QUIZ_REF = new Map(QUIZ.flatMap((c) => c.items.map((it) => [it.answer, { cat: c, ...it }])));
+const quizCat = (name) => QUIZ.find((c) => c.name === name);
+
+/* ===== 12-games.js ===== */
+/* ---------- 게임 ---------- */
+const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
 const typeBadge = (g) =>
   (g.type === 'team' ? '<span class="badge orange">팀전</span>' : '<span class="badge blue">개인전</span>') +
   (g.mode === 'quiz' ? '<span class="badge green">초성퀴즈</span>' : '');
@@ -2776,13 +3084,25 @@ function vGameDetail(g) {
 }
 function quizLogCard(g, bd) {
   const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
-  const left = Object.keys(QUIZ_BANK).filter((c) => !Object.values(g.quiz.matches).some((r) => r.cat === c));
-  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map(esc).join(', ') : '없음 (이제부터는 안 쓴 세트로 다시 나와요)'}</div>
+  const left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
+  const code = (a) => {
+    const ref = QUIZ_REF.get(a);
+    return ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : '';
+  };
+  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(', ') : '없음 (이제부터는 안 나온 문제로 다시 나와요)'}</div>
  ${ms
    .map((m) => {
      const r = matchRecord(g, m),
-       s = matchScore(r);
-     return `<details class="qlist"><summary><b>${esc(matchLabel(g, m.key))}</b> ${esc(entName(g, m.a))} ${s[0]} : ${s[1]} ${esc(entName(g, m.b))} <span class="badge">${esc(r.cat)} ${r.set + 1}세트</span>${r.phase === 'done' ? '' : ' <span class="badge red">진행 중</span>'}</summary><ol>${r.qs.map((a, i) => `<li class="${i === r.idx && r.phase === 'play' ? 'cur' : ''}"><b>${esc(cho(a))}</b> → ${esc(a)}</li>`).join('')}</ol></details>`;
+       w = setWins(r);
+     const sets = r.sets
+       .map((s, si) => {
+         const sc = setScore(r, s);
+         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
+           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
+           .join('')}</ol></li>`;
+       })
+       .join('');
+     return `<details class="qlist"><summary><b>${esc(matchLabel(g, m.key))}</b> ${esc(entName(g, m.a))} ${w[0]} : ${w[1]} ${esc(entName(g, m.b))}${matchWinner(r) ? '' : ' <span class="badge red">진행 중</span>'}</summary><ul class="qsets">${sets}</ul></details>`;
    })
    .join('')}</div>`;
 }
@@ -2799,9 +3119,10 @@ function matchHTML(g, m) {
   let quiz = '';
   if (g.mode === 'quiz' && typeof m.a === 'string' && typeof m.b === 'string') {
     const r = matchRecord(g, m),
-      s = r && matchScore(r);
-    const label = !r ? '▶ 퀴즈 대결' : r.phase === 'done' ? `${r.cat} ${s[0]} : ${s[1]}` : `▶ 이어하기 · ${r.cat}`;
-    quiz = `<button class="btn sm ${r?.phase === 'done' ? 'gray' : ''} mquiz" data-a="qOpen" data-k="${m.key}">${esc(label)}</button>`;
+      w = r && setWins(r),
+      over = r && matchWinner(r);
+    const label = !r ? '▶ 퀴즈 대결' : over ? `판 ${w[0]} : ${w[1]}` : `▶ 이어하기 · 판 ${w[0]} : ${w[1]}`;
+    quiz = `<button class="btn sm ${over ? 'gray' : ''} mquiz" data-a="qOpen" data-k="${m.key}">${esc(label)}</button>`;
   }
   return `<div class="match">${row(m.a)}${row(m.b)}${quiz}</div>`;
 }
@@ -2821,7 +3142,7 @@ function editorHTML() {
  <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
    .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
    .join('')}</div>
- <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑아 10문제를 풀고, 더 많이 맞힌 팀이 올라가요. 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
+ <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기는 3판 2선승제이고, 한 판은 5문제를 먼저 맞힌 팀이 이겨요. 판마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑고, 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
  ${usesBracket(d.mode) ? `<label class="toggle-row"><span>3·4위전 하기</span><input type="checkbox" class="sw" data-in="d-third" ${d.thirdPlace ? 'checked' : ''}></label>` : ''}
  <div class="label">상품 <span class="lsub">링크는 선택이에요</span></div>${d.prizes.map((p, i) => `<div class="prize-row"><span class="prk">${i + 1}등</span><div class="pin"><input class="field" data-in="d-prize" data-i="${i}" value="${esc(p)}" placeholder="상품명 (예: 무선 이어폰)" maxlength="30"><input class="field link" data-in="d-link" data-i="${i}" value="${esc(d.links[i] || '')}" placeholder="🔗 상품 링크 (선택)" inputmode="url" maxlength="500"></div><button class="icon-btn" data-a="d-prizeDel" data-i="${i}" aria-label="${i + 1}등 삭제">✕</button></div>`).join('')}
  <button class="btn sm sec" data-a="d-prizeAdd">＋ 등수 추가</button>
@@ -2909,11 +3230,204 @@ function saveGame() {
   toast(msg);
 }
 
+/* ===== 12-lucky.js ===== */
+/* ---------- 럭키드로우 ----------
+   S.lucky = { nums: {참여자 id: 번호}, order: 돌림판 칸 순서(무작위), spins: [{ r: 참여자 id | 'double' }] }
+   확률은 저장하지 않고 당첨 기록에서 매번 다시 계산해요. 초기화하면 기록을 비우고 칸 순서를 다시 섞어요.
+   - 처음엔 모든 번호가 같은 확률, 묻고 더블로 가는 0.1%
+   - 한 번이라도 당첨된 사람은 판이 지날 때마다 확률이 절반이 돼요. 나머지는 서로 같은 확률을 나눠 가져요
+   - 묻고 더블로 가가 나오면 바로 다음 판에는 그 칸이 없어요 */
+const DOUBLE = 'double';
+const DOUBLE_P = 0.001;
+const SPIN_MS = 10000;
+const CRAWL_MS = 3000;
+const luckyNo = (pid) => S.lucky.nums[pid];
+function assignLuckyNums(ids) {
+  const nums = S.lucky.nums,
+    need = ids.filter((id) => !nums[id]),
+    taken = new Set(Object.values(nums));
+  const max = Math.max(20, taken.size + need.length);
+  const free = shuffle([...Array(max).keys()].map((i) => i + 1).filter((n) => !taken.has(n)));
+  need.forEach((id) => (nums[id] = free.pop()));
+  const order = S.lucky.order;
+  [DOUBLE, ...Object.keys(nums)]
+    .filter((k) => !order.includes(k))
+    .forEach((k) => order.splice(Math.floor(Math.random() * (order.length + 1)), 0, k));
+}
+const luckyTag = (pid) => (luckyNo(pid) ? `<span class="lno" title="럭키드로우 번호">🍀${luckyNo(pid)}</span>` : '');
+const luckyPeople = () =>
+  S.teams
+    .flatMap((t) => [t.leaderId, ...t.members])
+    .filter((id) => luckyNo(id))
+    .sort((a, b) => luckyNo(a) - luckyNo(b));
+function luckyOdds() {
+  const recent = S.lucky.spins,
+    people = luckyPeople(),
+    w = Object.fromEntries(people.map((id) => [id, 1])),
+    won = new Set();
+  recent.forEach((s) => {
+    if (s.r !== DOUBLE) won.add(s.r);
+    won.forEach((id) => id in w && (w[id] /= 2));
+  });
+  const doubleOn = recent.at(-1)?.r !== DOUBLE,
+    pd = doubleOn ? DOUBLE_P : 0,
+    sum = people.reduce((n, id) => n + w[id], 0);
+  return {
+    slots: S.lucky.order.filter((k) => (k === DOUBLE ? doubleOn : k in w)),
+    p: { ...Object.fromEntries(people.map((id) => [id, ((1 - pd) * w[id]) / sum])), [DOUBLE]: pd },
+    round: recent.length + 1,
+    doubled: recent.at(-1)?.r === DOUBLE,
+  };
+}
+function pickWeighted(slots, p) {
+  let x = Math.random();
+  for (const s of slots) if ((x -= p[s]) < 0) return s;
+  return slots.findLast((s) => p[s] > 0);
+}
+
+/* 처음 7초는 빠르게 돌다 서서히 느려지고, 마지막 3초는 한두 칸을 기어가듯 넘어가며 멈춰요. */
+function wheelAngle(t, total, crawl) {
+  const tA = (SPIN_MS - CRAWL_MS) / 1000,
+    tB = CRAWL_MS / 1000,
+    vEnd = (2 * crawl) / tB,
+    v0 = (2 * (total - crawl)) / tA - vEnd;
+  if (t <= tA) return v0 * t - ((v0 - vEnd) * t * t) / (2 * tA);
+  const u = Math.min(1, (t - tA) / tB);
+  return total - crawl + crawl * (1 - (1 - u) ** 2);
+}
+function luckySpin() {
+  if (ui.lucky) return;
+  const { slots, p, doubled } = luckyOdds();
+  if (slots.length < 2) return toast('조편성을 먼저 끝내주세요');
+  const r = pickWeighted(slots, p),
+    n = slots.length,
+    seg = 360 / n,
+    i = slots.indexOf(r);
+  const from = ((ui.luckyAngle || 0) % 360 + 360) % 360;
+  const land = (360 - (i + 0.15 + Math.random() * 0.7) * seg + 360) % 360;
+  const total = 360 * 8 + ((land - from + 360) % 360);
+  ui.lucky = { r, slots, doubled, from, total, crawl: seg * (1.6 + Math.random() * 0.8), t0: performance.now() };
+  ui.luckyResult = null;
+  render();
+  let lastSeg = -1;
+  const frame = (now) => {
+    const sp = ui.lucky;
+    if (!sp) return;
+    const t = Math.min(SPIN_MS, now - sp.t0);
+    const a = sp.from + wheelAngle(t / 1000, sp.total, sp.crawl);
+    ui.luckyAngle = a;
+    const el = $('#wheel');
+    if (el) el.style.transform = `rotate(${a}deg)`;
+    const at = Math.floor(a / seg);
+    if (at !== lastSeg) {
+      lastSeg = at;
+      tone(t > SPIN_MS - CRAWL_MS ? 300 : 900, 0.04, 'square', t > SPIN_MS - CRAWL_MS ? 0.12 : 0.04);
+    }
+    if (t < SPIN_MS) return requestAnimationFrame(frame);
+    S.lucky.spins.push({ r: sp.r, x2: sp.doubled || undefined });
+    ui.luckyResult = { r: sp.r, x2: sp.doubled, show: true };
+    ui.lucky = null;
+    persist();
+    if (sp.r === DOUBLE) {
+      [392, 523, 659, 784, 1046].forEach((f, k) => tone(f, 0.35, 'sawtooth', 0.08, k * 0.12));
+    } else {
+      sfxFanfare();
+    }
+    confetti();
+    render();
+  };
+  requestAnimationFrame(frame);
+}
+function luckyReset() {
+  confirmBox('럭키드로우를 초기화할까요?', '당첨 기록이 모두 지워지고 첫 판부터 다시 시작해요.', '초기화', () => {
+    S.lucky.spins = [];
+    S.lucky.order = shuffle(S.lucky.order);
+    ui.luckyResult = null;
+    save();
+    toast('초기화했어요');
+  });
+}
+function wheelSVG(slots) {
+  const n = slots.length,
+    seg = 360 / n,
+    R = 200;
+  const pt = (deg, r) => {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return `${(R + r * Math.cos(a)).toFixed(2)} ${(R + r * Math.sin(a)).toFixed(2)}`;
+  };
+  return `<svg viewBox="0 0 400 400" class="wheel" id="wheel" style="transform:rotate(${ui.luckyAngle || 0}deg)">${slots
+    .map((s, i) => {
+      const a0 = i * seg,
+        a1 = a0 + seg,
+        mid = a0 + seg / 2,
+        dbl = s === DOUBLE;
+      const fill = dbl ? '#ffd43b' : color(i);
+      const text = (ch, r, cls = '') =>
+        `<text x="200" y="${200 - r}" transform="rotate(${mid} 200 200)" text-anchor="middle" dominant-baseline="middle" class="wl ${cls}">${ch}</text>`;
+      const label = dbl
+        ? [...'묻고더블로가'].map((ch, k) => text(ch, R * (0.89 - k * 0.105), 'dbl')).join('')
+        : text(luckyNo(s), R * 0.8);
+      return `<path d="M200 200 L${pt(a0, R)} A${R} ${R} 0 0 1 ${pt(a1, R)} Z" fill="${fill}" stroke="#fff" stroke-width="2"/>${label}`;
+    })
+    .join('')}<circle cx="200" cy="200" r="34" fill="#fff" stroke="#191f28" stroke-width="4"/></svg>`;
+}
+function vLucky() {
+  const people = luckyPeople();
+  if (people.length < 2)
+    return `<div class="card empty-state"><div class="em">🍀</div><div class="h2" style="color:var(--g900)">조편성을 먼저 해주세요</div><div class="sub">조편성을 시작하면 참여자마다 럭키드로우 번호가 무작위로 붙어요.</div><button class="btn" style="margin-top:18px" data-a="tab" data-v="team">조편성 하러 가기</button></div>`;
+  const { slots, round, doubled } = luckyOdds();
+  const spinning = !!ui.lucky,
+    res = ui.luckyResult;
+  const resultHTML = spinning
+    ? `<div class="lucky-res wait">두구두구두구… ${doubled ? '이번 판은 상품 2배!' : ''}</div>`
+    : res
+      ? res.r === DOUBLE
+        ? `<div class="lucky-res dbl">💰 묻고 더블로 가! <small>다음 판 당첨자는 상품 2배</small></div>`
+        : `<div class="lucky-res win">🎉 ${luckyNo(res.r)}번 <b>${esc(pName(res.r))}</b> ${teamOf(res.r) >= 0 ? `<small>${esc(tName(S.teams[teamOf(res.r)].id))}</small>` : ''}${res.x2 ? ' <span class="badge orange">상품 2배</span>' : ''}</div>`
+      : `<div class="lucky-res">${doubled ? '🔥 이번 판은 상품 2배!' : '버튼을 눌러 돌려보세요'}</div>`;
+  const list = [...people, DOUBLE]
+    .map((s) => {
+      const wins = S.lucky.spins.filter((x) => x.r === s).length;
+      return `<div class="odd ${s === DOUBLE ? 'dbl' : ''} ${slots.includes(s) ? '' : 'off'}"><span class="no">${s === DOUBLE ? '💰' : luckyNo(s)}</span><span class="nm">${s === DOUBLE ? '묻고 더블로 가' : esc(pName(s))}${wins ? ` <span class="badge green">당첨 ${wins}</span>` : ''}</span></div>`;
+    })
+    .join('');
+  const hist = S.lucky.spins
+    .map(
+      (s, i) =>
+        `<li><span class="badge">${i + 1}판</span> ${s.r === DOUBLE ? '💰 묻고 더블로 가' : `${luckyNo(s.r) ?? '?'}번 ${esc(pName(s.r))}`}${s.x2 ? ' <span class="badge orange">2배</span>' : ''}</li>`
+    )
+    .reverse()
+    .join('');
+  return `<div class="lucky"><div class="card lucky-main"><div class="row between"><div><div class="h1">🍀 럭키드로우</div><div class="sub">${round}번째 판 · 칸 ${slots.length}개</div></div>
+ <button class="btn sm gray" data-a="luckyReset" ${spinning ? 'disabled' : ''}>초기화</button></div>
+ <div class="wheel-box"><div class="pointer"></div>${wheelSVG(slots)}</div>
+ ${resultHTML}
+ <button class="btn lg block" data-a="luckySpin" ${spinning ? 'disabled' : ''}>${spinning ? '돌아가는 중…' : '🎡 돌리기'}</button></div>
+ <div class="card lucky-side"><div class="h2">참가 번호</div><div class="odds">${list}</div>
+ ${hist ? `<div class="h2" style="margin-top:22px">당첨 기록</div><ol class="lucky-hist">${hist}</ol>` : ''}</div></div>${res?.show ? celebrateHTML(res) : ''}`;
+}
+function celebrateHTML(res) {
+  const ti = teamOf(res.r);
+  const body =
+    res.r === DOUBLE
+      ? `<div class="cel-no dbl">💰</div><div class="cel-name">묻고 더블로 가!</div><div class="cel-sub">다음 판 당첨자는 상품 2배</div>`
+      : `<div class="cel-no">${luckyNo(res.r)}</div><div class="cel-name">${esc(pName(res.r))}</div>${ti >= 0 ? `<div class="cel-sub">${esc(tName(S.teams[ti].id))}</div>` : ''}${res.x2 ? '<div class="cel-x2">상품 2배</div>' : ''}`;
+  return `<div class="celebrate" data-a="luckyClose"><div class="cel-card"><div class="cel-t">🎉 축하합니다! 🎉</div>${body}<div class="cel-hint">아무 곳이나 누르면 닫혀요</div></div></div>`;
+}
+function luckyClose() {
+  if (ui.luckyResult) ui.luckyResult.show = false;
+  render();
+}
+
 /* ===== 13-quiz-play.js ===== */
 /* ---------- 초성퀴즈 토너먼트 경기 화면 (워크샵 대전) ----------
-   대진표의 경기 하나를 두 팀이 초성퀴즈로 겨뤄요. 기록은 g.quiz.matches[경기 키]에 있고
-   phase가 ready(카테고리 뽑음) → play → done 으로 넘어가요. 기록이 없으면 카테고리 뽑기 화면이에요.
+   대진표의 경기 하나를 두 팀이 3판 2선승제로 겨뤄요. 한 판은 한 팀이 5문제를 맞히면 끝나요.
+   기록은 g.quiz.matches[경기 키] = { teams: [a, b], sets: [판, …] } 이고
+   판 = { cat, queue: [정답, …], idx, revealed, hint, winners: [{ id, qi }], phase: ready → play → done } 이에요.
+   판 점수, 판 승자, 경기 승자는 저장하지 않고 winners에서 셈해요.
    경기에 나선 팀이 바뀌면(앞 경기 결과를 고친 경우) 예전 기록은 없는 것으로 봐요. */
+const SET_POINTS = 5;
+const SETS_TO_WIN = 2;
 const curGame = () => S.games.find((x) => x.id === ui.gameId);
 const letterCount = (a) => [...a].filter((c) => c.trim()).length;
 function findMatch(g, key) {
@@ -2932,30 +3446,33 @@ function matchLabel(g, key) {
 }
 function matchRecord(g, m) {
   const rec = m && g.quiz?.matches[m.key];
-  return rec && rec.teams[0] === m.a && rec.teams[1] === m.b ? rec : null;
+  return rec?.sets && rec.teams[0] === m.a && rec.teams[1] === m.b ? rec : null;
 }
-const matchScore = (rec) => rec.teams.map((id) => rec.winners.filter((w) => w.id === id).length);
-function usedSets(g, exceptKey) {
-  return Object.entries(g.quiz.matches)
-    .filter(([k]) => k !== exceptKey)
-    .map(([, r]) => r);
-}
-function drawCategory(g, key) {
-  const used = usedSets(g, key),
-    cats = Object.keys(QUIZ_BANK);
-  const setsLeft = (c) =>
-    QUIZ_BANK[c].map((_, i) => i).filter((i) => !used.some((r) => r.cat === c && r.set === i));
-  const fresh = cats.filter((c) => !used.some((r) => r.cat === c));
-  const pool = fresh.length ? fresh : cats.filter((c) => setsLeft(c).length);
-  const cat = pick(pool.length ? pool : cats),
-    left = setsLeft(cat);
-  return { cat, set: left.length ? pick(left) : Math.floor(Math.random() * QUIZ_BANK[cat].length) };
-}
+const setScore = (rec, set) => rec.teams.map((id) => set.winners.filter((w) => w.id === id).length);
+const setWinner = (rec, set) => rec.teams.find((_, i) => setScore(rec, set)[i] >= SET_POINTS) ?? null;
+const setWins = (rec) =>
+  rec.teams.map((id) => rec.sets.filter((s) => s.phase === 'done' && setWinner(rec, s) === id).length);
+const matchWinner = (rec) => rec.teams.find((_, i) => setWins(rec)[i] >= SETS_TO_WIN) ?? null;
+const curSet = (rec) => rec?.sets.at(-1);
+const asked = (set) => (set.phase === 'ready' ? [] : set.queue.slice(0, set.idx + 1));
+const allSets = (g) => Object.values(g.quiz.matches).flatMap((r) => r.sets || []);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const sfxSelect = () => {
-  tone(880, 0.1, 'square', 0.08);
-  tone(1320, 0.16, 'square', 0.08, 0.09);
-};
+// 보통·어려움 문제가 앞쪽에 오기 쉬운 무작위 순서 (가중치 무작위 정렬)
+const weightedOrder = (items) =>
+  items
+    .map((it) => ({ it, k: Math.random() ** (1 / QUIZ_WEIGHT[it.level - 1]) }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.it.answer);
+function drawSet(g) {
+  const sets = allSets(g),
+    seen = new Set(sets.flatMap(asked));
+  const unseen = (c) => c.items.filter((it) => !seen.has(it.answer));
+  const fresh = QUIZ.filter((c) => !sets.some((s) => s.cat === c.name));
+  const pool = fresh.length ? fresh : QUIZ.filter((c) => unseen(c).length >= SET_POINTS * 2);
+  const cat = pick(pool.length ? pool : QUIZ);
+  const queue = [...weightedOrder(unseen(cat)), ...shuffle(cat.items.filter((it) => seen.has(it.answer))).map((it) => it.answer)];
+  return { cat: cat.name, queue, idx: 0, revealed: false, hint: false, winners: [], phase: 'ready' };
+}
 const sfxDingdong = () => {
   tone(784, 0.4, 'triangle', 0.2);
   tone(988, 0.4, 'triangle', 0.2, 0.22);
@@ -2975,8 +3492,9 @@ const sfxIntro = () =>
 const sfxSparkle = () => [1568, 2093, 2637].forEach((f, i) => tone(f, 0.14, 'sine', 0.08, i * 0.06));
 function qCtx() {
   const g = curGame(),
-    m = g && findMatch(g, ui.qKey);
-  return { g, m, rec: matchRecord(g, m) };
+    m = g && findMatch(g, ui.qKey),
+    rec = matchRecord(g, m);
+  return { g, m, rec, set: curSet(rec) };
 }
 function qOpen(key) {
   const g = curGame(),
@@ -2997,31 +3515,22 @@ function qClose() {
   persist();
   render();
 }
+const canDraw = (rec, set) => !rec || (set.phase === 'done' && !matchWinner(rec));
 function qDraw() {
-  const { g, m, rec } = qCtx();
-  if (rec || ui.qSpin) return;
-  const { cat, set } = drawCategory(g, m.key);
-  g.quiz.matches[m.key] = {
-    teams: [m.a, m.b],
-    cat,
-    set,
-    qs: shuffle(QUIZ_BANK[cat][set]),
-    phase: 'ready',
-    idx: 0,
-    revealed: false,
-    shown: [],
-    winners: [],
-  };
+  const { g, m, rec, set } = qCtx();
+  if (!canDraw(rec, set) || ui.qSpin) return;
+  const next = drawSet(g);
+  if (rec) rec.sets.push(next);
+  else g.quiz.matches[m.key] = { teams: [m.a, m.b], sets: [next] };
   persist();
   ui.qSpin = true;
   renderQuiz();
-  const cats = Object.keys(QUIZ_BANK),
-    el = () => $('#qzSpin');
+  const el = () => $('#qzSpin');
   let n = 0;
   const step = () => {
     if (!ui.qSpin || !el()) return;
     if (n++ < 16) {
-      el().textContent = cats[n % cats.length];
+      el().textContent = QUIZ[n % QUIZ.length].name;
       tone(600 + (n % 4) * 120, 0.05, 'square', 0.05);
       setTimeout(step, 50 + n * 12);
     } else {
@@ -3033,20 +3542,20 @@ function qDraw() {
   step();
 }
 function qBegin() {
-  const { rec } = qCtx();
-  if (!rec || rec.phase !== 'ready' || ui.qSpin) return;
-  rec.phase = 'play';
+  const { set } = qCtx();
+  if (set?.phase !== 'ready' || ui.qSpin) return;
+  set.phase = 'play';
   ui.qAnim = true;
   persist();
   sfxDudung();
   renderQuiz();
 }
-const playing = (rec) => rec && rec.phase === 'play';
+const playing = (set) => set?.phase === 'play';
 function qCredit(slot) {
-  const { rec } = qCtx();
-  if (!playing(rec) || rec.revealed) return;
-  rec.winners.push({ id: rec.teams[slot], qi: rec.idx });
-  rec.revealed = true;
+  const { rec, set } = qCtx();
+  if (!playing(set) || set.revealed) return;
+  set.winners.push({ id: rec.teams[slot], qi: set.idx });
+  set.revealed = true;
   ui.qAnim = true;
   ui.qStamp = true;
   persist();
@@ -3058,119 +3567,105 @@ function qCredit(slot) {
   renderQuiz();
 }
 function qPass() {
-  const { rec } = qCtx();
-  if (!playing(rec) || rec.revealed) return;
-  rec.revealed = true;
+  const { set } = qCtx();
+  if (!playing(set) || set.revealed) return;
+  set.revealed = true;
   ui.qAnim = true;
   persist();
   sfxWah();
   renderQuiz();
 }
 function qHint() {
-  const { rec } = qCtx();
-  if (!playing(rec) || rec.revealed) return;
-  const L = letterCount(rec.qs[rec.idx]);
-  const hidden = [...Array(L).keys()].filter((k) => !rec.shown.includes(k));
-  if (rec.shown.length >= Math.floor(L / 2) || !hidden.length)
-    return toast('글자 수의 절반까지만 공개할 수 있어요');
-  rec.shown.push(pick(hidden));
+  const { set } = qCtx();
+  if (!playing(set) || set.revealed || set.hint) return;
+  set.hint = true;
   persist();
   sfxSparkle();
   renderQuiz();
 }
-function overtimeQuestion(g, rec) {
-  const seen = new Set(Object.values(g.quiz.matches).flatMap((r) => r.qs));
-  const sameCat = QUIZ_BANK[rec.cat].flat().filter((a) => !seen.has(a));
-  const any = Object.values(QUIZ_BANK)
-    .flat(2)
-    .filter((a) => !seen.has(a));
-  return pick(sameCat.length ? sameCat : any.length ? any : QUIZ_BANK[rec.cat].flat());
-}
 function qNext() {
-  const { g, m, rec } = qCtx();
-  if (!playing(rec) || !rec.revealed) return;
-  if (rec.idx + 1 >= rec.qs.length) {
-    const [s0, s1] = matchScore(rec);
-    if (s0 === s1) {
-      rec.qs.push(overtimeQuestion(g, rec));
-      toast('동점! 연장전 한 문제 더');
-    } else {
-      rec.phase = 'done';
-      g.bracket.winners[m.key] = rec.teams[s0 > s1 ? 0 : 1];
-      persist();
-      sfxFanfare();
-      confetti();
-      renderQuiz();
-      return;
-    }
+  const { g, m, rec, set } = qCtx();
+  if (!playing(set) || !set.revealed) return;
+  if (setWinner(rec, set)) {
+    set.phase = 'done';
+    const w = matchWinner(rec);
+    if (w) g.bracket.winners[m.key] = w;
+    persist();
+    sfxFanfare();
+    confetti();
+    renderQuiz();
+    return;
   }
-  rec.idx++;
-  rec.revealed = false;
-  rec.shown = [];
+  if (set.idx + 1 >= set.queue.length) set.queue.push(...shuffle(set.queue.slice(0, 30)));
+  set.idx++;
+  set.revealed = false;
+  set.hint = false;
   ui.qAnim = true;
   persist();
   sfxDudung();
   renderQuiz();
 }
-function qUndo() {
-  const { g, rec } = qCtx();
-  if (!playing(rec) || !rec.revealed) return;
-  const w = rec.winners.find((x) => x.qi === rec.idx);
-  rec.winners = rec.winners.filter((x) => x.qi !== rec.idx);
-  rec.revealed = false;
-  ui.qAnim = true;
-  persist();
-  toast(w ? `${entName(g, w.id)}의 정답을 취소했어요` : '다시 문제로 돌아왔어요');
-  renderQuiz();
+function quizTop(g, m, rec, set, names) {
+  const wins = rec ? setWins(rec) : [0, 0],
+    score = set ? setScore(rec, set) : [0, 0];
+  const chips = playing(set)
+    ? `<span class="qz-chip">${rec.sets.length}판 · Q${set.idx + 1}</span><span class="qz-chip">${names[0]} ${score[0]} : ${score[1]} ${names[1]}</span>`
+    : '';
+  return `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${chips}<span class="qz-chip">판 ${wins[0]} : ${wins[1]}</span><span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
 }
-function qBackToLast() {
-  const { g, m, rec } = qCtx();
-  if (!rec || rec.phase !== 'done') return;
-  rec.phase = 'play';
-  delete g.bracket.winners[m.key];
-  persist();
-  renderQuiz();
+function setRows(rec, names) {
+  return rec.sets
+    .filter((s) => s.phase === 'done')
+    .map((s, i) => {
+      const sc = setScore(rec, s),
+        w = rec.teams.indexOf(setWinner(rec, s));
+      return `<div class="qz-rrow"><span class="m">${i + 1}판</span><span class="nm">${esc(s.cat)} · 🏆 ${names[w]}</span><span class="sc">${sc[0]} : ${sc[1]}</span></div>`;
+    })
+    .join('');
 }
 function renderQuiz() {
   const box = $('#quiz');
-  const { g, m, rec } = ui.quizOpen ? qCtx() : {};
+  const { g, m, rec, set } = ui.quizOpen ? qCtx() : {};
   if (!m) {
     box.innerHTML = '';
     return;
   }
-  const names = [m.a, m.b].map((id) => esc(entName(g, id))),
-    score = rec ? matchScore(rec) : [0, 0];
-  const top = `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${playing(rec) ? `<span class="qz-chip">Q${rec.idx + 1}${rec.idx < 10 ? ' / 10' : ' 연장'}</span><span class="qz-chip">${names[0]} ${score[0]} : ${score[1]} ${names[1]}</span>` : ''}<span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
+  const names = [m.a, m.b].map((id) => esc(entName(g, id)));
+  const top = quizTop(g, m, rec, set, names);
   const vs = `<div class="qz-vs"><span>${names[0]}</span><b>VS</b><span>${names[1]}</span></div>`;
-  if (!rec) {
-    const used = new Set(usedSets(g, m.key).map((r) => r.cat));
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · 초성퀴즈 토너먼트</div>${vs}
-  <div class="qz-rule"><p>🎲 카테고리는 <b>무작위</b>로 떠요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p><p>📚 <b>10문제</b>를 풀고 더 많이 맞힌 팀이 다음 라운드로</p><p>⚔️ 동점이면 <b>연장전</b> 한 문제씩</p></div>
-  <div class="qz-cats">${Object.keys(QUIZ_BANK)
-    .map((c) => `<span class="pl ${used.has(c) ? 'used' : ''}">${esc(c)}</span>`)
-    .join('')}</div>
-  <div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>
-  <button class="pbtn lg go" data-a="qDraw">🎲 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
+  const mw = rec && matchWinner(rec);
+  if (mw) {
+    const wins = setWins(rec);
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">판 ${wins[0]} : ${wins[1]}</div><div class="qz-big">🏆 ${names[rec.teams.indexOf(mw)]} 승리!</div>
+  <div class="qz-rank">${setRows(rec, names)}</div>
+  <div class="qz-ctrl"><button class="pbtn go" data-a="qClose">대진표로</button></div></div></div>`;
     return;
   }
-  if (rec.phase === 'ready') {
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">이번 경기 카테고리</div>${vs}
-  <div class="qz-big qz-roulette ${ui.qSpin ? 'spin' : ''}" id="qzSpin">${esc(rec.cat)}</div>
-  <div class="qz-note">${ui.qSpin ? '두구두구두구…' : `${rec.set + 1}세트 · 10문제`}</div>
+  if (canDraw(rec, set)) {
+    const used = new Set(allSets(g).map((s) => s.cat)),
+      no = (rec?.sets.length || 0) + 1,
+      last = rec && set;
+    const head = last
+      ? `<div class="qz-big">🏆 ${names[rec.teams.indexOf(setWinner(rec, set))]} ${no - 1}판 승리!</div><div class="qz-rank">${setRows(rec, names)}</div>`
+      : `${vs}<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · ${no}판</div>${head}
+  <div class="qz-cats">${QUIZ.map((c) => `<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
+  ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}
+  <button class="pbtn lg go" data-a="qDraw">🎲 ${no}판 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
+    return;
+  }
+  if (set.phase === 'ready') {
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">${rec.sets.length}판 카테고리</div>${vs}
+  <div class="qz-big qz-roulette ${ui.qSpin ? 'spin' : ''}" id="qzSpin">${esc(set.cat)}</div>
+  <div class="qz-note">${ui.qSpin ? '두구두구두구…' : `${quizCat(set.cat)?.no}번 카테고리 · 5문제 먼저 맞히면 승리`}</div>
   ${ui.qSpin ? '' : '<button class="pbtn lg go" data-a="qBegin">시작하기 ▶<kbd>Enter</kbd></button>'}</div></div>`;
     return;
   }
-  if (rec.phase === 'done') {
-    const w = score[0] > score[1] ? 0 : 1;
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">${esc(rec.cat)} · ${rec.qs.length}문제${rec.qs.length > 10 ? ' (연장 포함)' : ''}</div><div class="qz-big">🏆 ${names[w]} 승리!</div>
-  <div class="qz-rank"><div class="qz-rrow"><span class="nm">${names[0]}</span><span class="sc">${score[0]}</span></div><div class="qz-rrow"><span class="nm">${names[1]}</span><span class="sc">${score[1]}</span></div></div>
-  <div class="qz-ctrl"><button class="pbtn" data-a="qBackToLast">↩ 마지막 문제로</button><button class="pbtn go" data-a="qClose">대진표로</button></div></div></div>`;
-    return;
-  }
-  const item = rec.qs[rec.idx],
+  const item = set.queue[set.idx],
+    ref = QUIZ_REF.get(item),
+    score = setScore(rec, set),
     words = item.split(' '),
     total = letterCount(item),
-    maxHint = Math.floor(total / 2),
     longest = Math.max(...words.map((w) => [...w].length));
   const perRow = Math.min(total + words.length - 1, Math.max(longest, 12));
   const size = Math.round(
@@ -3183,33 +3678,32 @@ function renderQuiz() {
         `<span class="qz-word">${[...w]
           .map((ch) => {
             const k = li++;
-            const show = rec.revealed || rec.shown.includes(k);
-            return `<span class="qz-tile ${rec.revealed ? 'rev' : show ? 'hint' : ''}" style="--d:${k * 45}ms">${esc(show ? ch : cho(ch))}</span>`;
+            return `<span class="qz-tile ${set.revealed ? 'rev' : ''}" style="--d:${k * 45}ms">${esc(set.revealed ? ch : cho(ch))}</span>`;
           })
           .join('')}</span>`
     )
     .join('');
-  const thisWin = rec.revealed ? rec.winners.find((w) => w.qi === rec.idx) : null;
+  const thisWin = set.revealed ? set.winners.find((w) => w.qi === set.idx) : null;
   const line = thisWin
     ? `🎉 <b>${esc(entName(g, thisWin.id))}</b> 정답!`
-    : rec.revealed
+    : set.revealed
       ? '😭 아무도 못 맞혔어요'
       : '정답을 아는 팀은 손을 들어주세요!';
-  const last = rec.idx + 1 >= rec.qs.length,
-    tied = score[0] === score[1];
-  const ctrl = rec.revealed
-    ? `<button class="pbtn" data-a="qUndo">↩ 되돌리기</button><button class="pbtn lg go" data-a="qNext">${!last ? '다음 문제 →' : tied ? '⚔️ 동점! 연장전' : '🏆 결과 보기'}<kbd>Enter</kbd></button>`
-    : `<button class="pbtn" data-a="qHint" ${rec.shown.length >= maxHint ? 'disabled' : ''}>💡 한 글자 공개 ${rec.shown.length}/${maxHint}<kbd>H</kbd></button><button class="pbtn" data-a="qPass">🙅 아무도 몰라요<kbd>P</kbd></button>`;
+  const ends = !!setWinner(rec, set);
+  const ctrl = set.revealed
+    ? `<button class="pbtn lg go" data-a="qNext">${ends ? '🏆 판 결과 보기' : '다음 문제 →'}<kbd>Enter</kbd></button>`
+    : `<button class="pbtn" data-a="qHint" ${set.hint || !ref?.hint ? 'disabled' : ''}>💡 힌트 공개<kbd>H</kbd></button><button class="pbtn" data-a="qPass">⏭ 넘어가기<kbd>P</kbd></button>`;
   const players = rec.teams
     .map(
       (id, i) =>
-        `<button class="pl ${thisWin?.id === id ? 'ch' : ''}" data-a="qCh" data-i="${i}" ${rec.revealed ? 'disabled' : ''}><span class="key">${i + 1}</span><span class="pn">${names[i]}</span><span class="sc">${score[i]}</span></button>`
+        `<button class="pl ${thisWin?.id === id ? 'ch' : ''}" data-a="qCh" data-i="${i}" ${set.revealed ? 'disabled' : ''}><span class="key">${i + 1}</span><span class="pn">${names[i]}</span><span class="sc">${score[i]}</span></button>`
     )
     .join('');
-  box.innerHTML = `<div class="qz">${top}<div class="qz-main">
-  <div class="qz-cat">${esc(rec.cat)} 편 · ${total}글자</div>
+  box.innerHTML = `<div class="qz">${top}${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}<div class="qz-main">
+  <div class="qz-cat">${esc(set.cat)} 편 · ${total}글자</div>${ref ? `<div class="qz-code">정답표 ${ref.cat.no}-${ref.no}</div>` : ''}
   <div class="qz-prize">${line}</div>
-  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div>${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}</div>
+  ${set.hint && ref?.hint ? `<div class="qz-hint">💡 ${esc(ref.hint)}</div>` : ''}
+  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div></div>
   <div class="qz-ctrl">${ctrl}</div></div>
   <div class="qz-foot"><div class="qz-foot-t">맞힌 팀을 누르거나 숫자 키 1, 2를 누르면 정답 처리하고 1점을 줘요</div><div class="qz-players">${players}</div></div></div>`;
   ui.qAnim = false;
@@ -3241,7 +3735,7 @@ $('#importFile').addEventListener('change', (e) => {
       S.draw = Object.assign(defaultState().draw, d.draw || {});
       ui.ladder = null;
       ui.gameId = null;
-      upgradeQuizzes();
+      upgradeState();
       save();
       toast('불러왔어요');
     } catch (err) {
@@ -3326,11 +3820,27 @@ const A = {
     addNames(v.split(/[\n,，]+/));
   },
   delPerson: (el) => {
-    const id = el.dataset.id;
-    S.participants = S.participants.filter((p) => p.id !== id);
-    S.draw.leaders = (S.draw.leaders || []).map((x) => (x === id ? null : x));
-    save();
+    const id = el.dataset.id,
+      ti = teamOf(id);
+    if (ti < 0) return removePerson(id) && closeModal();
+    const lead = S.teams[ti].leaderId === id;
+    confirmBox(
+      `${pName(id)}님을 삭제할까요?`,
+      `${tName(S.teams[ti].id)}에서도 빠져요.${lead ? ' 첫 번째 조원이 조장을 이어받아요.' : ''}`,
+      '삭제',
+      () => removePerson(id)
+    );
   },
+  editPerson: (el) => {
+    const id = el.dataset.id;
+    openModal(
+      `<div class="h2">이름 고치기</div><input id="renameIn" class="field" style="margin-top:16px" value="${esc(pName(id))}" maxlength="20"><div class="row" style="margin-top:22px;flex-wrap:nowrap"><button class="btn gray" style="flex:1" data-a="delPerson" data-id="${id}">삭제</button><button class="btn" style="flex:2" data-a="renameOk" data-id="${id}">저장</button></div>`
+    );
+    const f = $('#renameIn');
+    f.focus();
+    f.select();
+  },
+  renameOk: (el) => renamePerson(el.dataset.id, $('#renameIn').value) && closeModal(),
   clearPeople: () =>
     confirmBox('참여자를 모두 지울까요?', `${S.participants.length}명이 삭제돼요.`, '모두 삭제', () => {
       S.participants = [];
@@ -3398,6 +3908,8 @@ const A = {
     S.draw.pool = S.participants.map((p) => p.id).filter((id) => !L.includes(id));
     S.draw.round = 0;
     S.draw.status = S.draw.pool.length ? 'drawing' : 'naming';
+    S.lucky = defaultState().lucky;
+    assignLuckyNums(S.participants.map((p) => p.id));
     ui.ladder = null;
     sfxFanfare();
     save();
@@ -3462,12 +3974,16 @@ const A = {
       i = c[Math.floor(Math.random() * c.length)];
     }
     S.teams[i].members.push(el.dataset.id);
+    assignLuckyNums([el.dataset.id]);
     ui.newIds.add(el.dataset.id);
     closeModal();
     sfxPop();
     save();
     toast(`${S.teams[i].name || `${i + 1}조`}에 배정했어요`);
   },
+  luckySpin,
+  luckyReset,
+  luckyClose,
   newGame: () => openEditor(null),
   openGame: (el) => {
     ui.gameId = el.dataset.id;
@@ -3532,8 +4048,6 @@ const A = {
   qHint: () => qHint(),
   qPass: () => qPass(),
   qNext: () => qNext(),
-  qUndo: () => qUndo(),
-  qBackToLast: () => qBackToLast(),
   qCh: (el) => qCredit(+el.dataset.i),
   'd-type': (el) => {
     const d = ui.draft;
@@ -3629,24 +4143,20 @@ document.addEventListener('keydown', (e) => {
   if ($('#modal').innerHTML) {
     if (e.key === 'Escape') closeModal();
   } else if (ui.quizOpen) {
-    const { rec } = qCtx(),
+    const { rec, set } = qCtx(),
       k = e.key;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (k === 'Escape') return qClose();
-    if (!rec || rec.phase === 'ready') {
+    if (set?.phase !== 'play') {
       if (k === 'Enter' || e.code === 'Space') {
         e.preventDefault();
-        rec ? qBegin() : qDraw();
+        set?.phase === 'ready' ? qBegin() : canDraw(rec, set) ? qDraw() : qClose();
       }
       return;
     }
-    if (rec.phase !== 'play') return;
     if (k === 'Enter' || k === 'ArrowRight') {
       e.preventDefault();
       qNext();
-    } else if (k === 'Backspace') {
-      e.preventDefault();
-      qUndo();
     } else if (e.code === 'KeyH' || k === 'ㅗ') {
       qHint();
     } else if (e.code === 'KeyP' || k === 'ㅔ') {
@@ -3656,8 +4166,23 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
+  if (S.tab === 'lucky' && ui.luckyResult?.show && ['Enter', 'Escape', ' '].includes(e.key)) {
+    e.preventDefault();
+    luckyClose();
+    return;
+  }
+  if (S.tab === 'lucky' && e.target === document.body && (e.key === 'Enter' || e.code === 'Space')) {
+    e.preventDefault();
+    luckySpin();
+    return;
+  }
   if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('gcard')) {
     e.target.click();
+    return;
+  }
+  if (e.target.id === 'renameIn' && e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    A.renameOk($('[data-a="renameOk"]'));
     return;
   }
   if (e.target.id === 'bulk' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
@@ -3685,7 +4210,7 @@ const ro = new ResizeObserver(() => {
   if (ui.quizOpen) renderQuiz();
 });
 ro.observe(document.body);
-upgradeQuizzes();
+upgradeState();
 persist();
 render();
 }

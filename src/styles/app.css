@@ -366,6 +366,14 @@ select.field {
 button.chip:hover {
   background: var(--g200);
 }
+.chip .nm {
+  font: inherit;
+  color: inherit;
+  cursor: text;
+}
+.chip .nm:hover {
+  text-decoration: underline dotted;
+}
 .chip .x {
   width: 22px;
   height: 22px;
@@ -1136,4 +1144,14 @@ table.t td.b {
 .qlist li.cur {
   color: var(--blue);
   font-weight: 700;
+}
+.qsets {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+.qsets > li > b {
+  font-size: 14px;
+  color: var(--g700);
 }

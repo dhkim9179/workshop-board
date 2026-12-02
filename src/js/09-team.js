@@ -97,8 +97,8 @@ function teamBoard(showEmpty) {
       const cnt = 1 + t.members.length;
       const empties = showEmpty ? Math.max(0, m - cnt) : 0;
       return `<div class="team" style="border-top-color:${color(i)}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
- <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span></div>
- ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}</div>`).join('')}
+ <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span>${luckyTag(t.leaderId)}</div>
+ ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}${luckyTag(id)}</div>`).join('')}
  ${'<div class="empty-slot">대기 중</div>'.repeat(empties)}</div>`;
     })
     .join('')}</div>`;

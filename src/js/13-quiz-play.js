@@ -1,7 +1,11 @@
 /* ---------- 초성퀴즈 토너먼트 경기 화면 (워크샵 대전) ----------
-   대진표의 경기 하나를 두 팀이 초성퀴즈로 겨뤄요. 기록은 g.quiz.matches[경기 키]에 있고
-   phase가 ready(카테고리 뽑음) → play → done 으로 넘어가요. 기록이 없으면 카테고리 뽑기 화면이에요.
+   대진표의 경기 하나를 두 팀이 3판 2선승제로 겨뤄요. 한 판은 한 팀이 5문제를 맞히면 끝나요.
+   기록은 g.quiz.matches[경기 키] = { teams: [a, b], sets: [판, …] } 이고
+   판 = { cat, queue: [정답, …], idx, revealed, hint, winners: [{ id, qi }], phase: ready → play → done } 이에요.
+   판 점수, 판 승자, 경기 승자는 저장하지 않고 winners에서 셈해요.
    경기에 나선 팀이 바뀌면(앞 경기 결과를 고친 경우) 예전 기록은 없는 것으로 봐요. */
+const SET_POINTS = 5;
+const SETS_TO_WIN = 2;
 const curGame = () => S.games.find((x) => x.id === ui.gameId);
 const letterCount = (a) => [...a].filter((c) => c.trim()).length;
 function findMatch(g, key) {
@@ -20,30 +24,33 @@ function matchLabel(g, key) {
 }
 function matchRecord(g, m) {
   const rec = m && g.quiz?.matches[m.key];
-  return rec && rec.teams[0] === m.a && rec.teams[1] === m.b ? rec : null;
+  return rec?.sets && rec.teams[0] === m.a && rec.teams[1] === m.b ? rec : null;
 }
-const matchScore = (rec) => rec.teams.map((id) => rec.winners.filter((w) => w.id === id).length);
-function usedSets(g, exceptKey) {
-  return Object.entries(g.quiz.matches)
-    .filter(([k]) => k !== exceptKey)
-    .map(([, r]) => r);
-}
-function drawCategory(g, key) {
-  const used = usedSets(g, key),
-    cats = Object.keys(QUIZ_BANK);
-  const setsLeft = (c) =>
-    QUIZ_BANK[c].map((_, i) => i).filter((i) => !used.some((r) => r.cat === c && r.set === i));
-  const fresh = cats.filter((c) => !used.some((r) => r.cat === c));
-  const pool = fresh.length ? fresh : cats.filter((c) => setsLeft(c).length);
-  const cat = pick(pool.length ? pool : cats),
-    left = setsLeft(cat);
-  return { cat, set: left.length ? pick(left) : Math.floor(Math.random() * QUIZ_BANK[cat].length) };
-}
+const setScore = (rec, set) => rec.teams.map((id) => set.winners.filter((w) => w.id === id).length);
+const setWinner = (rec, set) => rec.teams.find((_, i) => setScore(rec, set)[i] >= SET_POINTS) ?? null;
+const setWins = (rec) =>
+  rec.teams.map((id) => rec.sets.filter((s) => s.phase === 'done' && setWinner(rec, s) === id).length);
+const matchWinner = (rec) => rec.teams.find((_, i) => setWins(rec)[i] >= SETS_TO_WIN) ?? null;
+const curSet = (rec) => rec?.sets.at(-1);
+const asked = (set) => (set.phase === 'ready' ? [] : set.queue.slice(0, set.idx + 1));
+const allSets = (g) => Object.values(g.quiz.matches).flatMap((r) => r.sets || []);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const sfxSelect = () => {
-  tone(880, 0.1, 'square', 0.08);
-  tone(1320, 0.16, 'square', 0.08, 0.09);
-};
+// 보통·어려움 문제가 앞쪽에 오기 쉬운 무작위 순서 (가중치 무작위 정렬)
+const weightedOrder = (items) =>
+  items
+    .map((it) => ({ it, k: Math.random() ** (1 / QUIZ_WEIGHT[it.level - 1]) }))
+    .sort((a, b) => b.k - a.k)
+    .map((x) => x.it.answer);
+function drawSet(g) {
+  const sets = allSets(g),
+    seen = new Set(sets.flatMap(asked));
+  const unseen = (c) => c.items.filter((it) => !seen.has(it.answer));
+  const fresh = QUIZ.filter((c) => !sets.some((s) => s.cat === c.name));
+  const pool = fresh.length ? fresh : QUIZ.filter((c) => unseen(c).length >= SET_POINTS * 2);
+  const cat = pick(pool.length ? pool : QUIZ);
+  const queue = [...weightedOrder(unseen(cat)), ...shuffle(cat.items.filter((it) => seen.has(it.answer))).map((it) => it.answer)];
+  return { cat: cat.name, queue, idx: 0, revealed: false, hint: false, winners: [], phase: 'ready' };
+}
 const sfxDingdong = () => {
   tone(784, 0.4, 'triangle', 0.2);
   tone(988, 0.4, 'triangle', 0.2, 0.22);
@@ -63,8 +70,9 @@ const sfxIntro = () =>
 const sfxSparkle = () => [1568, 2093, 2637].forEach((f, i) => tone(f, 0.14, 'sine', 0.08, i * 0.06));
 function qCtx() {
   const g = curGame(),
-    m = g && findMatch(g, ui.qKey);
-  return { g, m, rec: matchRecord(g, m) };
+    m = g && findMatch(g, ui.qKey),
+    rec = matchRecord(g, m);
+  return { g, m, rec, set: curSet(rec) };
 }
 function qOpen(key) {
   const g = curGame(),
@@ -85,31 +93,22 @@ function qClose() {
   persist();
   render();
 }
+const canDraw = (rec, set) => !rec || (set.phase === 'done' && !matchWinner(rec));
 function qDraw() {
-  const { g, m, rec } = qCtx();
-  if (rec || ui.qSpin) return;
-  const { cat, set } = drawCategory(g, m.key);
-  g.quiz.matches[m.key] = {
-    teams: [m.a, m.b],
-    cat,
-    set,
-    qs: shuffle(QUIZ_BANK[cat][set]),
-    phase: 'ready',
-    idx: 0,
-    revealed: false,
-    shown: [],
-    winners: [],
-  };
+  const { g, m, rec, set } = qCtx();
+  if (!canDraw(rec, set) || ui.qSpin) return;
+  const next = drawSet(g);
+  if (rec) rec.sets.push(next);
+  else g.quiz.matches[m.key] = { teams: [m.a, m.b], sets: [next] };
   persist();
   ui.qSpin = true;
   renderQuiz();
-  const cats = Object.keys(QUIZ_BANK),
-    el = () => $('#qzSpin');
+  const el = () => $('#qzSpin');
   let n = 0;
   const step = () => {
     if (!ui.qSpin || !el()) return;
     if (n++ < 16) {
-      el().textContent = cats[n % cats.length];
+      el().textContent = QUIZ[n % QUIZ.length].name;
       tone(600 + (n % 4) * 120, 0.05, 'square', 0.05);
       setTimeout(step, 50 + n * 12);
     } else {
@@ -121,20 +120,20 @@ function qDraw() {
   step();
 }
 function qBegin() {
-  const { rec } = qCtx();
-  if (!rec || rec.phase !== 'ready' || ui.qSpin) return;
-  rec.phase = 'play';
+  const { set } = qCtx();
+  if (set?.phase !== 'ready' || ui.qSpin) return;
+  set.phase = 'play';
   ui.qAnim = true;
   persist();
   sfxDudung();
   renderQuiz();
 }
-const playing = (rec) => rec && rec.phase === 'play';
+const playing = (set) => set?.phase === 'play';
 function qCredit(slot) {
-  const { rec } = qCtx();
-  if (!playing(rec) || rec.revealed) return;
-  rec.winners.push({ id: rec.teams[slot], qi: rec.idx });
-  rec.revealed = true;
+  const { rec, set } = qCtx();
+  if (!playing(set) || set.revealed) return;
+  set.winners.push({ id: rec.teams[slot], qi: set.idx });
+  set.revealed = true;
   ui.qAnim = true;
   ui.qStamp = true;
   persist();
@@ -146,119 +145,105 @@ function qCredit(slot) {
   renderQuiz();
 }
 function qPass() {
-  const { rec } = qCtx();
-  if (!playing(rec) || rec.revealed) return;
-  rec.revealed = true;
+  const { set } = qCtx();
+  if (!playing(set) || set.revealed) return;
+  set.revealed = true;
   ui.qAnim = true;
   persist();
   sfxWah();
   renderQuiz();
 }
 function qHint() {
-  const { rec } = qCtx();
-  if (!playing(rec) || rec.revealed) return;
-  const L = letterCount(rec.qs[rec.idx]);
-  const hidden = [...Array(L).keys()].filter((k) => !rec.shown.includes(k));
-  if (rec.shown.length >= Math.floor(L / 2) || !hidden.length)
-    return toast('글자 수의 절반까지만 공개할 수 있어요');
-  rec.shown.push(pick(hidden));
+  const { set } = qCtx();
+  if (!playing(set) || set.revealed || set.hint) return;
+  set.hint = true;
   persist();
   sfxSparkle();
   renderQuiz();
 }
-function overtimeQuestion(g, rec) {
-  const seen = new Set(Object.values(g.quiz.matches).flatMap((r) => r.qs));
-  const sameCat = QUIZ_BANK[rec.cat].flat().filter((a) => !seen.has(a));
-  const any = Object.values(QUIZ_BANK)
-    .flat(2)
-    .filter((a) => !seen.has(a));
-  return pick(sameCat.length ? sameCat : any.length ? any : QUIZ_BANK[rec.cat].flat());
-}
 function qNext() {
-  const { g, m, rec } = qCtx();
-  if (!playing(rec) || !rec.revealed) return;
-  if (rec.idx + 1 >= rec.qs.length) {
-    const [s0, s1] = matchScore(rec);
-    if (s0 === s1) {
-      rec.qs.push(overtimeQuestion(g, rec));
-      toast('동점! 연장전 한 문제 더');
-    } else {
-      rec.phase = 'done';
-      g.bracket.winners[m.key] = rec.teams[s0 > s1 ? 0 : 1];
-      persist();
-      sfxFanfare();
-      confetti();
-      renderQuiz();
-      return;
-    }
+  const { g, m, rec, set } = qCtx();
+  if (!playing(set) || !set.revealed) return;
+  if (setWinner(rec, set)) {
+    set.phase = 'done';
+    const w = matchWinner(rec);
+    if (w) g.bracket.winners[m.key] = w;
+    persist();
+    sfxFanfare();
+    confetti();
+    renderQuiz();
+    return;
   }
-  rec.idx++;
-  rec.revealed = false;
-  rec.shown = [];
+  if (set.idx + 1 >= set.queue.length) set.queue.push(...shuffle(set.queue.slice(0, 30)));
+  set.idx++;
+  set.revealed = false;
+  set.hint = false;
   ui.qAnim = true;
   persist();
   sfxDudung();
   renderQuiz();
 }
-function qUndo() {
-  const { g, rec } = qCtx();
-  if (!playing(rec) || !rec.revealed) return;
-  const w = rec.winners.find((x) => x.qi === rec.idx);
-  rec.winners = rec.winners.filter((x) => x.qi !== rec.idx);
-  rec.revealed = false;
-  ui.qAnim = true;
-  persist();
-  toast(w ? `${entName(g, w.id)}의 정답을 취소했어요` : '다시 문제로 돌아왔어요');
-  renderQuiz();
+function quizTop(g, m, rec, set, names) {
+  const wins = rec ? setWins(rec) : [0, 0],
+    score = set ? setScore(rec, set) : [0, 0];
+  const chips = playing(set)
+    ? `<span class="qz-chip">${rec.sets.length}판 · Q${set.idx + 1}</span><span class="qz-chip">${names[0]} ${score[0]} : ${score[1]} ${names[1]}</span>`
+    : '';
+  return `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${chips}<span class="qz-chip">판 ${wins[0]} : ${wins[1]}</span><span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
 }
-function qBackToLast() {
-  const { g, m, rec } = qCtx();
-  if (!rec || rec.phase !== 'done') return;
-  rec.phase = 'play';
-  delete g.bracket.winners[m.key];
-  persist();
-  renderQuiz();
+function setRows(rec, names) {
+  return rec.sets
+    .filter((s) => s.phase === 'done')
+    .map((s, i) => {
+      const sc = setScore(rec, s),
+        w = rec.teams.indexOf(setWinner(rec, s));
+      return `<div class="qz-rrow"><span class="m">${i + 1}판</span><span class="nm">${esc(s.cat)} · 🏆 ${names[w]}</span><span class="sc">${sc[0]} : ${sc[1]}</span></div>`;
+    })
+    .join('');
 }
 function renderQuiz() {
   const box = $('#quiz');
-  const { g, m, rec } = ui.quizOpen ? qCtx() : {};
+  const { g, m, rec, set } = ui.quizOpen ? qCtx() : {};
   if (!m) {
     box.innerHTML = '';
     return;
   }
-  const names = [m.a, m.b].map((id) => esc(entName(g, id))),
-    score = rec ? matchScore(rec) : [0, 0];
-  const top = `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${playing(rec) ? `<span class="qz-chip">Q${rec.idx + 1}${rec.idx < 10 ? ' / 10' : ' 연장'}</span><span class="qz-chip">${names[0]} ${score[0]} : ${score[1]} ${names[1]}</span>` : ''}<span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
+  const names = [m.a, m.b].map((id) => esc(entName(g, id)));
+  const top = quizTop(g, m, rec, set, names);
   const vs = `<div class="qz-vs"><span>${names[0]}</span><b>VS</b><span>${names[1]}</span></div>`;
-  if (!rec) {
-    const used = new Set(usedSets(g, m.key).map((r) => r.cat));
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · 초성퀴즈 토너먼트</div>${vs}
-  <div class="qz-rule"><p>🎲 카테고리는 <b>무작위</b>로 떠요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p><p>📚 <b>10문제</b>를 풀고 더 많이 맞힌 팀이 다음 라운드로</p><p>⚔️ 동점이면 <b>연장전</b> 한 문제씩</p></div>
-  <div class="qz-cats">${Object.keys(QUIZ_BANK)
-    .map((c) => `<span class="pl ${used.has(c) ? 'used' : ''}">${esc(c)}</span>`)
-    .join('')}</div>
-  <div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>
-  <button class="pbtn lg go" data-a="qDraw">🎲 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
+  const mw = rec && matchWinner(rec);
+  if (mw) {
+    const wins = setWins(rec);
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">판 ${wins[0]} : ${wins[1]}</div><div class="qz-big">🏆 ${names[rec.teams.indexOf(mw)]} 승리!</div>
+  <div class="qz-rank">${setRows(rec, names)}</div>
+  <div class="qz-ctrl"><button class="pbtn go" data-a="qClose">대진표로</button></div></div></div>`;
     return;
   }
-  if (rec.phase === 'ready') {
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">이번 경기 카테고리</div>${vs}
-  <div class="qz-big qz-roulette ${ui.qSpin ? 'spin' : ''}" id="qzSpin">${esc(rec.cat)}</div>
-  <div class="qz-note">${ui.qSpin ? '두구두구두구…' : `${rec.set + 1}세트 · 10문제`}</div>
+  if (canDraw(rec, set)) {
+    const used = new Set(allSets(g).map((s) => s.cat)),
+      no = (rec?.sets.length || 0) + 1,
+      last = rec && set;
+    const head = last
+      ? `<div class="qz-big">🏆 ${names[rec.teams.indexOf(setWinner(rec, set))]} ${no - 1}판 승리!</div><div class="qz-rank">${setRows(rec, names)}</div>`
+      : `${vs}<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · ${no}판</div>${head}
+  <div class="qz-cats">${QUIZ.map((c) => `<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
+  ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}
+  <button class="pbtn lg go" data-a="qDraw">🎲 ${no}판 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
+    return;
+  }
+  if (set.phase === 'ready') {
+    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">${rec.sets.length}판 카테고리</div>${vs}
+  <div class="qz-big qz-roulette ${ui.qSpin ? 'spin' : ''}" id="qzSpin">${esc(set.cat)}</div>
+  <div class="qz-note">${ui.qSpin ? '두구두구두구…' : `${quizCat(set.cat)?.no}번 카테고리 · 5문제 먼저 맞히면 승리`}</div>
   ${ui.qSpin ? '' : '<button class="pbtn lg go" data-a="qBegin">시작하기 ▶<kbd>Enter</kbd></button>'}</div></div>`;
     return;
   }
-  if (rec.phase === 'done') {
-    const w = score[0] > score[1] ? 0 : 1;
-    box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">${esc(rec.cat)} · ${rec.qs.length}문제${rec.qs.length > 10 ? ' (연장 포함)' : ''}</div><div class="qz-big">🏆 ${names[w]} 승리!</div>
-  <div class="qz-rank"><div class="qz-rrow"><span class="nm">${names[0]}</span><span class="sc">${score[0]}</span></div><div class="qz-rrow"><span class="nm">${names[1]}</span><span class="sc">${score[1]}</span></div></div>
-  <div class="qz-ctrl"><button class="pbtn" data-a="qBackToLast">↩ 마지막 문제로</button><button class="pbtn go" data-a="qClose">대진표로</button></div></div></div>`;
-    return;
-  }
-  const item = rec.qs[rec.idx],
+  const item = set.queue[set.idx],
+    ref = QUIZ_REF.get(item),
+    score = setScore(rec, set),
     words = item.split(' '),
     total = letterCount(item),
-    maxHint = Math.floor(total / 2),
     longest = Math.max(...words.map((w) => [...w].length));
   const perRow = Math.min(total + words.length - 1, Math.max(longest, 12));
   const size = Math.round(
@@ -271,33 +256,32 @@ function renderQuiz() {
         `<span class="qz-word">${[...w]
           .map((ch) => {
             const k = li++;
-            const show = rec.revealed || rec.shown.includes(k);
-            return `<span class="qz-tile ${rec.revealed ? 'rev' : show ? 'hint' : ''}" style="--d:${k * 45}ms">${esc(show ? ch : cho(ch))}</span>`;
+            return `<span class="qz-tile ${set.revealed ? 'rev' : ''}" style="--d:${k * 45}ms">${esc(set.revealed ? ch : cho(ch))}</span>`;
           })
           .join('')}</span>`
     )
     .join('');
-  const thisWin = rec.revealed ? rec.winners.find((w) => w.qi === rec.idx) : null;
+  const thisWin = set.revealed ? set.winners.find((w) => w.qi === set.idx) : null;
   const line = thisWin
     ? `🎉 <b>${esc(entName(g, thisWin.id))}</b> 정답!`
-    : rec.revealed
+    : set.revealed
       ? '😭 아무도 못 맞혔어요'
       : '정답을 아는 팀은 손을 들어주세요!';
-  const last = rec.idx + 1 >= rec.qs.length,
-    tied = score[0] === score[1];
-  const ctrl = rec.revealed
-    ? `<button class="pbtn" data-a="qUndo">↩ 되돌리기</button><button class="pbtn lg go" data-a="qNext">${!last ? '다음 문제 →' : tied ? '⚔️ 동점! 연장전' : '🏆 결과 보기'}<kbd>Enter</kbd></button>`
-    : `<button class="pbtn" data-a="qHint" ${rec.shown.length >= maxHint ? 'disabled' : ''}>💡 한 글자 공개 ${rec.shown.length}/${maxHint}<kbd>H</kbd></button><button class="pbtn" data-a="qPass">🙅 아무도 몰라요<kbd>P</kbd></button>`;
+  const ends = !!setWinner(rec, set);
+  const ctrl = set.revealed
+    ? `<button class="pbtn lg go" data-a="qNext">${ends ? '🏆 판 결과 보기' : '다음 문제 →'}<kbd>Enter</kbd></button>`
+    : `<button class="pbtn" data-a="qHint" ${set.hint || !ref?.hint ? 'disabled' : ''}>💡 힌트 공개<kbd>H</kbd></button><button class="pbtn" data-a="qPass">⏭ 넘어가기<kbd>P</kbd></button>`;
   const players = rec.teams
     .map(
       (id, i) =>
-        `<button class="pl ${thisWin?.id === id ? 'ch' : ''}" data-a="qCh" data-i="${i}" ${rec.revealed ? 'disabled' : ''}><span class="key">${i + 1}</span><span class="pn">${names[i]}</span><span class="sc">${score[i]}</span></button>`
+        `<button class="pl ${thisWin?.id === id ? 'ch' : ''}" data-a="qCh" data-i="${i}" ${set.revealed ? 'disabled' : ''}><span class="key">${i + 1}</span><span class="pn">${names[i]}</span><span class="sc">${score[i]}</span></button>`
     )
     .join('');
-  box.innerHTML = `<div class="qz">${top}<div class="qz-main">
-  <div class="qz-cat">${esc(rec.cat)} 편 · ${total}글자</div>
+  box.innerHTML = `<div class="qz">${top}${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}<div class="qz-main">
+  <div class="qz-cat">${esc(set.cat)} 편 · ${total}글자</div>${ref ? `<div class="qz-code">정답표 ${ref.cat.no}-${ref.no}</div>` : ''}
   <div class="qz-prize">${line}</div>
-  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div>${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}</div>
+  ${set.hint && ref?.hint ? `<div class="qz-hint">💡 ${esc(ref.hint)}</div>` : ''}
+  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div></div>
   <div class="qz-ctrl">${ctrl}</div></div>
   <div class="qz-foot"><div class="qz-foot-t">맞힌 팀을 누르거나 숫자 키 1, 2를 누르면 정답 처리하고 1점을 줘요</div><div class="qz-players">${players}</div></div></div>`;
   ui.qAnim = false;

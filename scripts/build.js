@@ -45,3 +45,8 @@ fs.writeFileSync(path.join(out, 'index.html'), html);
 
 const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
 console.log(`✔ dist/index.html 생성 (${kb} KB · CSS ${styles.length}개 · JS ${scripts.length}개)`);
+
+const bankCode = scripts.find((f) => f.name.includes('quiz-bank')).code;
+const quiz = new Function(`${bankCode}\nreturn { catalog: QUIZ, cho };`)();
+fs.writeFileSync(path.join(out, '사회자-정답표.html'), require('./answer-sheet')(quiz));
+console.log(`✔ dist/사회자-정답표.html 생성 (카테고리 ${quiz.catalog.length}개)`);

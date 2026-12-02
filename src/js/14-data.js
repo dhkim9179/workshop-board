@@ -22,7 +22,7 @@ $('#importFile').addEventListener('change', (e) => {
       S.draw = Object.assign(defaultState().draw, d.draw || {});
       ui.ladder = null;
       ui.gameId = null;
-      upgradeQuizzes();
+      upgradeState();
       save();
       toast('불러왔어요');
     } catch (err) {

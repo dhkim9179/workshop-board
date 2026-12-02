@@ -94,6 +94,19 @@ body.noscroll {
   font-size: 22px;
   box-shadow: 4px 4px 0 #1b1b1b;
 }
+.qz-hint {
+  background: #fff;
+  border: 3px dashed #1b1b1b;
+  border-radius: 16px;
+  padding: 8px 20px;
+  font-size: clamp(20px, 2.6vw, 30px);
+  max-width: min(900px, 92vw);
+}
+.qz-code {
+  margin-top: -8px;
+  font-size: 15px;
+  color: #5c4a00;
+}
 .qz-big {
   font:
     clamp(48px, 8vw, 104px)/1.1 'Black Han Sans',
@@ -144,9 +157,6 @@ body.noscroll {
     'Malgun Gothic',
     sans-serif;
 }
-.qz-tile.hint {
-  background: #74c0fc;
-}
 .qz-tile.rev {
   background: #51cf66;
   color: #fff;
@@ -169,10 +179,11 @@ body.noscroll {
 }
 .stamp {
   position: absolute;
+  z-index: 2;
   left: 50%;
-  top: 50%;
+  top: 13%;
   font:
-    clamp(90px, 16vw, 200px)/1 'Black Han Sans',
+    clamp(64px, 10vw, 130px)/1 'Black Han Sans',
     'Malgun Gothic',
     sans-serif;
   white-space: nowrap;

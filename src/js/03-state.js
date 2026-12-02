@@ -8,6 +8,7 @@ function defaultState() {
     teams: [],
     draw: { status: 'setup', pool: [], round: 0, leaders: [] },
     games: [],
+    lucky: { nums: {}, order: [], spins: [] },
     sound: true,
     ladderSpeed: 'normal',
   };
@@ -27,8 +28,11 @@ function persist() {
 }
 let S = Object.assign(defaultState(), load() || {});
 S.draw = Object.assign(defaultState().draw, S.draw || {});
-// 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작해요.
-function upgradeQuizzes() {
+// 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작하고,
+// 럭키드로우 번호가 없던 조원에게는 번호를 붙여요.
+function upgradeState() {
+  S.lucky = Object.assign(defaultState().lucky, S.lucky);
+  assignLuckyNums([...assigned()]);
   S.games.forEach((g) => {
     if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
     g.links = g.links || [];
@@ -51,6 +55,9 @@ const ui = {
   qStamp: null,
   qKey: null,
   qSpin: false,
+  lucky: null,
+  luckyAngle: 0,
+  luckyResult: null,
 };
 function save() {
   persist();

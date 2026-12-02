@@ -1,13 +1,5 @@
 /* ---------- 게임 ---------- */
 const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
-const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-const cho = (s) =>
-  [...s]
-    .map((ch) => {
-      const c = ch.charCodeAt(0) - 0xac00;
-      return c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch;
-    })
-    .join('');
 const typeBadge = (g) =>
   (g.type === 'team' ? '<span class="badge orange">팀전</span>' : '<span class="badge blue">개인전</span>') +
   (g.mode === 'quiz' ? '<span class="badge green">초성퀴즈</span>' : '');
@@ -195,13 +187,25 @@ function vGameDetail(g) {
 }
 function quizLogCard(g, bd) {
   const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
-  const left = Object.keys(QUIZ_BANK).filter((c) => !Object.values(g.quiz.matches).some((r) => r.cat === c));
-  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map(esc).join(', ') : '없음 (이제부터는 안 쓴 세트로 다시 나와요)'}</div>
+  const left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
+  const code = (a) => {
+    const ref = QUIZ_REF.get(a);
+    return ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : '';
+  };
+  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(', ') : '없음 (이제부터는 안 나온 문제로 다시 나와요)'}</div>
  ${ms
    .map((m) => {
      const r = matchRecord(g, m),
-       s = matchScore(r);
-     return `<details class="qlist"><summary><b>${esc(matchLabel(g, m.key))}</b> ${esc(entName(g, m.a))} ${s[0]} : ${s[1]} ${esc(entName(g, m.b))} <span class="badge">${esc(r.cat)} ${r.set + 1}세트</span>${r.phase === 'done' ? '' : ' <span class="badge red">진행 중</span>'}</summary><ol>${r.qs.map((a, i) => `<li class="${i === r.idx && r.phase === 'play' ? 'cur' : ''}"><b>${esc(cho(a))}</b> → ${esc(a)}</li>`).join('')}</ol></details>`;
+       w = setWins(r);
+     const sets = r.sets
+       .map((s, si) => {
+         const sc = setScore(r, s);
+         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
+           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
+           .join('')}</ol></li>`;
+       })
+       .join('');
+     return `<details class="qlist"><summary><b>${esc(matchLabel(g, m.key))}</b> ${esc(entName(g, m.a))} ${w[0]} : ${w[1]} ${esc(entName(g, m.b))}${matchWinner(r) ? '' : ' <span class="badge red">진행 중</span>'}</summary><ul class="qsets">${sets}</ul></details>`;
    })
    .join('')}</div>`;
 }
@@ -218,9 +222,10 @@ function matchHTML(g, m) {
   let quiz = '';
   if (g.mode === 'quiz' && typeof m.a === 'string' && typeof m.b === 'string') {
     const r = matchRecord(g, m),
-      s = r && matchScore(r);
-    const label = !r ? '▶ 퀴즈 대결' : r.phase === 'done' ? `${r.cat} ${s[0]} : ${s[1]}` : `▶ 이어하기 · ${r.cat}`;
-    quiz = `<button class="btn sm ${r?.phase === 'done' ? 'gray' : ''} mquiz" data-a="qOpen" data-k="${m.key}">${esc(label)}</button>`;
+      w = r && setWins(r),
+      over = r && matchWinner(r);
+    const label = !r ? '▶ 퀴즈 대결' : over ? `판 ${w[0]} : ${w[1]}` : `▶ 이어하기 · 판 ${w[0]} : ${w[1]}`;
+    quiz = `<button class="btn sm ${over ? 'gray' : ''} mquiz" data-a="qOpen" data-k="${m.key}">${esc(label)}</button>`;
   }
   return `<div class="match">${row(m.a)}${row(m.b)}${quiz}</div>`;
 }
@@ -240,7 +245,7 @@ function editorHTML() {
  <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
    .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
    .join('')}</div>
- <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑아 10문제를 풀고, 더 많이 맞힌 팀이 올라가요. 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
+ <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기는 3판 2선승제이고, 한 판은 5문제를 먼저 맞힌 팀이 이겨요. 판마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑고, 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
  ${usesBracket(d.mode) ? `<label class="toggle-row"><span>3·4위전 하기</span><input type="checkbox" class="sw" data-in="d-third" ${d.thirdPlace ? 'checked' : ''}></label>` : ''}
  <div class="label">상품 <span class="lsub">링크는 선택이에요</span></div>${d.prizes.map((p, i) => `<div class="prize-row"><span class="prk">${i + 1}등</span><div class="pin"><input class="field" data-in="d-prize" data-i="${i}" value="${esc(p)}" placeholder="상품명 (예: 무선 이어폰)" maxlength="30"><input class="field link" data-in="d-link" data-i="${i}" value="${esc(d.links[i] || '')}" placeholder="🔗 상품 링크 (선택)" inputmode="url" maxlength="500"></div><button class="icon-btn" data-a="d-prizeDel" data-i="${i}" aria-label="${i + 1}등 삭제">✕</button></div>`).join('')}
  <button class="btn sm sec" data-a="d-prizeAdd">＋ 등수 추가</button>
