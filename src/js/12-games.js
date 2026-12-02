@@ -2,7 +2,7 @@
 const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
 const typeBadge = (g) =>
   (g.type === 'team' ? '<span class="badge orange">팀전</span>' : '<span class="badge blue">개인전</span>') +
-  (g.mode === 'quiz' ? '<span class="badge green">초성퀴즈</span>' : '');
+  (g.mode === 'quiz' ? `<span class="badge green">${MODES[g.mode]}</span>` : '');
 function safeUrl(u) {
   u = (u || '').trim();
   if (!u) return '';
@@ -186,22 +186,25 @@ function vGameDetail(g) {
   return h;
 }
 function quizLogCard(g, bd) {
-  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
-  const left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
-  const code = (a) => {
+  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m)),
+    left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
+  const sub = `남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(", ") : "없음 (이제부터는 안 나온 문제로 다시 나와요)"}`;
+  // 문제 한 줄: 정답표 번호 초성 → 정답
+  const line = (a) => {
     const ref = QUIZ_REF.get(a);
-    return ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : '';
+    return `${ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : ''}<b>${esc(cho(a))}</b> → ${esc(a)}`;
   };
-  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(', ') : '없음 (이제부터는 안 나온 문제로 다시 나와요)'}</div>
+  return `<div class="card"><div class="h2">${MODES[g.mode]} 기록</div><div class="sub">${sub}</div>
  ${ms
    .map((m) => {
      const r = matchRecord(g, m),
        w = setWins(r);
      const sets = r.sets
        .map((s, si) => {
-         const sc = setScore(r, s);
-         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
-           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
+         const sc = setScore(r, s),
+           cat = `${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · `;
+         return `<li><b>${si + 1}판 · ${cat}${sc[0]} : ${sc[1]}</b><ol>${asked(s)
+           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${line(a)}</li>`)
            .join('')}</ol></li>`;
        })
        .join('');
@@ -239,8 +242,8 @@ function editorHTML() {
     unit = d.type === 'team' ? '팀' : '명',
     teamsReady = S.teams.length > 0;
   return `<div class="h2">${d.id ? '게임 수정' : '새 게임 추가'}</div>
- <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? '예: 초성퀴즈 대결' : '예: 단체 줄다리기'}" maxlength="30">
- <div class="label">구분</div><div class="seg"><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button></div>
+ <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? `예: ${MODES[d.mode]} 대결` : '예: 단체 줄다리기'}" maxlength="30">
+ <div class="label">구분</div><div class="seg"><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button></div>
  ${d.type === 'team' && !teamsReady ? '<div class="notice warn">⚠️ 팀전은 조편성을 먼저 해야 해요</div>' : ''}
  <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
    .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
@@ -268,12 +271,12 @@ function openEditor(g) {
     : {
         id: null,
         name: '',
-        type: 'individual',
+        type: 'team',
         mode: 'bracket',
         prizes: ['', '', ''],
         links: ['', '', ''],
         thirdPlace: false,
-        entrants: allEntrants('individual'),
+        entrants: allEntrants('team'),
       };
   openModal(editorHTML());
 }

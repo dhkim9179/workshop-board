@@ -62,41 +62,45 @@ function vTeamSetup() {
          .join('')}</div>`
      : `<div class="sub">참여자를 먼저 입력해주세요. <button class="btn sm sec" data-a="tab" data-v="people">참여자 입력</button></div>`
  }</div>
- <div class="sticky-bar"><div class="in"><button class="btn lg block" data-a="startDraw" ${chk.ok && all ? '' : 'disabled'}>${!all ? `조장을 ${n - picked}명 더 골라주세요` : chk.ok ? '사다리 추첨 시작하기 🎲' : '인원 설정을 확인해주세요'}</button></div></div>`;
+ <div class="sticky-bar"><div class="in"><button class="btn lg block" data-a="startDraw" ${chk.ok && all ? '' : 'disabled'}>${!all ? `조장을 ${n - picked}명 더 골라주세요` : chk.ok ? '팀원 추첨 시작하기 🎱' : '인원 설정을 확인해주세요'}</button></div></div>`;
 }
 function vDrawing() {
   const n = S.teams.length,
     left = S.draw.pool.length,
     finished = !left,
-    r = S.draw.round;
-  const total = r + Math.ceil(left / n);
+    picks = S.teams.reduce((s, t) => s + t.members.length, 0),
+    r = Math.floor(picks / n),
+    total = Math.ceil((picks + left) / n),
+    ti = finished ? -1 : nextTeam(),
+    who = finished ? '' : `${esc(S.teams[ti].name || `${ti + 1}조`)} 조장 ${esc(pName(S.teams[ti].leaderId))}`;
   let h = '';
   if (finished)
     h += `<div class="done-banner"><div><div class="h1">🎉 조편성 추첨 끝!</div><div style="margin-top:6px;opacity:.9">이제 각 조의 팀 이름을 정해볼까요?</div></div><button class="btn lg" data-a="toNaming">팀명 정하기 →</button></div>`;
-  h += `<div class="card"><div class="row between"><div><div class="h1">사다리 추첨</div><div class="sub">한 라운드마다 ${n}개 조가 동시에 한 명씩 데려가요</div></div>
+  h += `<div class="card"><div class="row between"><div><div class="h1">팀원 추첨</div><div class="sub">조장이 1조부터 돌아가며 추첨기에서 한 명씩 뽑아요</div></div>
  <div class="row">${
    finished
      ? ''
-     : `<div class="seg mini" title="내려가는 속도">${Object.entries(SPEEDS)
+     : `<div class="seg mini" title="섞는 시간">${Object.entries(SPEEDS)
          .map(
            ([k, v]) =>
-             `<button class="${(S.ladderSpeed || 'normal') === k ? 'on' : ''}" data-a="lspeed" data-v="${k}" ${ui.anim ? 'disabled' : ''}>${v.label}</button>`
+             `<button class="${(S.drawSpeed || 'normal') === k ? 'on' : ''}" data-a="lspeed" data-v="${k}" ${ui.anim ? 'disabled' : ''}>${v.label}</button>`
          )
          .join('')}</div>`
  }<span class="badge blue">${finished ? '추첨 완료' : `${r + 1} / ${total} 라운드`}</span><span class="badge">남은 인원 ${left}명</span></div></div>
- <div class="ladder-box"><canvas id="ladder"></canvas>${ui.ladder ? '' : `<div class="ladder-empty">${finished ? '추첨이 끝났어요' : '아래 버튼을 눌러 첫 사다리를 타보세요 🎲'}</div>`}</div>
- ${finished ? '' : `<div class="row" style="justify-content:center;gap:10px;margin-top:18px"><button class="btn lg" data-a="round" ${ui.anim ? 'disabled' : ''}>🎲 ${r + 1}라운드 사다리 타기</button><button class="btn lg gray" data-a="roundAll" ${ui.anim ? 'disabled' : ''}>남은 라운드 빠르게 ⏩</button></div>`}
+ ${finished ? '' : `<div class="turn-now" style="--c:${color(ti)}"><span class="dot"></span>${who}님 차례예요</div>`}
+ <div class="lotto-box"><canvas id="lotto"></canvas></div>
+ ${finished ? '' : `<div class="row" style="justify-content:center;gap:10px;margin-top:18px"><button class="btn lg" data-a="lottoPick" ${ui.anim ? 'disabled' : ''}>🎱 ${who} 공 뽑기</button><button class="btn lg gray" data-a="lottoAll" ${ui.anim ? 'disabled' : ''}>남은 추첨 빠르게 ⏩</button></div>`}
  <div class="row" style="justify-content:center;margin-top:14px"><button class="ghost-btn" data-a="resetTeams" ${ui.anim ? 'disabled' : ''}>처음부터 다시 하기</button></div></div>
- <div class="sec-t">조 현황</div>${teamBoard(true)}`;
+ <div class="sec-t">조 현황</div>${teamBoard(true, ti)}`;
   return h;
 }
-function teamBoard(showEmpty) {
+function teamBoard(showEmpty, turn = -1) {
   const m = S.teamCfg.m;
   return `<div class="grid">${S.teams
     .map((t, i) => {
       const cnt = 1 + t.members.length;
       const empties = showEmpty ? Math.max(0, m - cnt) : 0;
-      return `<div class="team" style="border-top-color:${color(i)}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
+      return `<div class="team" style="border-top-color:${color(i)}${i === turn ? `;box-shadow:0 0 0 3px ${color(i)}` : ''}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
  <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span>${luckyTag(t.leaderId)}</div>
  ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}${luckyTag(id)}</div>`).join('')}
  ${'<div class="empty-slot">대기 중</div>'.repeat(empties)}</div>`;

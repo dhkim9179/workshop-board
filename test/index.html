@@ -10,7 +10,7 @@
 /* ===== app.css ===== */
 /* VOICE: 친근하고 깔끔한 금융앱 톤 — 토스처럼 큰 굵은 문장, 네이버처럼 정돈된 탭
    IDEA: 행사 진행자의 현황판 — 화면에 띄워두고 같이 보는 보드
-   PICTURE: 사다리 캔버스와 조 카드 보드 자체가 그림
+   PICTURE: 로또 추첨기 캔버스와 조 카드 보드 자체가 그림
    COLOUR and TYPE: 흰 카드 + 연회색 바탕, 토스 블루 주색, 네이버 그린 브랜드 포인트 / 맑은 고딕·Pretendard
    LAYOUT: 상단 고정 탭, 1200px 카드 컬럼, 하단 고정 CTA */
 :root {
@@ -376,6 +376,14 @@ select.field {
 button.chip:hover {
   background: var(--g200);
 }
+.chip .nm {
+  font: inherit;
+  color: inherit;
+  cursor: text;
+}
+.chip .nm:hover {
+  text-decoration: underline dotted;
+}
 .chip .x {
   width: 22px;
   height: 22px;
@@ -666,16 +674,16 @@ button.chip:hover {
   margin: 0 auto;
   pointer-events: auto;
 }
-.ladder-box {
+.lotto-box {
   position: relative;
   margin-top: 20px;
   background: var(--g50);
   border-radius: 18px;
 }
-.ladder-box canvas {
+.lotto-box canvas {
   display: block;
   width: 100%;
-  height: 620px;
+  height: 480px;
 }
 .seg.mini {
   display: inline-flex;
@@ -686,16 +694,6 @@ button.chip:hover {
   padding: 0 12px;
   font-size: 14px;
   flex: none;
-}
-.ladder-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--g500);
-  font-weight: 600;
-  font-size: 17px;
-  pointer-events: none;
 }
 .done-banner {
   background: linear-gradient(135deg, #3182f6, #5b9dff);
@@ -1157,6 +1155,21 @@ table.t td.b {
   font-size: 14px;
   color: var(--g700);
 }
+.turn-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--g50);
+  border-left: 6px solid var(--c);
+  font-size: 19px;
+  font-weight: 700;
+}
+.turn-now .dot {
+  background: var(--c);
+}
 
 /* ===== lucky.css ===== */
 /* 럭키드로우 돌림판 */
@@ -1423,15 +1436,15 @@ body.noscroll {
   transform: rotate(-6deg);
 }
 .qz-title {
-  font-size: 20px;
+  font-size: 26px;
   margin-left: 4px;
 }
 .qz-chip {
   background: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 999px;
-  padding: 3px 12px;
-  font-size: 15px;
+  padding: 4px 14px;
+  font-size: 19px;
 }
 .qz-icon {
   width: 44px;
@@ -1448,8 +1461,8 @@ body.noscroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 8px 24px;
+  gap: clamp(10px, 1.8vh, 20px);
+  padding: 4px 24px;
   text-align: center;
   min-height: 0;
   overflow: auto;
@@ -1459,8 +1472,8 @@ body.noscroll {
   color: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 999px;
-  padding: 8px 22px;
-  font-size: 22px;
+  padding: 10px 28px;
+  font-size: clamp(22px, 2.8vh, 30px);
   box-shadow: 4px 4px 0 #1b1b1b;
 }
 .qz-hint {
@@ -1468,12 +1481,12 @@ body.noscroll {
   border: 3px dashed #1b1b1b;
   border-radius: 16px;
   padding: 8px 20px;
-  font-size: clamp(20px, 2.6vw, 30px);
+  font-size: clamp(22px, min(3.4vw, 3.9vh), 42px);
   max-width: min(900px, 92vw);
 }
 .qz-code {
   margin-top: -8px;
-  font-size: 15px;
+  font-size: 18px;
   color: #5c4a00;
 }
 .qz-big {
@@ -1490,8 +1503,8 @@ body.noscroll {
   background: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 16px;
-  padding: 8px 18px;
-  font-size: 20px;
+  padding: 10px 24px;
+  font-size: clamp(20px, 2.6vh, 28px);
   box-shadow: 4px 4px 0 #1b1b1b;
 }
 .qz-board {
@@ -1614,14 +1627,14 @@ body.noscroll {
   justify-content: center;
 }
 .pbtn {
-  height: 50px;
+  height: clamp(46px, 5.8vh, 62px);
   padding: 0 20px;
   border-radius: 14px;
   background: #fff;
   border: 3px solid #1b1b1b;
   box-shadow: 4px 4px 0 #1b1b1b;
   font:
-    19px 'Jua',
+    clamp(19px, 2.2vh, 24px) 'Jua',
     Pretendard,
     'Malgun Gothic',
     sans-serif;
@@ -1648,8 +1661,8 @@ body.noscroll {
   box-shadow: 3px 3px 0 #1b1b1b;
 }
 .pbtn.lg {
-  height: 64px;
-  font-size: 24px;
+  height: clamp(64px, 7.2vh, 78px);
+  font-size: clamp(24px, 2.8vh, 30px);
   padding: 0 28px;
 }
 .pbtn.o {
@@ -1701,7 +1714,7 @@ kbd {
   padding: 12px 20px 18px;
 }
 .qz-foot-t {
-  font-size: 15px;
+  font-size: 18px;
   color: #555;
   margin-bottom: 10px;
   text-align: center;
@@ -1719,14 +1732,14 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 50px;
+  height: clamp(46px, 5.8vh, 62px);
   padding: 0 14px;
   border-radius: 14px;
   background: #fff9db;
   border: 3px solid #1b1b1b;
   box-shadow: 3px 3px 0 #1b1b1b;
   font:
-    19px 'Jua',
+    clamp(19px, 2.2vh, 24px) 'Jua',
     Pretendard,
     'Malgun Gothic',
     sans-serif;
@@ -1750,7 +1763,7 @@ button.pl:hover {
 }
 .pl .key {
   font:
-    600 12px Pretendard,
+    600 15px Pretendard,
     'Malgun Gothic',
     sans-serif;
   background: #1b1b1b;
@@ -1762,7 +1775,7 @@ button.pl:hover {
 .qz-rrow .sc {
   min-width: 28px;
   text-align: center;
-  font-size: 16px;
+  font-size: 21px;
   background: #1b1b1b;
   color: #ffd43b;
   border-radius: 8px;
@@ -1884,6 +1897,164 @@ body.present .pod {
     transition: none !important;
   }
 }
+.pbtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+  box-shadow: 4px 4px 0 #1b1b1b;
+}
+.pbtn small {
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+/* 점수 단계별 배경: 불붙음 → 매치 포인트 → 듀스로 갈수록 빨라지고 진해져요 */
+.qz {
+  transition: background-color 0.6s;
+}
+/* 응원: 하늘색 줄무늬에 하얀 빛이 아래에서 차올라요 */
+.qz.lv-cheer {
+  background: #4dabf7;
+}
+.qz.lv-cheer::before {
+  background: repeating-conic-gradient(#74c0fc 0 9deg, #4dabf7 9deg 18deg);
+  animation-duration: 30s;
+}
+.qz.lv-cheer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.55), transparent 55%);
+  animation: qzPulse 1.1s ease-in-out infinite alternate;
+}
+.qz.lv-hot {
+  background: #ff922b;
+}
+.qz.lv-hot::before {
+  background: repeating-conic-gradient(#ffa94d 0 9deg, #ff922b 9deg 18deg);
+  animation-duration: 40s;
+}
+.qz.lv-match {
+  background: #f03e3e;
+}
+.qz.lv-match::before {
+  background: repeating-conic-gradient(#ff6b6b 0 9deg, #f03e3e 9deg 18deg);
+  animation-duration: 18s;
+}
+.qz.lv-deuce {
+  background: #2b1055;
+}
+.qz.lv-deuce::before {
+  background: repeating-conic-gradient(#43207f 0 9deg, #2b1055 9deg 18deg);
+  animation-duration: 9s;
+}
+.qz.lv-win::before {
+  background: repeating-conic-gradient(#fff3bf 0 9deg, #ffe066 9deg 18deg);
+}
+.qz.lv-match::after,
+.qz.lv-deuce::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-shadow: inset 0 0 140px 50px rgba(110, 0, 0, 0.55);
+  animation: qzPulse 0.9s ease-in-out infinite alternate;
+}
+.qz.lv-deuce::after {
+  box-shadow: inset 0 0 160px 60px rgba(255, 255, 255, 0.35);
+  animation: qzFlash 2.4s steps(1) infinite;
+}
+@keyframes qzPulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes qzFlash {
+  0%,
+  46%,
+  52%,
+  100% {
+    opacity: 0;
+  }
+  48%,
+  50% {
+    opacity: 1;
+  }
+}
+.qz.lv-match .qz-title,
+.qz.lv-match .qz-code,
+.qz.lv-match .qz-note,
+.qz.lv-deuce .qz-title,
+.qz.lv-deuce .qz-code,
+.qz.lv-deuce .qz-note {
+  color: #fff;
+}
+.qz-alert {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  z-index: 5;
+  pointer-events: none;
+  white-space: nowrap;
+  font:
+    clamp(48px, 9vw, 130px)/1 'Black Han Sans',
+    'Malgun Gothic',
+    sans-serif;
+  color: #fff;
+  -webkit-text-stroke: 4px #1b1b1b;
+  paint-order: stroke fill;
+  text-shadow: 7px 7px 0 #1b1b1b;
+  opacity: 0;
+  animation: qzAlert 1.9s ease-out;
+}
+@keyframes qzAlert {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4) rotate(-8deg);
+  }
+  15%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9) rotate(-4deg);
+  }
+}
+/* 두 줄 초성(나라-수도): 줄 사이를 조금 띄워요 */
+.qz-tiles + .qz-tiles {
+  margin-top: calc(var(--s) * 0.3);
+}
+/* 연 힌트는 번호를 붙여 한 상자에 차례로 쌓여요 */
+.qz-hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: clamp(18px, min(2.8vw, 3.2vh), 36px);
+}
+.qz-hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qz-hint b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #ffd43b;
+  font-size: 0.7em;
+}
 </style>
 </head>
 <body>
@@ -1926,12 +2097,12 @@ body.present .pod {
       participants,
       teamCfg: { n: 4, m: 5 },
       teams,
-      draw: { status: 'done', pool: [], round: 0, leaders: [] },
+      draw: { status: 'done', pool: [], leaders: [] },
       games: [
         { id: 'demo-quiz', name: '초성퀴즈 워크샵 대전', type: 'team', mode: 'quiz', entrants: teams.map((t) => t.id), prizes: ['치킨 기프티콘', '커피 기프티콘', '편의점 상품권'], links: ['', '', ''], overrides: {}, bracket: null, thirdPlace: true, quiz: null },
       ],
       sound: true,
-      ladderSpeed: 'normal',
+      drawSpeed: 'normal',
     })
   );
   if (reset) history.replaceState(null, '', location.pathname);
@@ -2025,11 +2196,11 @@ function defaultState() {
     participants: [],
     teamCfg: { n: 4, m: 5 },
     teams: [],
-    draw: { status: 'setup', pool: [], round: 0, leaders: [] },
+    draw: { status: 'setup', pool: [], leaders: [] },
     games: [],
     lucky: { nums: {}, order: [], spins: [] },
     sound: true,
-    ladderSpeed: 'normal',
+    drawSpeed: 'normal',
   };
 }
 function load() {
@@ -2050,11 +2221,13 @@ S.draw = Object.assign(defaultState().draw, S.draw || {});
 // 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작하고,
 // 럭키드로우 번호가 없던 조원에게는 번호를 붙여요.
 function upgradeState() {
+  delete S.persons;
   S.lucky = Object.assign(defaultState().lucky, S.lucky);
   assignLuckyNums([...assigned()]);
   S.games.forEach((g) => {
     if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
     g.links = g.links || [];
+    if (g.mode === 'person') Object.assign(g, { mode: 'quiz', quiz: null }); // 없어진 인물퀴즈는 초성퀴즈로 새로 시작해요
     if (g.mode !== 'quiz') return void (g.quiz = null);
     if (g.quiz?.matches && g.bracket) return;
     g.bracket = g.entrants.length >= 2 ? genBracket(g.entrants) : null;
@@ -2068,12 +2241,13 @@ const ui = {
   draft: null,
   anim: false,
   newIds: new Set(),
-  ladder: null,
+  lotto: null,
   quizOpen: false,
   qAnim: false,
   qStamp: null,
   qKey: null,
   qSpin: false,
+  qLevel: null,
   lucky: null,
   luckyAngle: 0,
   luckyResult: null,
@@ -2160,6 +2334,175 @@ const sfxClick = () => tone(880, 0.04, 'sine', 0.06);
 function sfxFanfare() {
   [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'triangle', 0.16, i * 0.11));
   [1046, 1318, 1568].forEach((f) => tone(f, 0.9, 'triangle', 0.08, 0.48));
+}
+/* 북·심벌 같은 소리는 잡음을 걸러서 만들어요. 시각은 AudioContext 시계(초)로 정해요. */
+let NOISE = null;
+function noiseHit(t, dur, vol, freq, type = 'bandpass', dest) {
+  const a = ac();
+  if (!a) return;
+  if (!NOISE) {
+    NOISE = a.createBuffer(1, a.sampleRate, a.sampleRate);
+    const d = NOISE.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = a.createBufferSource(),
+    f = a.createBiquadFilter(),
+    g = a.createGain();
+  s.buffer = NOISE;
+  f.type = type;
+  f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(g).connect(dest || a.destination);
+  s.start(t, Math.random() * 0.5);
+  s.stop(t + dur + 0.02);
+}
+const sfxCrash = () => {
+  const a = S.sound && ac();
+  if (a) noiseHit(a.currentTime, 1.6, 0.35, 6000, 'highpass');
+};
+// 두구두구: 점점 빨라지고 커지는 스네어 롤. 돌려준 함수를 부르면 멈춰요.
+function sfxDrumroll(ms) {
+  const a = S.sound && ac();
+  if (!a) return () => {};
+  const out = a.createGain(),
+    t0 = a.currentTime,
+    end = t0 + ms / 1000;
+  out.connect(a.destination);
+  for (let t = t0, k = 0; t < end; k++) {
+    const p = (t - t0) / (end - t0);
+    noiseHit(t, 0.09, (0.08 + 0.22 * p) * (k % 2 ? 0.75 : 1), 1800, 'bandpass', out);
+    if (k % 2 === 0) noiseHit(t, 0.12, 0.05 + 0.1 * p, 180, 'lowpass', out);
+    t += 0.095 - 0.05 * p;
+  }
+  return () => {
+    out.gain.setTargetAtTime(0, a.currentTime, 0.03);
+    setTimeout(() => out.disconnect(), 300);
+  };
+}
+/* ---------- 배경음악 ----------
+   트랙은 16분음표 한 칸(step)마다 소리를 예약하는 함수예요. 50ms마다 0.2초 앞까지 미리 예약해요. */
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+function syn(dest, t, m, dur, type, vol, m2) {
+  const a = AC,
+    o = a.createOscillator(),
+    g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(hz(m), t);
+  if (m2 !== undefined) o.frequency.exponentialRampToValueAtTime(hz(m2), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(dest);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+const kick = (o, t) => syn(o, t, 43, 0.22, 'sine', 0.5, 24);
+const hat = (o, t, v = 0.05) => noiseHit(t, 0.04, v, 8000, 'highpass', o);
+const snare = (o, t, v = 0.16) => noiseHit(t, 0.13, v, 1800, 'bandpass', o);
+// 화음은 근음(MIDI 번호)과 장(0)·단(1)으로 적어요
+const triad = ([r, mi]) => [r, r + (mi ? 3 : 4), r + 7];
+const TRACKS = {
+  lobby: {
+    bpm: 96,
+    play(s, t, d, o) {
+      const ch = triad([[60, 0], [57, 1], [53, 0], [55, 0]][Math.floor(s / 16) % 4]);
+      if (s % 8 === 0) syn(o, t, ch[0] - 12, d * 7, 'triangle', 0.12);
+      if (s % 2 === 0) syn(o, t, ch[(s / 2) % 3] + 12, d * 2, 'triangle', 0.035);
+      if (s % 8 === 4) hat(o, t, 0.03);
+    },
+  },
+  calm: {
+    bpm: 118,
+    play(s, t, d, o) {
+      const ch = triad([[60, 0], [55, 0], [57, 1], [53, 0]][Math.floor(s / 16) % 4]),
+        i = s % 16;
+      if (i % 4 === 0) kick(o, t);
+      if (i % 4 === 2) hat(o, t);
+      if (i % 2 === 0) syn(o, t, ch[0] - (i % 4 ? 12 : 24), d * 1.6, 'square', 0.05);
+      const lead = { 0: 0, 3: 1, 6: 2, 8: 1, 11: 2, 14: 0 }[i]; // 칸 → 화음의 몇 번째 음
+      if (lead !== undefined) syn(o, t, ch[lead] + 12, d * 1.5, 'square', 0.025);
+    },
+  },
+  // 응원: 쿵쿵 북에 맞춰 '짝짝 짝짝짝' 박수, 위로 차오르는 밝은 나팔 가락
+  cheer: {
+    bpm: 132,
+    play(s, t, d, o) {
+      const ch = triad([[60, 0], [65, 0], [67, 0], [60, 0]][Math.floor(s / 16) % 4]),
+        i = s % 16;
+      if (i % 4 === 0) kick(o, t);
+      if ([0, 4, 8, 10, 12].includes(i)) [0, 0.012].forEach((k) => noiseHit(t + k, 0.08, 0.14, 1500, 'bandpass', o));
+      if (i % 2 === 0) syn(o, t, ch[0] - 24, d * 1.5, 'square', 0.05);
+      const lead = { 0: ch[0], 2: ch[1], 4: ch[2], 8: ch[0] + 12 }[i];
+      if (lead) syn(o, t, lead + 12, d * (i === 8 ? 5 : 1.8), 'sawtooth', 0.035);
+    },
+  },
+  hot: {
+    bpm: 136,
+    play(s, t, d, o) {
+      const ch = triad([[57, 1], [53, 0], [60, 0], [55, 0]][Math.floor(s / 16) % 4]),
+        i = s % 16;
+      if (i % 4 === 0) kick(o, t);
+      if (i === 4 || i === 12) snare(o, t);
+      if (i % 2 === 0) hat(o, t, i % 4 ? 0.06 : 0.03);
+      if (i % 2 === 0) syn(o, t, ch[0] - 24 + (i % 4 ? 12 : 0), d * 1.5, 'square', 0.06);
+      if (i % 4 === 2) ch.forEach((n) => syn(o, t, n + 12, d * 1.2, 'square', 0.018));
+    },
+  },
+  match: {
+    bpm: 152,
+    play(s, t, d, o) {
+      const bar = Math.floor(s / 16) % 2,
+        i = s % 16,
+        root = bar ? 46 : 45;
+      if (i % 4 === 0 || i === 14) kick(o, t);
+      if (i === 4 || i === 12) snare(o, t, 0.2);
+      hat(o, t, i % 2 ? 0.025 : 0.05);
+      syn(o, t, root - (i % 2 ? 0 : 12), d * 0.9, 'sawtooth', 0.045);
+      if (i === 0) syn(o, t, 81 + bar, d * 8, 'triangle', 0.05, 88 + bar);
+    },
+  },
+  deuce: {
+    bpm: 170,
+    play(s, t, d, o) {
+      const bar = Math.floor(s / 16) % 2,
+        i = s % 16;
+      if (i % 4 === 0) kick(o, t);
+      if (i === 4 || i === 12 || (bar && i >= 12)) snare(o, t, bar && i >= 12 ? 0.12 + (i - 12) * 0.03 : 0.2);
+      hat(o, t, i % 4 === 0 ? 0.06 : 0.03);
+      syn(o, t, i % 2 ? 46 : 33, d * 0.9, 'sawtooth', 0.05);
+      if (i % 4 === 0) syn(o, t, i % 8 ? 87 : 81, d * 3, 'square', 0.03);
+    },
+  },
+};
+const BGM = { name: null, timer: 0, next: 0, step: 0, out: null };
+function bgm(name) {
+  if (!S.sound) name = null;
+  if (name === BGM.name) return;
+  const a = ac();
+  if (!a) return;
+  clearInterval(BGM.timer);
+  if (BGM.out) {
+    const o = BGM.out;
+    o.gain.setTargetAtTime(0, a.currentTime, 0.15);
+    setTimeout(() => o.disconnect(), 1000);
+  }
+  BGM.name = name;
+  BGM.out = null;
+  if (!name) return;
+  BGM.out = a.createGain();
+  BGM.out.gain.value = 0.8;
+  BGM.out.connect(a.destination);
+  BGM.next = a.currentTime + 0.05;
+  BGM.step = 0;
+  BGM.timer = setInterval(() => {
+    const tr = TRACKS[BGM.name],
+      d = 60 / tr.bpm / 4;
+    while (BGM.next < a.currentTime + 0.2) {
+      tr.play(BGM.step++, BGM.next, d, BGM.out);
+      BGM.next += d;
+    }
+  }, 50);
 }
 
 /* ===== 05-ui.js ===== */
@@ -2252,7 +2595,7 @@ function render() {
     )
     .join('');
   $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames, lucky: vLucky }[S.tab]();
-  if (S.tab === 'team' && st === 'drawing') drawLadder();
+  if (S.tab === 'team' && st === 'drawing') lottoLoop();
   ui.newIds.clear();
 }
 
@@ -2279,7 +2622,7 @@ function vDash() {
     if (un.length)
       h += `<div class="sub" style="margin:12px 4px">미배정 ${un.length}명 · ${un.map((p) => esc(p.name)).join(', ')}</div>`;
   } else
-    h += `<div class="card row between"><div><div class="h2">아직 조편성 전이에요</div><div class="sub">조장을 뽑고 사다리로 조를 나눠보세요.</div></div><button class="btn" data-a="tab" data-v="team">조편성 하러 가기</button></div>`;
+    h += `<div class="card row between"><div><div class="h2">아직 조편성 전이에요</div><div class="sub">조장을 뽑고 팀원 추첨으로 조를 나눠보세요.</div></div><button class="btn" data-a="tab" data-v="team">조편성 하러 가기</button></div>`;
   h += `<div class="sec-t">게임 현황</div>`;
   if (!S.games.length)
     h += `<div class="card row between"><div><div class="h2">등록된 게임이 없어요</div><div class="sub">게임과 상품을 등록하면 여기에 결과가 표시돼요.</div></div><button class="btn" data-a="tab" data-v="games">게임 등록하기</button></div>`;
@@ -2326,20 +2669,17 @@ function unassignedList() {
 function vPeople() {
   const n = S.participants.length,
     locked = S.draw.status !== 'setup';
-  const a = assigned(),
-    pool = new Set(S.draw.pool);
   return `<div class="card"><div class="h1">워크샵에 함께하는<br>분들을 입력해주세요</div>
  <div class="sub">한 줄에 한 명씩, 또는 쉼표(,)로 구분해 한 번에 붙여넣을 수 있어요. <b>Ctrl+Enter</b>로 바로 추가돼요.</div>
  <div class="label">이름</div><textarea id="bulk" class="field" rows="4" placeholder="홍길동&#10;김철수, 이영희"></textarea>
  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn gray" data-a="sample">예시 20명 넣기</button><button class="btn" data-a="addBulk">추가하기</button></div></div>
- <div class="card"><div class="row between"><div><div class="h2">참여자 <span style="color:var(--blue)">${n}</span>명</div>${locked ? '<div class="sub">조편성이 시작돼서 조에 들어간 분은 삭제할 수 없어요. 새로 추가한 분은 현황판에서 조에 넣을 수 있어요.</div>' : ''}</div>${n && !locked ? '<button class="btn sm gray" data-a="clearPeople">전체 삭제</button>' : ''}</div>
+ <div class="card"><div class="row between"><div><div class="h2">참여자 <span style="color:var(--blue)">${n}</span>명</div><div class="sub">이름을 누르면 고칠 수 있어요.${locked ? ' 새로 추가한 분은 현황판에서 조에 넣을 수 있어요.' : ''}</div></div>${n && !locked ? '<button class="btn sm gray" data-a="clearPeople">전체 삭제</button>' : ''}</div>
  ${
    n
      ? `<div class="chips" style="margin-top:18px">${S.participants
          .map((p) => {
-           const fixed = locked && (a.has(p.id) || pool.has(p.id));
            const ti = teamOf(p.id);
-           return `<span class="chip">${ti >= 0 ? `<span class="dot" style="background:${color(ti)}"></span>` : ''}${esc(p.name)}${fixed ? '' : `<button class="x" data-a="delPerson" data-id="${p.id}" aria-label="${esc(p.name)} 삭제">✕</button>`}</span>`;
+           return `<span class="chip">${ti >= 0 ? `<span class="dot" style="background:${color(ti)}"></span>` : ''}<button class="nm" data-a="editPerson" data-id="${p.id}" title="이름 고치기">${esc(p.name)}</button><button class="x" data-a="delPerson" data-id="${p.id}" aria-label="${esc(p.name)} 삭제">✕</button></span>`;
          })
          .join('')}</div>`
      : '<div class="empty-state"><div class="em">📝</div>아직 입력된 참여자가 없어요</div>'
@@ -2375,6 +2715,28 @@ function addNames(list) {
         ? '이미 있는 이름이에요'
         : '이름을 입력해주세요'
   );
+}
+function renamePerson(id, raw) {
+  const nm = raw.trim().slice(0, 20);
+  if (!nm) return toast('이름을 입력해주세요'), false;
+  if (S.participants.some((p) => p.id !== id && p.name === nm)) return toast('이미 있는 이름이에요'), false;
+  S.participants.find((p) => p.id === id).name = nm;
+  save();
+  return true;
+}
+// 조에 들어간 사람을 지우면 조·추첨 대기열·럭키드로우 번호에서도 빠져요. 조장이면 첫 조원이 조장을 이어받아요.
+function removePerson(id) {
+  const t = S.teams.find((x) => x.leaderId === id);
+  if (t && !t.members.length) return toast('조원이 없는 조의 조장은 삭제할 수 없어요'), false;
+  if (t) t.leaderId = t.members.shift();
+  S.teams.forEach((x) => (x.members = x.members.filter((m) => m !== id)));
+  S.participants = S.participants.filter((p) => p.id !== id);
+  S.draw.pool = S.draw.pool.filter((x) => x !== id);
+  S.draw.leaders = (S.draw.leaders || []).map((x) => (x === id ? null : x));
+  delete S.lucky.nums[id];
+  S.lucky.order = S.lucky.order.filter((k) => k !== id);
+  save();
+  return true;
 }
 
 /* ===== 09-team.js ===== */
@@ -2442,41 +2804,45 @@ function vTeamSetup() {
          .join('')}</div>`
      : `<div class="sub">참여자를 먼저 입력해주세요. <button class="btn sm sec" data-a="tab" data-v="people">참여자 입력</button></div>`
  }</div>
- <div class="sticky-bar"><div class="in"><button class="btn lg block" data-a="startDraw" ${chk.ok && all ? '' : 'disabled'}>${!all ? `조장을 ${n - picked}명 더 골라주세요` : chk.ok ? '사다리 추첨 시작하기 🎲' : '인원 설정을 확인해주세요'}</button></div></div>`;
+ <div class="sticky-bar"><div class="in"><button class="btn lg block" data-a="startDraw" ${chk.ok && all ? '' : 'disabled'}>${!all ? `조장을 ${n - picked}명 더 골라주세요` : chk.ok ? '팀원 추첨 시작하기 🎱' : '인원 설정을 확인해주세요'}</button></div></div>`;
 }
 function vDrawing() {
   const n = S.teams.length,
     left = S.draw.pool.length,
     finished = !left,
-    r = S.draw.round;
-  const total = r + Math.ceil(left / n);
+    picks = S.teams.reduce((s, t) => s + t.members.length, 0),
+    r = Math.floor(picks / n),
+    total = Math.ceil((picks + left) / n),
+    ti = finished ? -1 : nextTeam(),
+    who = finished ? '' : `${esc(S.teams[ti].name || `${ti + 1}조`)} 조장 ${esc(pName(S.teams[ti].leaderId))}`;
   let h = '';
   if (finished)
     h += `<div class="done-banner"><div><div class="h1">🎉 조편성 추첨 끝!</div><div style="margin-top:6px;opacity:.9">이제 각 조의 팀 이름을 정해볼까요?</div></div><button class="btn lg" data-a="toNaming">팀명 정하기 →</button></div>`;
-  h += `<div class="card"><div class="row between"><div><div class="h1">사다리 추첨</div><div class="sub">한 라운드마다 ${n}개 조가 동시에 한 명씩 데려가요</div></div>
+  h += `<div class="card"><div class="row between"><div><div class="h1">팀원 추첨</div><div class="sub">조장이 1조부터 돌아가며 추첨기에서 한 명씩 뽑아요</div></div>
  <div class="row">${
    finished
      ? ''
-     : `<div class="seg mini" title="내려가는 속도">${Object.entries(SPEEDS)
+     : `<div class="seg mini" title="섞는 시간">${Object.entries(SPEEDS)
          .map(
            ([k, v]) =>
-             `<button class="${(S.ladderSpeed || 'normal') === k ? 'on' : ''}" data-a="lspeed" data-v="${k}" ${ui.anim ? 'disabled' : ''}>${v.label}</button>`
+             `<button class="${(S.drawSpeed || 'normal') === k ? 'on' : ''}" data-a="lspeed" data-v="${k}" ${ui.anim ? 'disabled' : ''}>${v.label}</button>`
          )
          .join('')}</div>`
  }<span class="badge blue">${finished ? '추첨 완료' : `${r + 1} / ${total} 라운드`}</span><span class="badge">남은 인원 ${left}명</span></div></div>
- <div class="ladder-box"><canvas id="ladder"></canvas>${ui.ladder ? '' : `<div class="ladder-empty">${finished ? '추첨이 끝났어요' : '아래 버튼을 눌러 첫 사다리를 타보세요 🎲'}</div>`}</div>
- ${finished ? '' : `<div class="row" style="justify-content:center;gap:10px;margin-top:18px"><button class="btn lg" data-a="round" ${ui.anim ? 'disabled' : ''}>🎲 ${r + 1}라운드 사다리 타기</button><button class="btn lg gray" data-a="roundAll" ${ui.anim ? 'disabled' : ''}>남은 라운드 빠르게 ⏩</button></div>`}
+ ${finished ? '' : `<div class="turn-now" style="--c:${color(ti)}"><span class="dot"></span>${who}님 차례예요</div>`}
+ <div class="lotto-box"><canvas id="lotto"></canvas></div>
+ ${finished ? '' : `<div class="row" style="justify-content:center;gap:10px;margin-top:18px"><button class="btn lg" data-a="lottoPick" ${ui.anim ? 'disabled' : ''}>🎱 ${who} 공 뽑기</button><button class="btn lg gray" data-a="lottoAll" ${ui.anim ? 'disabled' : ''}>남은 추첨 빠르게 ⏩</button></div>`}
  <div class="row" style="justify-content:center;margin-top:14px"><button class="ghost-btn" data-a="resetTeams" ${ui.anim ? 'disabled' : ''}>처음부터 다시 하기</button></div></div>
- <div class="sec-t">조 현황</div>${teamBoard(true)}`;
+ <div class="sec-t">조 현황</div>${teamBoard(true, ti)}`;
   return h;
 }
-function teamBoard(showEmpty) {
+function teamBoard(showEmpty, turn = -1) {
   const m = S.teamCfg.m;
   return `<div class="grid">${S.teams
     .map((t, i) => {
       const cnt = 1 + t.members.length;
       const empties = showEmpty ? Math.max(0, m - cnt) : 0;
-      return `<div class="team" style="border-top-color:${color(i)}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
+      return `<div class="team" style="border-top-color:${color(i)}${i === turn ? `;box-shadow:0 0 0 3px ${color(i)}` : ''}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
  <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span>${luckyTag(t.leaderId)}</div>
  ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}${luckyTag(id)}</div>`).join('')}
  ${'<div class="empty-slot">대기 중</div>'.repeat(empties)}</div>`;
@@ -2506,114 +2872,127 @@ function vTeamDone() {
  ${teamBoard(false)}`;
 }
 
-/* ===== 10-ladder.js ===== */
-/* ---------- 사다리 ---------- */
+/* ===== 10-lotto.js ===== */
+/* ---------- 팀원 추첨 ---------- */
+// 조장이 1조부터 돌아가며 추첨기에서 공을 하나씩 뽑아요. 공 하나가 남은 참여자 한 명이에요.
+// 공 좌표는 추첨기 중심이 (0,0), 반지름이 1인 단위로 계산해요.
 const SPEEDS = {
-  slow: { label: '느리게', sec: 16 },
-  normal: { label: '보통', sec: 11 },
-  fast: { label: '빠르게', sec: 6 },
+  slow: { label: '느리게', sec: 5 },
+  normal: { label: '보통', sec: 3 },
+  fast: { label: '빠르게', sec: 1.5 },
 };
-function makeLadder(n) {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    const slantP = attempt < 20 ? 0.5 : 0,
-      rungs = [],
-      ends = Array.from({ length: n }, () => []);
-    const free = (col, y) => ends[col].every((v) => Math.abs(v - y) > 0.028);
-    for (let i = 0; i < n - 1; i++) {
-      const gap = [],
-        target = 9 + Math.floor(Math.random() * 5);
-      let tries = 0;
-      while (gap.length < target && tries++ < 800) {
-        const a = 0.03 + Math.random() * 0.94;
-        let b = a;
-        if (Math.random() < slantP)
-          b = Math.min(
-            0.97,
-            Math.max(0.03, a + (Math.random() < 0.5 ? -1 : 1) * (0.04 + Math.random() * 0.1))
-          );
-        const lo = Math.min(a, b) - 0.022,
-          hi = Math.max(a, b) + 0.022;
-        if (gap.some((r) => hi > Math.min(r.a, r.b) && lo < Math.max(r.a, r.b))) continue;
-        if (!free(i, a) || !free(i + 1, b)) continue;
-        gap.push({ i, a, b });
-        ends[i].push(a);
-        ends[i + 1].push(b);
-      }
-      rungs.push(...gap);
+// 조원이 가장 적은 조가 다음 차례예요. 같으면 번호가 빠른 조부터.
+function nextTeam() {
+  let best = 0;
+  S.teams.forEach((t, i) => {
+    if (t.members.length < S.teams[best].members.length) best = i;
+  });
+  return best;
+}
+function lottoSync() {
+  const L = (ui.lotto ||= { balls: new Map(), blow: 0, out: null, last: null, raf: 0 });
+  const pool = new Set(S.draw.pool);
+  for (const id of L.balls.keys()) if (!pool.has(id)) L.balls.delete(id);
+  for (const id of S.draw.pool)
+    if (!L.balls.has(id) && L.out?.id !== id) {
+      const a = Math.random() * Math.PI * 2,
+        d = Math.random() * 0.6;
+      L.balls.set(id, {
+        id,
+        x: Math.cos(a) * d,
+        y: Math.sin(a) * d,
+        vx: 0,
+        vy: 0,
+        col: color(Math.floor(Math.random() * 10)),
+      });
     }
-    const paths = [],
-      map = [];
-    let bad = false;
-    for (let s = 0; s < n && !bad; s++) {
-      let c = s,
-        y = 0,
-        g = 0;
-      const pts = [[c, 0]];
-      while (g++ < 400) {
-        let best = null,
-          by = 2,
-          side = 0;
-        for (const r of rungs) {
-          if (r.i === c && r.a > y + 1e-9 && r.a < by) {
-            by = r.a;
-            best = r;
-            side = 0;
-          } else if (r.i === c - 1 && r.b > y + 1e-9 && r.b < by) {
-            by = r.b;
-            best = r;
-            side = 1;
-          }
-        }
-        if (!best) break;
-        if (side === 0) {
-          pts.push([c, best.a]);
-          c++;
-          y = best.b;
-        } else {
-          pts.push([c, best.b]);
-          c--;
-          y = best.a;
-        }
-        pts.push([c, y]);
-      }
-      if (g >= 400) bad = true;
-      pts.push([c, 1]);
-      paths.push(pts);
-      map.push(c);
+  return L;
+}
+const ballR = (n) => Math.min(0.17, Math.max(0.075, Math.sqrt(0.28 / Math.max(n, 1))));
+function lottoStep(L, dt) {
+  const B = [...L.balls.values()],
+    rb = ballR(B.length);
+  for (const b of B) {
+    b.vy += 3 * dt;
+    if (L.blow) {
+      b.vx += (Math.random() - 0.5) * 40 * dt;
+      b.vy += (Math.random() - 0.5) * 40 * dt - (b.y > 0.2 ? 16 * dt : 0);
+    } else {
+      b.vx *= 1 - 1.5 * dt;
+      b.vy *= 1 - 1.5 * dt;
     }
-    if (!bad && new Set(map).size === n) return { n, rungs, paths, map };
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > 4) {
+      b.vx *= 4 / sp;
+      b.vy *= 4 / sp;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+  }
+  for (let i = 0; i < B.length; i++)
+    for (let j = i + 1; j < B.length; j++) {
+      const p = B[i],
+        q = B[j],
+        dx = q.x - p.x,
+        dy = q.y - p.y,
+        d = Math.hypot(dx, dy);
+      if (d >= 2 * rb || d === 0) continue;
+      const nx = dx / d,
+        ny = dy / d,
+        o = (2 * rb - d) / 2;
+      p.x -= nx * o;
+      p.y -= ny * o;
+      q.x += nx * o;
+      q.y += ny * o;
+      const vn = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+      if (vn < 0) {
+        const k = 0.9 * vn;
+        p.vx += k * nx;
+        p.vy += k * ny;
+        q.vx -= k * nx;
+        q.vy -= k * ny;
+      }
+    }
+  // 벽 처리는 공끼리 밀어낸 다음에 해야 공이 유리 밖으로 삐져나가지 않아요
+  for (const b of B) {
+    const d = Math.hypot(b.x, b.y);
+    if (d <= 1 - rb) continue;
+    const nx = b.x / d,
+      ny = b.y / d,
+      vn = b.vx * nx + b.vy * ny;
+    b.x = nx * (1 - rb);
+    b.y = ny * (1 - rb);
+    if (vn > 0) {
+      b.vx -= 1.6 * vn * nx;
+      b.vy -= 1.6 * vn * ny;
+    }
   }
 }
-function rr(c, x, y, w, h, r) {
+function drawBall(c, x, y, r, col, text) {
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, '#fff');
+  g.addColorStop(0.25, col);
+  g.addColorStop(1, col);
   c.beginPath();
-  c.moveTo(x + r, y);
-  c.arcTo(x + w, y, x + w, y + h, r);
-  c.arcTo(x + w, y + h, x, y + h, r);
-  c.arcTo(x, y + h, x, y, r);
-  c.arcTo(x, y, x + w, y, r);
-  c.closePath();
-}
-function pill(c, x, y, text, bg, fg, maxW) {
-  c.font = '700 14px Pretendard,"Malgun Gothic",sans-serif';
-  let t = text;
-  while (c.measureText(t).width > maxW - 20 && t.length > 1) t = t.slice(0, -1);
-  if (t !== text) t = t.slice(0, -1) + '…';
-  const w = Math.max(44, c.measureText(t).width + 22),
-    h = 32;
-  rr(c, x - w / 2, y - h / 2, w, h, 11);
-  c.fillStyle = bg;
+  c.arc(x, y, r, 0, Math.PI * 2);
+  c.fillStyle = g;
   c.fill();
-  c.fillStyle = fg;
+  c.beginPath();
+  c.arc(x, y, r * 0.66, 0, Math.PI * 2);
+  c.fillStyle = '#fff';
+  c.fill();
+  let fs = r * (text.length > 2 ? 0.5 : 0.62);
+  c.font = `800 ${fs}px Pretendard,"Malgun Gothic",sans-serif`;
+  while (c.measureText(text).width > r * 1.2 && fs > 8)
+    c.font = `800 ${(fs -= 1)}px Pretendard,"Malgun Gothic",sans-serif`;
+  c.fillStyle = '#191F28';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(t, x, y + 1);
+  c.fillText(text, x, y + 1);
 }
-function drawLadder() {
-  const cv = $('#ladder');
-  if (!cv) return null;
-  const L = ui.ladder;
-  const dpr = window.devicePixelRatio || 1;
-  const W = cv.clientWidth,
+function drawLotto(cv, L, now) {
+  const dpr = window.devicePixelRatio || 1,
+    W = cv.clientWidth,
     H = cv.clientHeight;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
     cv.width = Math.round(W * dpr);
@@ -2622,200 +3001,167 @@ function drawLadder() {
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, W, H);
-  if (!L) return null;
-  const n = L.n,
-    pad = Math.min(80, W / (n * 2)),
-    X = (i) => (n === 1 ? W / 2 : pad + (i * (W - 2 * pad)) / (n - 1)),
-    colW = n === 1 ? W : (W - 2 * pad) / (n - 1);
-  const top = 56,
-    bot = H - 96,
-    Y = (f) => top + f * (bot - top);
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  c.strokeStyle = '#D1D6DB';
-  c.lineWidth = 4;
-  for (let i = 0; i < n; i++) {
-    c.beginPath();
-    c.moveTo(X(i), top);
-    c.lineTo(X(i), bot);
-    c.stroke();
-  }
-  for (const r of L.rungs) {
-    c.beginPath();
-    c.moveTo(X(r.i), Y(r.a));
-    c.lineTo(X(r.i + 1), Y(r.b));
-    c.stroke();
-  }
-  let passed = 0,
-    arrived = 0,
-    maxLen = 0;
-  const heads = [],
-    done = {};
-  L.tops.forEach((id, s) => {
-    if (!id) return;
-    const pts = L.paths[s].map(([ci, f]) => [X(ci), Y(f)]),
-      seg = [];
-    let tot = 0;
-    for (let k = 0; k < pts.length - 1; k++) {
-      const d = Math.hypot(pts[k + 1][0] - pts[k][0], pts[k + 1][1] - pts[k][1]);
-      seg.push(d);
-      tot += d;
+  const R = Math.min(H * 0.38, W * 0.26),
+    cx = W * 0.36,
+    cy = H * 0.46,
+    tx = W * 0.74,
+    bigR = Math.min(H * 0.22, W * 0.13),
+    rb = ballR(L.balls.size) * R;
+  // 받침대
+  c.fillStyle = '#D1D6DB';
+  c.beginPath();
+  c.moveTo(cx - R * 0.35, cy + R * 0.9);
+  c.lineTo(cx + R * 0.35, cy + R * 0.9);
+  c.lineTo(cx + R * 0.6, H - 14);
+  c.lineTo(cx - R * 0.6, H - 14);
+  c.closePath();
+  c.fill();
+  // 유리 추첨기
+  const g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R);
+  g.addColorStop(0, '#FFFFFF');
+  g.addColorStop(1, '#E8F0FE');
+  c.beginPath();
+  c.arc(cx, cy, R, 0, Math.PI * 2);
+  c.fillStyle = g;
+  c.fill();
+  c.fillStyle = '#C9D6E8';
+  c.fillRect(cx - rb * 1.3, cy - R - 26, rb * 2.6, 30);
+  for (const b of L.balls.values()) drawBall(c, cx + b.x * R, cy + b.y * R, rb, b.col, initial(pName(b.id)));
+  c.lineWidth = 6;
+  c.strokeStyle = '#C9D6E8';
+  c.beginPath();
+  c.arc(cx, cy, R, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.arc(cx, cy, R * 0.92, -2.4, -1.9);
+  c.strokeStyle = 'rgba(255,255,255,.9)';
+  c.stroke();
+  // 나오는 공: 추첨기 입구로 올라간 뒤 오른쪽 받침으로 날아가며 커져요
+  const O = L.out;
+  if (O) {
+    const p = Math.min(1, (now - O.t0) / O.dur),
+      ex = cx,
+      ey = cy - R - 18;
+    let x, y, r;
+    if (p < 0.35) {
+      const k = p / 0.35;
+      x = cx + O.x * R + (ex - cx - O.x * R) * k;
+      y = cy + O.y * R + (ey - cy - O.y * R) * k;
+      r = rb;
+    } else {
+      const k = (p - 0.35) / 0.65,
+        e = 1 - (1 - k) ** 3,
+        mx = (ex + tx) / 2,
+        my = ey - R * 0.5;
+      x = (1 - e) ** 2 * ex + 2 * (1 - e) * e * mx + e * e * tx;
+      y = (1 - e) ** 2 * ey + 2 * (1 - e) * e * my + e * e * cy;
+      r = rb + (bigR - rb) * e;
     }
-    maxLen = Math.max(maxLen, tot);
-    let rem = Math.min(L.dist, tot),
-      head = pts[0];
-    c.strokeStyle = L.cols[s];
-    c.lineWidth = 6;
+    drawBall(c, x, y, r, O.col, p < 0.35 ? initial(pName(O.id)) : pName(O.id));
+  } else if (L.last) {
+    drawBall(c, tx, cy, bigR, L.last.col, pName(L.last.id));
+    const tm = S.teams[L.last.team];
+    const tn = tm ? tm.name || `${L.last.team + 1}조` : '';
+    pill(c, tx, cy + bigR + 34, `${tn} 합류!`, color(L.last.team), '#fff', bigR * 2.4);
+  } else {
+    c.setLineDash([8, 8]);
+    c.lineWidth = 3;
+    c.strokeStyle = '#D1D6DB';
     c.beginPath();
-    c.moveTo(...pts[0]);
-    for (let k = 0; k < seg.length && rem > 0; k++) {
-      if (rem >= seg[k]) {
-        c.lineTo(...pts[k + 1]);
-        head = pts[k + 1];
-        rem -= seg[k];
-        passed++;
-      } else {
-        const t = rem / seg[k];
-        head = [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * t, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * t];
-        c.lineTo(...head);
-        rem = 0;
-      }
-    }
-    if (L.dist > 0) c.stroke();
-    if (L.dist >= tot) {
-      arrived++;
-      done[L.map[s]] = [id, L.cols[s]];
-    } else if (L.dist > 0) heads.push([head, L.cols[s]]);
-  });
-  L.maxLen = maxLen;
-  heads.forEach(([p, col]) => {
-    c.beginPath();
-    c.arc(p[0], p[1], 11, 0, Math.PI * 2);
-    c.fillStyle = '#fff';
-    c.fill();
-    c.beginPath();
-    c.arc(p[0], p[1], 8, 0, Math.PI * 2);
-    c.fillStyle = col;
-    c.fill();
-  });
-  const maxW = Math.max(50, colW - 6);
-  for (let s = 0; s < n; s++) {
-    const id = L.tops[s];
-    const label = L.flick ? L.flick[s] : id ? pName(id) : '—';
-    pill(c, X(s), top - 26, label, id ? L.cols[s] : '#E5E8EB', id ? '#fff' : '#8B95A1', maxW);
+    c.arc(tx, cy, bigR, 0, Math.PI * 2);
+    c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = '#8B95A1';
+    c.font = '700 16px Pretendard,"Malgun Gothic",sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(S.draw.pool.length ? '뽑힌 공이 여기로 나와요' : '추첨이 끝났어요', tx, cy);
   }
-  for (let t = 0; t < n; t++) {
-    const tm = S.teams[t];
-    c.beginPath();
-    c.arc(X(t), bot, 5, 0, Math.PI * 2);
-    c.fillStyle = color(t);
-    c.fill();
-    pill(c, X(t), bot + 26, tm ? tm.name || `${t + 1}조` : `${t + 1}조`, '#fff', color(t), maxW);
-    if (done[t]) pill(c, X(t), bot + 66, '✓ ' + pName(done[t][0]), done[t][1], '#fff', maxW);
-  }
-  return { passed, arrived };
 }
-function flicker(dur, pool) {
-  return new Promise((res) => {
-    const t0 = performance.now();
-    const iv = setInterval(() => {
-      ui.ladder.flick = ui.ladder.tops.map((id) =>
-        id ? pName(pool[Math.floor(Math.random() * pool.length)]) : '—'
-      );
-      drawLadder();
-      if (performance.now() - t0 > dur) {
-        clearInterval(iv);
-        ui.ladder.flick = null;
-        drawLadder();
-        res();
-      }
-    }, 70);
-  });
+function pill(c, x, y, text, bg, fg, maxW) {
+  c.font = '700 16px Pretendard,"Malgun Gothic",sans-serif';
+  let t = text;
+  while (c.measureText(t).width > maxW - 24 && t.length > 1) t = t.slice(0, -1);
+  if (t !== text) t = t.slice(0, -1) + '…';
+  const w = c.measureText(t).width + 28,
+    h = 36;
+  c.beginPath();
+  c.roundRect(x - w / 2, y - h / 2, w, h, 12);
+  c.fillStyle = bg;
+  c.fill();
+  c.fillStyle = fg;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(t, x, y + 1);
 }
-/* 모든 줄이 같은 속도로 내려가서, 짧은 길은 먼저 도착해요 */
-function animate(sec) {
-  return new Promise((res) => {
-    const L = ui.ladder;
-    L.dist = 0;
-    drawLadder();
-    const t0 = performance.now();
-    let lp = 0,
-      la = 0;
-    const step = (t) => {
-      const e = (t - t0) / 1000;
-      L.dist = ((L.maxLen || 1500) * e) / sec;
-      const r = drawLadder() || { passed: lp, arrived: la };
-      if (r.passed > lp) {
-        sfxTick(r.passed);
-        lp = r.passed;
-      }
-      if (r.arrived > la) {
-        for (let k = la; k < r.arrived; k++) sfxPop((k - la) * 0.06);
-        la = r.arrived;
-      }
-      if (e < sec + 0.05) requestAnimationFrame(step);
-      else res();
-    };
-    requestAnimationFrame(step);
-  });
+// 조편성 화면이 떠 있는 동안 계속 돌아요. 화면이 다시 그려져도 새 캔버스를 찾아서 그려요.
+function lottoLoop() {
+  const L = lottoSync();
+  if (L.raf) return;
+  let prev = performance.now();
+  const f = (t) => {
+    const cv = $('#lotto');
+    if (!cv || ui.lotto !== L) return void (L.raf = 0);
+    lottoStep(L, Math.min(0.033, (t - prev) / 1000));
+    prev = t;
+    drawLotto(cv, L, t);
+    L.raf = requestAnimationFrame(f);
+  };
+  L.raf = requestAnimationFrame(f);
 }
 function setDrawBtns(dis) {
   document
-    .querySelectorAll('[data-a=round],[data-a=roundAll],[data-a=resetTeams],[data-a=lspeed]')
+    .querySelectorAll('[data-a=lottoPick],[data-a=lottoAll],[data-a=resetTeams],[data-a=lspeed]')
     .forEach((b) => (b.disabled = dis));
 }
-async function runRound(fast) {
-  if (ui.anim || S.draw.status !== 'drawing') return;
-  const pool = S.draw.pool.slice();
-  if (!pool.length) return;
+async function runPick(fast) {
+  if (ui.anim || S.draw.status !== 'drawing' || !S.draw.pool.length) return;
   ui.anim = true;
   setDrawBtns(true);
-  const n = S.teams.length,
-    picks = shuffle(pool).slice(0, Math.min(n, pool.length)),
-    tops = Array(n).fill(null),
-    cols = shuffle([...Array(n).keys()]);
-  picks.forEach((id, k) => (tops[cols[k]] = id));
-  const lad = makeLadder(n);
-  const pc = shuffle(COLORS.slice(0, n));
-  ui.ladder = { ...lad, tops, dist: 0, flick: null, cols: tops.map((_, i) => pc[i % pc.length]) };
-  document.querySelector('.ladder-empty')?.remove();
+  const L = lottoSync(),
+    ti = nextTeam(),
+    mix = fast ? 0.8 : SPEEDS[S.drawSpeed || 'normal'].sec;
+  L.last = null;
   try {
-    if (!fast) {
-      sfxRoll(1.1);
-      await flicker(1100, pool);
-    } else drawLadder();
-    await animate(fast ? 2.8 : SPEEDS[S.ladderSpeed || 'normal'].sec);
-    ui.ladder.dist = Infinity;
-    tops.forEach((id, s) => {
-      if (id) {
-        S.teams[lad.map[s]].members.push(id);
-        ui.newIds.add(id);
-      }
-    });
-    S.draw.pool = S.draw.pool.filter((id) => !picks.includes(id));
-    S.draw.round++;
-    setTimeout(sfxDing, 150);
+    L.blow = 1;
+    sfxRoll(mix);
+    await sleep(mix * 1000);
+    L.blow = 0;
+    const id = S.draw.pool[Math.floor(Math.random() * S.draw.pool.length)],
+      b = L.balls.get(id) || { x: 0, y: 0, col: color(0) };
+    L.balls.delete(id);
+    L.out = { id, x: b.x, y: b.y, col: b.col, t0: performance.now(), dur: fast ? 600 : 1300 };
+    sfxPop();
+    await sleep(L.out.dur);
+    L.out = null;
+    L.last = { id, team: ti, col: b.col };
+    S.teams[ti].members.push(id);
+    ui.newIds.add(id);
+    S.draw.pool = S.draw.pool.filter((x) => x !== id);
+    sfxDing();
   } finally {
     ui.anim = false;
+    L.blow = 0;
   }
   save();
-  if (!S.draw.pool.length) {
+  if (!S.draw.pool.length)
     setTimeout(() => {
       sfxFanfare();
       confetti();
     }, 350);
-  }
 }
 async function runAll() {
   while (S.draw.status === 'drawing' && S.draw.pool.length) {
-    await runRound(true);
-    if (S.draw.pool.length) await sleep(700);
+    await runPick(true);
+    if (S.draw.pool.length) await sleep(400);
   }
 }
 
 /* ===== 11-quiz-bank.js ===== */
 /* ---------- 초성퀴즈 문제 은행 ----------
-   한 문제는 '정답|힌트' 한 줄이에요. 힌트는 정답을 떠올릴 수 있는 단어나 짧은 설명이에요.
+   한 문제는 '정답|힌트1|힌트2|힌트3|힌트4|힌트5' 한 줄이에요. 힌트는 막연한 것부터 결정적인 것 순서로 적어요.
+   진행자가 힌트 공개를 누를 때마다 다음 힌트가 하나씩 나와요(문제마다 최대 5개).
+   정답에 '/'를 넣으면 줄이 나뉘어 두 줄 초성이 돼요(나라-수도: '대한민국/서울' → 첫 줄 나라, 둘째 줄 수도).
    카테고리마다 쉬움·보통·어려움으로 나눠 두지만 화면에는 난이도를 보여주지 않아요.
    판마다 보통·어려움 문제가 먼저 나오기 쉽게 섞어요(QUIZ_WEIGHT).
    카테고리 번호는 적힌 순서(1번부터), 문제 번호는 쉬움 → 보통 → 어려움 순서로 매겨요.
@@ -2824,59 +3170,422 @@ const QUIZ_LEVELS = ['쉬움', '보통', '어려움'];
 const QUIZ_WEIGHT = [1, 3, 3];
 const QUIZ_BANK = {
   과자: {
-    쉬움: ['새우깡|손이 가요 손이 가', '꼬깔콘|고깔 모양 옥수수 과자', '포카칩|얇게 썬 감자칩', '홈런볼|야구공처럼 둥근 슈 과자', '빼빼로|11월 11일', '초코파이|정(情)', '오징어땅콩|바다 친구와 견과류', '맛동산|땅콩 튀김 과자', '꿀꽈배기|꿀을 바른 꼬인 과자', '칸쵸|그림이 그려진 작은 초코 쿠키'],
-    보통: ['양파링|반지처럼 생긴 과자', '고래밥|바다 동물 모양 과자', '꼬북칩|네 겹으로 바삭', '바나나킥|노란 과일 맛 옥수수 과자', '죠리퐁|우유에 말아 먹는 과자', '에이스|커피에 찍어 먹는 크래커', '사또밥|하얗고 동그란 쌀과자', '알새우칩|통통하게 부푼 바다 맛 과자', '허니버터칩|품절 대란 감자칩', '쿠크다스|부서지기 쉬운 커피 과자'],
-    어려움: ['와클|추억의 와플 모양 과자', '투니스|빨대처럼 생긴 과자', '감자깡|새우깡 형제, 땅속 채소 맛', '자갈치|문어 맛 과자', '버터링|고소한 하트 모양 쿠키', '오예스|촉촉한 초코 케이크', '후렌치파이|딸기잼 든 페이스트리', '엄마손파이|결이 겹겹이 살아 있는 과자', '꼬북칩 초코츄러스맛|거북이 과자의 달콤한 변신', '마켓오 리얼브라우니|진한 초콜릿 케이크 과자'],
+    쉬움: [
+      '새우깡|농심|1971년에 나왔어요|배 위에서 갈매기가 좋아해요|바다 생물 맛|손이 가요 손이 가',
+      '꼬깔콘|옥수수로 만들어요|롯데|군옥수수 맛이 대표|손가락에 끼워 먹기도 해요|고깔 모양 옥수수 과자',
+      '포카칩|오리온|생감자로 만들어요|어니언 맛이 유명해요|봉지 속 동그란 칩|얇게 썬 감자칩',
+      '홈런볼|해태|속에 초콜릿 크림|한입에 쏙|야구 용어가 이름|야구공처럼 둥근 슈 과자',
+      '빼빼로|롯데|막대 과자|초콜릿 코팅|연인끼리 주고받아요|11월 11일',
+      '초코파이|오리온|마시멜로가 들어 있어요|둥근 초코 케이크 과자|군대에서 인기|정(情)',
+      '오징어땅콩|오리온|동그란 공 모양|견과류가 들어 있어요|맥주 안주로 인기|바다 친구와 견과류',
+      '맛동산|해태|울퉁불퉁한 막대 모양|겉에 땅콩이 묻어 있어요|튀긴 밀가루 과자|땅콩 튀김 과자',
+      '꿀꽈배기|농심|달콤해요|빵집 간식과 모양이 같아요|아카시아꿀|꿀을 바른 꼬인 과자',
+      '칸쵸|롯데|동그란 비스킷 속 초콜릿|겉에 그림이 있어요|컵 모양 상자에 담겨요|그림이 그려진 작은 초코 쿠키',
+    ],
+    보통: [
+      '양파링|농심|동그란 고리 모양|채소 맛|손가락에 끼워 먹어요|반지처럼 생긴 과자',
+      '고래밥|오리온|작은 과자가 상자에 가득|볶음양념맛|바다에서 가장 큰 동물 이름|바다 동물 모양 과자',
+      '꼬북칩|오리온|2017년에 나왔어요|콘스프 맛|느린 동물 이름|네 겹으로 바삭',
+      '바나나킥|농심|입에서 부드럽게 녹아요|노란 봉지|축구 용어가 들어가요|노란 과일 맛 옥수수 과자',
+      '죠리퐁|크라운|작은 알갱이가 가득|튀긴 곡물|시리얼처럼 먹기도 해요|우유에 말아 먹는 과자',
+      '에이스|해태|네모난 모양|짭짤하고 고소해요|트럼프 카드 이름|커피에 찍어 먹는 크래커',
+      '사또밥|삼양|입에서 사르르 녹아요|우유 맛|조선 시대 고을 원님|하얗고 동그란 쌀과자',
+      '알새우칩|농심|가볍고 바삭해요|공기를 머금은 듯 부풀었어요|갑각류 맛|통통하게 부푼 바다 맛 과자',
+      '허니버터칩|해태|2014년에 나왔어요|달콤하고 짭짤해요|꿀과 버터 맛|품절 대란 감자칩',
+      '쿠크다스|크라운|얇은 과자 사이에 크림|포장 속에서 잘 부서져요|커피 맛 크림|부서지기 쉬운 커피 과자',
+    ],
+    어려움: [
+      '와클|추억의 과자|격자무늬|바삭하고 고소해요|아침 식사 빵과 비슷한 이름|추억의 와플 모양 과자',
+      '투니스|추억의 과자|길쭉한 원통 모양|가운데가 뻥 뚫렸어요|불면 바람이 통해요|빨대처럼 생긴 과자',
+      '감자깡|농심|길쭉한 막대 모양|이름이 ~깡으로 끝나요|땅속에서 캐는 채소 맛|새우깡 형제, 땅속 채소 맛',
+      '자갈치|농심|부산 시장 이름과 같아요|납작하고 바삭해요|해산물 맛|문어 맛 과자',
+      '버터링|해태|쿠키|버터 향이 진해요|이름에 반지라는 영어가|고소한 하트 모양 쿠키',
+      '오예스|해태|초코 케이크|하나씩 개별 포장|긍정의 감탄사 같은 이름|촉촉한 초코 케이크',
+      '후렌치파이|해태|바삭한 결|가운데에 잼|유럽 나라 이름이 들어 있어요|딸기잼 든 페이스트리',
+      '엄마손파이|롯데|바삭한 페이스트리|설탕이 반짝반짝|가족과 신체 부위가 이름|결이 겹겹이 살아 있는 과자',
+      '꼬북칩 초코츄러스맛|오리온|스페인 길거리 간식 맛|시나몬 설탕|네 겹 과자의 변신|거북이 과자의 달콤한 변신',
+      '마켓오 리얼브라우니|오리온|진한 초콜릿|시장이라는 영어가 붙은 브랜드|진짜라는 영어|진한 초콜릿 케이크 과자',
+    ],
   },
   라면: {
-    쉬움: ['신라면|사나이 울리는', '진라면|순한맛과 매운맛', '안성탕면|지역 이름이 들어간 라면', '너구리|굵은 면과 다시마', '짜파게티|일요일엔 내가 요리사', '삼양라면|1963년에 나온 우리나라 첫 인스턴트 면', '열라면|이름부터 뜨겁고 매워요', '육개장|작은 컵에 담긴 얼큰한 컵라면', '팔도비빔면|여름에 비벼 먹는 라면', '불닭볶음면|매운맛 챌린지'],
-    보통: ['참깨라면|계란 블록이 들어 있어요', '사리곰탕면|뽀얀 국물 라면', '왕뚜껑|큰 컵라면', '김치사발면|빨간 발효 채소 맛 큰 그릇 컵면', '오징어짬뽕|다리 많은 해산물 이름이 들어간 빨간 국물', '스낵면|빨리 익는 얇은 면', '진짬뽕|불맛 나는 굵은 면 해물 국물', '짜왕|굵은 면 짜장 라면', '꼬꼬면|하얀 국물 닭 라면', '튀김우동|바삭한 건더기가 올라간 일본식 컵면'],
-    어려움: ['나가사끼짬뽕|일본 도시 이름이 붙은 하얀 국물', '신라면 블랙|검은 포장의 고급 버전', '신라면 건면|튀기지 않은 면', '앵그리 너구리|화난 동물이 그려진 매운 면', '까르보불닭볶음면|분홍 포장의 크림 맛 매운 면', '육개장 사발면|큰 그릇에 담긴 얼큰한 컵면', '진진짜라|이름을 두 번 강조한 짜장 면', '라면왕 김통깨|고소한 씨앗이 통째로', '틈새라면|빨계떡', '짜장범벅|작은 컵에 담긴 검은 소스 면'],
+    쉬움: [
+      '신라면|농심|1986년에 나왔어요|빨간 봉지|매운 국물 라면의 대표|사나이 울리는',
+      '진라면|오뚜기|노란 봉지|류현진이 광고했어요|두 가지 맵기|순한맛과 매운맛',
+      '안성탕면|농심|1983년에 나왔어요|된장 베이스 구수한 국물|경기도 지명|지역 이름이 들어간 라면',
+      '너구리|농심|우동처럼 굵은 면|다시마 한 조각|동물 이름|굵은 면과 다시마',
+      '짜파게티|농심|검은 소스|짜장 라면|너구리와 섞으면 짜파구리|일요일엔 내가 요리사',
+      '삼양라면|오래된 라면|회사 이름이 곧 라면 이름|불닭볶음면을 만든 회사|숫자 3이 들어가요|1963년에 나온 우리나라 첫 인스턴트 면',
+      '열라면|오뚜기|아주 매운 라면|빨간 봉지|한 글자 + 라면|이름부터 뜨겁고 매워요',
+      '육개장|농심|작은 컵라면|얇은 면|얼큰한 소고기 국 이름|작은 컵에 담긴 얼큰한 컵라면',
+      '팔도비빔면|국물 없는 라면|새콤달콤 매콤|오른손으로 비비고 왼손으로 비비고|숫자 8이 들어가요|여름에 비벼 먹는 라면',
+      '불닭볶음면|삼양|해외에서 더 유명해요|국물 없는 볶음면|닭 캐릭터|매운맛 챌린지',
+    ],
+    보통: [
+      '참깨라면|오뚜기|컵라면이 유명해요|고소한 기름 스프|고소한 씨앗 이름|계란 블록이 들어 있어요',
+      '사리곰탕면|농심|진한 사골 국물|면 뭉치를 이렇게 불러요|하얀 국물|뽀얀 국물 라면',
+      '왕뚜껑|팔도|용기가 넓적해요|뚜껑에 덜어 먹기 좋아요|이름에 임금님이|큰 컵라면',
+      '김치사발면|농심|큰 그릇 모양 컵라면|시큼하고 얼큰해요|한국 대표 반찬 맛|빨간 발효 채소 맛 큰 그릇 컵면',
+      '오징어짬뽕|농심|해물 맛|빨간 국물|중국집 메뉴 이름|다리 많은 해산물 이름이 들어간 빨간 국물',
+      '스낵면|오뚜기|면이 아주 얇아요|야식으로 인기|과자 같은 이름|빨리 익는 얇은 면',
+      '진짬뽕|오뚜기|굵은 면|불맛 기름|중국집 해물 국물|불맛 나는 굵은 면 해물 국물',
+      '짜왕|농심|2015년에 나왔어요|굵은 면|검은 소스|굵은 면 짜장 라면',
+      '꼬꼬면|팔도|이경규가 만들었어요|닭 육수|닭 울음소리 같은 이름|하얀 국물 닭 라면',
+      '튀김우동|농심|컵라면|가쓰오 국물|굵은 면|바삭한 건더기가 올라간 일본식 컵면',
+    ],
+    어려움: [
+      '나가사끼짬뽕|삼양|2011년 하얀 국물 열풍|해물 맛|일본 항구 도시 이름|일본 도시 이름이 붙은 하얀 국물',
+      '신라면 블랙|농심|프리미엄 라면|사골 국물|어두운 색이 이름|검은 포장의 고급 버전',
+      '신라면 건면|농심|칼로리를 낮춘 버전|매운 국물 라면의 변신|바람에 말린 면|튀기지 않은 면',
+      '앵그리 너구리|농심|굵은 면|다시마|화났다는 영어|화난 동물이 그려진 매운 면',
+      '까르보불닭볶음면|삼양|크림 소스|이탈리아 파스타 이름이 앞에|매운 닭 볶음면의 변신|분홍 포장의 크림 맛 매운 면',
+      '육개장 사발면|농심|얼큰한 국물|큰 그릇 모양|소고기 국 이름|큰 그릇에 담긴 얼큰한 컵면',
+      '진진짜라|오뚜기|짜장 라면|굵은 면|같은 글자가 반복돼요|이름을 두 번 강조한 짜장 면',
+      '라면왕 김통깨|고소한 라면|참깨가 듬뿍|사람 이름 같은 제품명|이름에 왕이 있어요|고소한 씨앗이 통째로',
+      '틈새라면|팔도|아주 매운 라면|명동 라면집이 원조|빨간 국물 계란 떡|빨계떡',
+      '짜장범벅|오뚜기|작은 컵|추억의 컵라면|뒤섞였다는 뜻의 이름|작은 컵에 담긴 검은 소스 면',
+    ],
   },
   아이스크림: {
-    쉬움: ['메로나|초록색 멜론 바', '붕어싸만코|물고기 모양', '월드콘|뿔 모양 콘 아이스크림', '부라보콘|하트가 그려진 콘', '비비빅|팥 아이스바', '죠스바|상어 모양 바', '스크류바|배배 꼬인 바', '수박바|씨까지 초코', '돼지바|딸기 시럽과 초코 크런치', '빵빠레|트럼펫 소리 같은 이름'],
-    보통: ['누가바|땅콩 초코 코팅 바', '바밤바|밤 맛 아이스바', '빠삐코|쭉쭉 짜 먹는 초코', '쌍쌍바|둘로 나눠 먹는 바', '뽕따|뜯어서 쭉 빨아 먹는 소다 맛', '탱크보이|배 맛 짜 먹는 아이스크림', '설레임|흔들어 짜 먹는 밀크셰이크', '폴라포|포도 맛 짜 먹는 슬러시', '구구콘|땅콩이 잔뜩 붙은 콘', '엑셀런트|네모난 고급 아이스크림'],
-    어려움: ['거북알|둥근 알 모양 아이스크림', '체리마루|빨간 과일 맛 추억의 콘', '캔디바|하늘색 소다 맛 바', '아맛나|팥이 든 우유 바', '옥동자|귀여운 아기 얼굴 아이스크림', '와일드바디|초코 막대 아이스크림', '찰떡아이스|쫄깃한 겉 속에 차가운 속', '투게더|가족이 함께 먹는 통 아이스크림', '슈퍼콘|크고 바삭한 콘', '더위사냥|반으로 나눠 먹는 커피 맛'],
+    쉬움: [
+      '메로나|빙그레|1992년에 나왔어요|해외에서도 인기|네모난 바|초록색 멜론 바',
+      '붕어싸만코|빙그레|팥과 떡이 들어 있어요|과자 속에 아이스크림|민물고기 모양|물고기 모양',
+      '월드콘|롯데|콘 아이스크림 판매 1위|땅콩과 초코|세계라는 영어가 이름에|뿔 모양 콘 아이스크림',
+      '부라보콘|해태|1970년에 나왔어요|콘 아이스크림|응원 구호 같은 이름|하트가 그려진 콘',
+      '비비빅|빙그레|바 아이스크림|어르신들이 좋아해요|같은 글자가 두 번|팥 아이스바',
+      '죠스바|롯데|딸기 맛 빨간 속|먹으면 입이 빨개져요|영화 속 무서운 물고기|상어 모양 바',
+      '스크류바|롯데|딸기 맛|빙글빙글|나사라는 영어|배배 꼬인 바',
+      '수박바|롯데|빨간색과 초록색|여름 과일|초록 부분만 따로 팔기도 했어요|씨까지 초코',
+      '돼지바|롯데|딸기 시럽이 들어 있어요|바삭한 크런치|꿀꿀|딸기 시럽과 초코 크런치',
+      '빵빠레|롯데|컵 아이스크림|바닐라와 초코|축하할 때 나는 소리|트럼펫 소리 같은 이름',
+    ],
+    보통: [
+      '누가바|해태|초콜릿 코팅|땅콩 맛|쫀득한 사탕 이름|땅콩 초코 코팅 바',
+      '바밤바|해태|바 아이스크림|가을 열매 맛|같은 글자가 반복돼요|밤 맛 아이스바',
+      '빠삐코|롯데|튜브형|초콜릿 맛|쭉쭉|쭉쭉 짜 먹는 초코',
+      '쌍쌍바|해태|초콜릿 바|막대가 두 개|같은 글자가 두 번|둘로 나눠 먹는 바',
+      '뽕따|빙그레|소다 맛|파란색|입으로 뜯어요|뜯어서 쭉 빨아 먹는 소다 맛',
+      '탱크보이|해태|튜브형|과일 맛|군대 장비 이름|배 맛 짜 먹는 아이스크림',
+      '설레임|롯데|밀크셰이크|짜 먹는 파우치|두근거린다는 말과 비슷|흔들어 짜 먹는 밀크셰이크',
+      '폴라포|빙그레|슬러시|보라색|짜 먹어요|포도 맛 짜 먹는 슬러시',
+      '구구콘|롯데|콘 아이스크림|땅콩 듬뿍|숫자 9가 두 번|땅콩이 잔뜩 붙은 콘',
+      '엑셀런트|빙그레|네모난 모양|고급 바닐라|훌륭하다는 영어|네모난 고급 아이스크림',
+    ],
+    어려움: [
+      '거북알|추억의 아이스크림|동그래요|쫀득한 겉|느린 동물 이름이 들어가요|둥근 알 모양 아이스크림',
+      '체리마루|추억의 아이스크림|콘|빨간 과일 맛|일본어 같은 이름|빨간 과일 맛 추억의 콘',
+      '캔디바|추억의 아이스크림|하늘색|소다 맛|사탕이라는 영어|하늘색 소다 맛 바',
+      '아맛나|추억의 아이스크림|팥이 들어 있어요|우유 맛|감탄사 같은 이름|팥이 든 우유 바',
+      '옥동자|롯데|찹쌀떡처럼 쫀득|개그맨 얼굴|귀한 아기라는 뜻|귀여운 아기 얼굴 아이스크림',
+      '와일드바디|추억의 아이스크림|초코|막대|야생과 몸이라는 영어|초코 막대 아이스크림',
+      '찰떡아이스|롯데|한입 크기|찹쌀이 들어가요|쫀득한 겉|쫄깃한 겉 속에 차가운 속',
+      '투게더|빙그레|1974년에 나왔어요|통 아이스크림|함께라는 영어|가족이 함께 먹는 통 아이스크림',
+      '슈퍼콘|빙그레|콘 아이스크림|2019년에 나왔어요|최고라는 영어|크고 바삭한 콘',
+      '더위사냥|빙그레|튜브형|커피 맛|여름의 적을 잡아요|반으로 나눠 먹는 커피 맛',
+    ],
   },
   치킨: {
-    쉬움: ['후라이드치킨|양념 없이 바삭한 기본 맛', '양념치킨|빨갛고 달콤한 소스', '간장치킨|짭짤하고 달콤한 갈색 소스', '파닭|파를 듬뿍 올린 치킨', '반반치킨|두 가지 맛을 한 번에', '순살치킨|뼈 없이 살만', '닭강정|시장에서 파는 달콤한 닭튀김', '치킨너겟|한입 크기 닭고기 튀김', '마늘치킨|알싸한 향, 뱀파이어가 싫어해요', '깐풍치킨|중화풍 매콤한 소스'],
-    보통: ['허니콤보|꿀 소스 날개와 다리', '레드콤보|매운 소스 날개와 다리', '뿌링클|치즈 시즈닝 가루', '맛초킹|단짠 소스 치킨', '황금올리브치킨|비비큐 대표 메뉴', '고추바사삭|매운 채소 맛 바삭한 튀김옷', '갈비천왕|고기 구이 양념 맛의 왕', '볼케이노|화산처럼 매운 맛', '스노윙치킨|눈처럼 하얀 치즈 가루', '슈프림양념치킨|최고라는 뜻의 영어가 붙은 빨간 소스'],
-    어려움: ['자메이카 통다리구이|카리브해 나라 이름', '오리엔탈파닭|동양풍 소스에 채소를 듬뿍', '블랙알리오|검은 마늘 소스', '골드킹|황금 왕', '치즐링|치즈가 들어간 치킨', '시크릿양념치킨|비밀 레시피 빨간 소스', '숯불양념구이|불향 나는 구운 치킨', '땡초치킨|아주 매운 고추', '교촌오리지날|원조 간장 맛', '핫후라이드치킨|매콤한 튀김옷'],
+    쉬움: [
+      '후라이드치킨|기본 메뉴|튀겼어요|양념 반 OO 반|튀겼다는 영어|양념 없이 바삭한 기본 맛',
+      '양념치킨|한국에서 탄생|물엿과 고추장|반반의 한쪽|버무렸어요|빨갛고 달콤한 소스',
+      '간장치킨|짭짤해요|검은 소스|콩으로 만든 소스|교촌이 유명해요|짭짤하고 달콤한 갈색 소스',
+      '파닭|채소가 듬뿍|겨자 소스|가늘게 채 썬 채소|초록 채소를 올려요|파를 듬뿍 올린 치킨',
+      '반반치킨|고민될 때|두 가지 맛|양념과 후라이드|절반과 절반|두 가지 맛을 한 번에',
+      '순살치킨|먹기 편해요|아이들이 좋아해요|살만 있어요|뼈를 발라냈어요|뼈 없이 살만',
+      '닭강정|시장 간식|컵에 담아 팔아요|물엿에 버무렸어요|속초가 유명해요|시장에서 파는 달콤한 닭튀김',
+      '치킨너겟|패스트푸드|소스에 찍어요|한입 크기|금덩이라는 영어|한입 크기 닭고기 튀김',
+      '마늘치킨|향이 강해요|하얀 양념|알싸해요|뱀파이어가 싫어해요|알싸한 향의 채소를 넣은 치킨',
+      '깐풍치킨|중국 요리 이름|매콤달콤|튀겨서 볶아요|고추와 마늘 소스|중화풍 매콤한 소스',
+    ],
+    보통: [
+      '허니콤보|교촌|날개와 다리만|꿀|조합이라는 영어|꿀 소스 날개와 다리',
+      '레드콤보|교촌|매워요|날개와 다리만|빨간색이라는 영어|매운 소스 날개와 다리',
+      '뿌링클|bhc|치즈 가루|요거트 소스에 찍어요|뿌려 먹어요|치즈 시즈닝 가루',
+      '맛초킹|bhc|간장 베이스|고추가 들어가요|왕이라는 영어|단짠 소스 치킨',
+      '황금올리브치킨|대표 메뉴|바삭한 튀김|식용유 이름|노란 금색|비비큐 대표 메뉴',
+      '고추바사삭|굽네|오븐 치킨|매콤해요|바삭바삭|매운 채소 맛 바삭한 튀김옷',
+      '갈비천왕|굽네|오븐 구이|달콤 짭짤|하늘의 왕|고기 구이 양념 맛의 왕',
+      '볼케이노|굽네|매운 소스|밥을 비벼 먹기도 해요|불을 뿜는 산|화산처럼 매운 맛',
+      '스노윙치킨|하얀 가루|달콤한 치즈|날개라는 영어|겨울 날씨 이름|눈처럼 하얀 치즈 가루',
+      '슈프림양념치킨|양념치킨|달콤 매콤|최고급 느낌|피자 이름에도 붙어요|최고라는 뜻의 영어가 붙은 빨간 소스',
+    ],
+    어려움: [
+      '자메이카 통다리구이|구운 치킨|다리만 통째로|이국적인 향신료|레게 음악의 나라|카리브해 나라 이름',
+      '오리엔탈파닭|샐러드 같은 치킨|새콤달콤 간장 소스|동양풍이라는 영어|초록 채소를 듬뿍|동양풍 소스에 채소를 듬뿍',
+      '블랙알리오|검은 소스|달콤 짭짤|파스타 알리오 올리오와 비슷한 이름|마늘|검은 마늘 소스',
+      '골드킹|황금빛 치킨|영어 두 단어 이름|보석처럼 귀한 금속|가장 높은 사람|황금 왕',
+      '치즐링|치즈 가루|짭짤해요|바삭해요|치즈와 ~링|치즈가 들어간 치킨',
+      '시크릿양념치킨|양념치킨|빨간 소스|아무도 몰라요|비밀이라는 영어|비밀 레시피 빨간 소스',
+      '숯불양념구이|구운 치킨|불향|나무를 태운 불|양념|불향 나는 구운 치킨',
+      '땡초치킨|아주 매워요|경상도 사투리|작은 고추|청양고추|아주 매운 고추',
+      '교촌오리지날|1991년에 시작|경북 구미|간장 맛|처음 그대로라는 영어|원조 간장 맛',
+      '핫후라이드치킨|매워요|튀겼어요|뜨겁다는 영어|기본 메뉴의 매운 버전|매콤한 튀김옷',
+    ],
   },
   '노래 제목': {
-    쉬움: ['강남스타일|말춤', '벚꽃 엔딩|봄이 오면 다시 들리는 노래', '좋은 날|3단 고음', '거짓말|빅뱅', '소원을 말해봐|소녀시대 마린룩', '소주 한 잔|임창정의 술 노래', '내 나이가 어때서|사랑하기 딱 좋은 나인데', '아로하|슬기로운 의사생활', '응급실|노래방 단골 이별 노래', '사랑을 했다|아이들이 떼창한 아이콘 노래'],
-    보통: ['밤양갱|달디달고 달디단', '첫눈처럼 너에게 가겠다|드라마 도깨비 OST', '너의 의미|산울림 노래를 아이유가 다시 불렀어요', '걱정말아요 그대|응답하라 1988', '붉은 노을|빅뱅이 다시 부른 이문세 노래', '애상|쿨의 여름 노래', '아파트|로제와 브루노 마스', '취중진담|술에 취해 고백', '여수 밤바다|버스커 버스커', '마지막처럼|블랙핑크'],
-    어려움: ['서른 즈음에|김광석', '너에게 난 나에게 넌|자전거 탄 풍경', '어떻게 사랑이 그래요|이승환', '내 사랑 내 곁에|김현식', '사랑은 늘 도망가|임영웅', '이제 나만 믿어요|임영웅 트롯', '다시 만난 세계|소녀시대 데뷔곡', '빨간 맛|레드벨벳 여름 노래', '나는 나비|윤도현 밴드', '그대에게|무한궤도 대학가요제'],
+    쉬움: [
+      '강남스타일|2012년|싸이|유튜브 10억 뷰 첫 영상|서울 동네 이름|말춤',
+      '벚꽃 엔딩|2012년|버스커 버스커|봄 연금이라는 별명|봄꽃|봄이 오면 다시 들리는 노래',
+      '좋은 날|2010년|아이유|오빠가 좋은 걸 어떡해|고백하는 노래|3단 고음',
+      '거짓말|2007년|이별 노래|지드래곤 작곡|진실의 반대말|빅뱅',
+      '소원을 말해봐|2009년|걸그룹|램프의 요정|세 가지 소원|소녀시대 마린룩',
+      '소주 한 잔|2003년|발라드|술 마시고 전화해요|초록 병 술|임창정의 술 노래',
+      '내 나이가 어때서|트로트|오승근|어르신 노래방 단골|사랑에 나이가 있나요|사랑하기 딱 좋은 나인데',
+      '아로하|쿨 원곡|조정석|드라마 OST|하와이 인사|슬기로운 의사생활',
+      '응급실|2005년|izi|드라마 쾌걸춘향 OST|병원|노래방 단골 이별 노래',
+      '사랑을 했다|2018년|보이그룹|초등학생 떼창|YG 보이그룹|아이들이 떼창한 아이콘 노래',
+    ],
+    보통: [
+      '밤양갱|2024년|비비|장기하 작곡|팥으로 만든 간식|달디달고 달디단',
+      '첫눈처럼 너에게 가겠다|2016년|에일리|겨울 노래|공유·김고은 드라마|드라마 도깨비 OST',
+      '너의 의미|산울림 원곡|김창완|2014년 리메이크|뜻|산울림 노래를 아이유가 다시 불렀어요',
+      '걱정말아요 그대|들국화|전인권|이적이 다시 불렀어요|위로의 노래|응답하라 1988',
+      '붉은 노을|1988년|이문세|해 질 녘|빨간 저녁 하늘|빅뱅이 다시 부른 이문세 노래',
+      '애상|혼성 그룹|여름 댄스곡|이별 노래|슬퍼하는 마음이라는 한자어|쿨의 여름 노래',
+      '아파트|2024년|술자리 게임 이름|블랙핑크 멤버|브루노 마스|로제와 브루노 마스',
+      '취중진담|1996년|전람회|김동률|술김에 털어놓는 진심|술에 취해 고백',
+      '여수 밤바다|2012년|전라남도 항구 도시|밤|바다|버스커 버스커',
+      '마지막처럼|2017년|걸그룹|YG|As If It’s Your Last|블랙핑크',
+    ],
+    어려움: [
+      '서른 즈음에|1994년|발라드|나이|또 하루 멀어져 간다|김광석',
+      '너에게 난 나에게 넌|통기타|영화 클래식 OST|서로에게|날 저무는 하늘에 별이 삼키듯|자전거 탄 풍경',
+      '어떻게 사랑이 그래요|발라드|어린 왕자라는 별명의 가수|사랑에게 묻는 질문|어떻게 ~ 그래요|이승환',
+      '내 사랑 내 곁에|1991년|발라드|요절한 가수|사랑이 곁에|김현식',
+      '사랑은 늘 도망가|2021년|트로트 가수|드라마 신사와 아가씨 OST|사랑이 달아나요|임영웅',
+      '이제 나만 믿어요|2020년|트로트|미스터트롯 우승자|나를 믿어요|임영웅 트롯',
+      '다시 만난 세계|2007년|걸그룹|Into the New World|대학 시위에서 떼창|소녀시대 데뷔곡',
+      '빨간 맛|2017년|걸그룹|여름 노래|색깔 + 맛|레드벨벳 여름 노래',
+      '나는 나비|2006년|록 밴드|날개 달린 곤충|윤도현|윤도현 밴드',
+      '그대에게|1988년|대학가요제 대상|신해철|운동회 응원가 단골|무한궤도 대학가요제',
+    ],
   },
   속담: {
-    쉬움: ['가는 말이 고와야 오는 말이 곱다|말을 곱게 해야 해요', '낮말은 새가 듣고 밤말은 쥐가 듣는다|말조심', '원숭이도 나무에서 떨어진다|잘하는 사람도 실수해요', '소 잃고 외양간 고친다|일이 터진 뒤에 대비', '발 없는 말이 천 리 간다|소문은 금방 퍼져요', '세 살 버릇 여든까지 간다|어릴 때 습관', '티끌 모아 태산|작은 것도 모이면 커요', '고래 싸움에 새우 등 터진다|센 사람끼리 다투면 약한 사람이 다쳐요', '백지장도 맞들면 낫다|함께하면 쉬워요', '우물 안 개구리|넓은 세상을 몰라요'],
-    보통: ['등잔 밑이 어둡다|가까운 것을 더 모른다', '개구리 올챙이 적 생각 못 한다|잘되고 나서 옛날을 잊어요', '금강산도 식후경|일단 밥부터', '누워서 떡 먹기|아주 쉬운 일', '돌다리도 두들겨 보고 건너라|확실해도 조심', '바늘 도둑이 소도둑 된다|작은 잘못이 커져요', '빈 수레가 요란하다|아는 게 없는 사람이 떠들어요', '사공이 많으면 배가 산으로 간다|참견하는 사람이 넘치면 일을 그르쳐요', '꿩 먹고 알 먹는다|한 번에 두 가지 이득', '도토리 키 재기|고만고만한 사람끼리 비교'],
-    어려움: ['가재는 게 편|비슷한 사람끼리 편을 들어요', '도랑 치고 가재 잡는다|일석이조', '언 발에 오줌 누기|잠깐만 효과 있는 임시방편', '되로 주고 말로 받는다|조금 건넸다가 몇 배로 돌려받아요', '열 길 물속은 알아도 한 길 사람 속은 모른다|남의 마음은 알기 어려워요', '굼벵이도 구르는 재주가 있다|누구나 잘하는 게 하나는 있어요', '마른하늘에 날벼락|뜻밖의 재난', '서당 개 삼 년이면 풍월을 읊는다|오래 보면 저절로 배워요', '아니 땐 굴뚝에 연기 날까|원인 없는 결과는 없어요', '달면 삼키고 쓰면 뱉는다|자기에게 유리할 때만 챙겨요'],
+    쉬움: [
+      '가는 말이 고와야 오는 말이 곱다|대화|주고받는 것|예쁜 말|가고 오는 것|말을 곱게 해야 해요',
+      '낮말은 새가 듣고 밤말은 쥐가 듣는다|비밀|동물 두 마리|하루의 두 때|누군가 듣고 있어요|말조심',
+      '원숭이도 나무에서 떨어진다|실수|동물|높은 곳|바나나를 좋아하는 동물|잘하는 사람도 실수해요',
+      '소 잃고 외양간 고친다|늦은 대처|농장|가축|집 수리|일이 터진 뒤에 대비',
+      '발 없는 말이 천 리 간다|소문|말이 두 가지 뜻|아주 먼 거리|다리가 없어요|소문은 금방 퍼져요',
+      '세 살 버릇 여든까지 간다|습관|나이가 두 번 나와요|어린 시절|평생|어릴 때 습관',
+      '티끌 모아 태산|저축|아주 작은 것|큰 산|네 글자 + 두 글자|작은 것도 모이면 커요',
+      '고래 싸움에 새우 등 터진다|싸움|바다 동물 두 마리|큰 것과 작은 것|애꿎은 피해|센 사람끼리 다투면 약한 사람이 다쳐요',
+      '백지장도 맞들면 낫다|협동|종이|함께 들기|가벼운 것도|함께하면 쉬워요',
+      '우물 안 개구리|좁은 시야|양서류|물 긷는 곳|세상 물정 몰라요|넓은 세상을 몰라요',
+    ],
+    보통: [
+      '등잔 밑이 어둡다|가까운 곳|옛날 조명|아래쪽|못 보고 지나쳐요|가까운 것을 더 모른다',
+      '개구리 올챙이 적 생각 못 한다|과거를 잊어요|양서류|어릴 적 모습|성공한 뒤|잘되고 나서 옛날을 잊어요',
+      '금강산도 식후경|배고픔|산 이름|구경보다 먼저|네 글자 + 세 글자|일단 밥부터',
+      '누워서 떡 먹기|쉬운 일|편한 자세|쌀로 만든 간식|식은 죽 먹기와 비슷|아주 쉬운 일',
+      '돌다리도 두들겨 보고 건너라|신중함|다리|두드리기|확인 또 확인|확실해도 조심',
+      '바늘 도둑이 소도둑 된다|나쁜 습관|도둑|작은 물건과 큰 가축|바느질 도구|작은 잘못이 커져요',
+      '빈 수레가 요란하다|허세|수레|시끄러움|속이 비었어요|아는 게 없는 사람이 떠들어요',
+      '사공이 많으면 배가 산으로 간다|참견|뱃사람|물 위가 아닌 곳|엉뚱한 방향|참견하는 사람이 넘치면 일을 그르쳐요',
+      '꿩 먹고 알 먹는다|이득|새|알|일석이조|한 번에 두 가지 이득',
+      '도토리 키 재기|비교|나무 열매|다람쥐 먹이|키|고만고만한 사람끼리 비교',
+    ],
+    어려움: [
+      '가재는 게 편|편 들기|갑각류 둘|집게발|비슷한 것끼리|비슷한 사람끼리 편을 들어요',
+      '도랑 치고 가재 잡는다|두 가지 이득|물길 청소|갑각류|한 번에 두 마리 토끼|일석이조',
+      '언 발에 오줌 누기|임시방편|겨울|발|잠깐 따뜻해요|잠깐만 효과 있는 임시방편',
+      '되로 주고 말로 받는다|돌려받기|옛날 부피 단위|작게 주고 크게|복수|조금 건넸다가 몇 배로 돌려받아요',
+      '열 길 물속은 알아도 한 길 사람 속은 모른다|사람 마음|깊이|물|숫자 열과 하나|남의 마음은 알기 어려워요',
+      '굼벵이도 구르는 재주가 있다|재능|애벌레|구르기|느린 벌레|누구나 잘하는 게 하나는 있어요',
+      '마른하늘에 날벼락|뜻밖의 일|날씨|번개|맑은 날|뜻밖의 재난',
+      '서당 개 삼 년이면 풍월을 읊는다|배움|옛날 학교|강아지|시를 읊어요|오래 보면 저절로 배워요',
+      '아니 땐 굴뚝에 연기 날까|원인과 결과|굴뚝|불을 때다|소문엔 이유가 있다|원인 없는 결과는 없어요',
+      '달면 삼키고 쓰면 뱉는다|이기적|맛|단맛과 쓴맛|삼키기와 뱉기|자기에게 유리할 때만 챙겨요',
+    ],
   },
   동물: {
-    쉬움: ['호랑이|산의 왕 줄무늬 맹수', '코끼리|긴 코', '기린|목이 가장 긴 동물', '원숭이|바나나를 좋아해요', '강아지|멍멍', '고양이|야옹', '토끼|깡충깡충 긴 귀', '사자|갈기가 있는 백수의 왕', '펭귄|남극에 사는 날지 못하는 새', '거북이|토끼와 경주한 느림보'],
-    보통: ['고슴도치|몸에 가시가 돋아 있어요', '다람쥐|도토리를 볼에 저장', '캥거루|배 주머니로 새끼를 키워요', '하마|입이 아주 큰 물가 동물', '코뿔소|코에 뿔이 있어요', '판다|대나무를 먹는 흑백 곰', '얼룩말|흑백 줄무늬 말', '오랑우탄|털이 붉은 숲의 사람', '북극곰|하얀 곰', '두더지|땅굴을 파요'],
-    어려움: ['아르마딜로|갑옷 입고 몸을 공처럼 말아요', '오리너구리|부리가 있는데 알을 낳는 포유류', '나무늘보|세상에서 가장 느린 동물', '미어캣|두 발로 서서 망을 봐요', '카멜레온|몸 색깔이 바뀌어요', '알파카|털이 복슬복슬한 남미 동물', '스컹크|지독한 방귀', '바다코끼리|긴 엄니가 있는 북극 해양 동물', '날다람쥐|나무 사이를 활공해요', '개미핥기|긴 혀로 작은 곤충을 먹어요'],
+    쉬움: [
+      '호랑이|한국 설화 단골|고양이과|줄무늬|어흥|산의 왕 줄무늬 맹수',
+      '코끼리|가장 큰 육지 동물|회색|상아|큰 귀|긴 코',
+      '기린|아프리카 초원|얼룩무늬|나뭇잎을 먹어요|혀가 길어요|목이 가장 긴 동물',
+      '원숭이|나무 타기|영장류|긴 꼬리|흉내쟁이|바나나를 좋아해요',
+      '강아지|반려동물|꼬리를 흔들어요|산책|어린 개|멍멍',
+      '고양이|반려동물|집사|그루밍|츄르|야옹',
+      '토끼|당근|달나라에서 떡방아|깡충깡충|거북이와 경주|깡충깡충 긴 귀',
+      '사자|아프리카|무리 생활|고양이과|수컷 갈기|갈기가 있는 백수의 왕',
+      '펭귄|추운 곳|뒤뚱뒤뚱|물고기를 먹어요|턱시도|남극에 사는 날지 못하는 새',
+      '거북이|등딱지|오래 살아요|바다와 육지|느림보|토끼와 경주한 느림보',
+    ],
+    보통: [
+      '고슴도치|작은 포유류|밤에 활동|몸을 동그랗게|가시|몸에 가시가 돋아 있어요',
+      '다람쥐|줄무늬|복슬복슬한 꼬리|나무 타기|겨울 대비 저장|도토리를 볼에 저장',
+      '캥거루|호주|깡충깡충|꼬리로 균형|권투|배 주머니로 새끼를 키워요',
+      '하마|아프리카|물속 생활|덩치가 커요|하품|입이 아주 큰 물가 동물',
+      '코뿔소|아프리카|두꺼운 피부|초식|돌진|코에 뿔이 있어요',
+      '판다|중국|푸바오|흑백|대나무|대나무를 먹는 흑백 곰',
+      '얼룩말|아프리카|말과 친척|초원|횡단보도처럼|흑백 줄무늬 말',
+      '오랑우탄|보르네오|영장류|긴 팔|주황 털|털이 붉은 숲의 사람',
+      '북극곰|추운 곳|빙하|물범을 사냥|하얀 털|하얀 곰',
+      '두더지|땅속|눈이 작아요|삽 같은 앞발|오락실 망치 게임|땅굴을 파요',
+    ],
+    어려움: [
+      '아르마딜로|남미|딱딱한 등|야행성|공처럼|갑옷 입고 몸을 공처럼 말아요',
+      '오리너구리|호주|포유류인데 알을 낳아요|부리|물갈퀴|부리가 있는데 알을 낳는 포유류',
+      '나무늘보|남미|나무에 매달려요|하루 대부분 잠|느림|세상에서 가장 느린 동물',
+      '미어캣|아프리카|무리 생활|보초|두 발로 서요|두 발로 서서 망을 봐요',
+      '카멜레온|파충류|긴 혀|눈이 따로 움직여요|변신|몸 색깔이 바뀌어요',
+      '알파카|남미|침을 뱉어요|털|라마와 비슷|털이 복슬복슬한 남미 동물',
+      '스컹크|북미|흑백|꼬리|냄새|지독한 방귀',
+      '바다코끼리|북극|수염|엄니|뚱뚱해요|긴 엄니가 있는 북극 해양 동물',
+      '날다람쥐|밤에 활동|피막|나무|하늘을 날아요|나무 사이를 활공해요',
+      '개미핥기|남미|긴 주둥이|이빨이 없어요|긴 혀|긴 혀로 작은 곤충을 먹어요',
+    ],
   },
-  '나라 이름': {
-    쉬움: ['대한민국|우리나라', '일본|초밥과 벚꽃', '중국|만리장성', '미국|자유의 여신상', '영국|빅벤과 런던', '프랑스|에펠탑', '독일|맥주 축제와 소시지', '이탈리아|피자와 파스타', '캐나다|단풍잎 국기', '호주|캥거루와 오페라하우스'],
-    보통: ['베트남|쌀국수', '태국|똠얌꿍과 방콕', '필리핀|보라카이 섬', '인도네시아|발리 섬', '스페인|투우와 파에야', '브라질|삼바 축구', '멕시코|타코와 솜브레로', '아르헨티나|탱고와 메시', '이집트|피라미드', '뉴질랜드|키위 새와 반지의 제왕'],
-    어려움: ['사우디아라비아|사막과 석유 왕국', '남아프리카공화국|희망봉', '우즈베키스탄|중앙아시아 사마르칸트', '카자흐스탄|중앙아시아 가장 넓은 나라', '아랍에미리트|두바이', '포르투갈|에그타르트와 호날두', '스위스|알프스와 시계', '노르웨이|피오르와 연어', '핀란드|산타 마을과 사우나', '몽골|초원과 게르'],
+  '나라-수도': {
+    쉬움: [
+      '대한민국/서울|아시아|K-팝|한강|태극기|우리나라',
+      '일본/도쿄|아시아|섬나라|초밥|후지산|가장 가까운 이웃 나라',
+      '중국/베이징|아시아|인구가 아주 많아요|만리장성|판다|2008년 올림픽',
+      '미국/워싱턴|북아메리카|50개 주|자유의 여신상|백악관|초대 대통령 이름이 수도',
+      '영국/런던|유럽|섬나라|빅벤|왕실|2012년 올림픽',
+      '프랑스/파리|유럽|와인|에펠탑|바게트|2024년 올림픽',
+      '독일/베를린|유럽|맥주|소시지|분단됐다가 통일|장벽이 있던 도시',
+      '이탈리아/로마|유럽|장화 모양|피자|콜로세움|모든 길은 이곳으로 통해요',
+      '러시아/모스크바|유럽과 아시아|가장 넓은 나라|보드카|크렘린|붉은 광장',
+      '태국/방콕|동남아시아|똠양꿍|무에타이|코끼리|팟타이',
+    ],
+    보통: [
+      '베트남/하노이|동남아시아|쌀국수|아오자이|박항서 감독|하롱베이',
+      '필리핀/마닐라|동남아시아|7천 개가 넘는 섬|영어를 많이 써요|보라카이|세부',
+      '스페인/마드리드|유럽|투우|파에야|플라멩코|레알',
+      '캐나다/오타와|북아메리카|메이플 시럽|단풍잎 국기|나이아가라 폭포|토론토가 아니에요',
+      '호주/캔버라|오세아니아|캥거루|코알라|오페라 하우스|시드니가 아니에요',
+      '이집트/카이로|아프리카|피라미드|나일강|스핑크스|파라오',
+      '멕시코/멕시코시티|북아메리카|타코|데킬라|솜브레로|나라 이름과 수도 이름이 비슷',
+      '인도/뉴델리|남아시아|카레|갠지스강|타지마할|인구 1위',
+      '그리스/아테네|유럽|올림픽의 고향|제우스와 올림포스 신들|산토리니|파르테논 신전',
+      '포르투갈/리스본|유럽|에그타르트|호날두|대항해시대|스페인 옆 나라',
+    ],
+    어려움: [
+      '브라질/브라질리아|남아메리카|삼바|축구 강국|아마존|나라 이름과 수도 이름이 비슷',
+      '아르헨티나/부에노스아이레스|남아메리카|탱고|소고기|메시|2022년 월드컵 우승',
+      '몽골/울란바토르|아시아|초원|게르|칭기즈칸|말 타는 유목민',
+      '우즈베키스탄/타슈켄트|중앙아시아|실크로드|사마르칸트|이름이 ~스탄으로 끝나요|플로프(볶음밥)',
+      '뉴질랜드/웰링턴|오세아니아|키위|마오리|양이 많아요|반지의 제왕 촬영지',
+      '스위스/베른|유럽|알프스|시계|초콜릿|중립국',
+      '튀르키예/앙카라|유럽과 아시아|케밥|카파도키아|형제의 나라|이스탄불이 아니에요',
+      '캄보디아/프놈펜|동남아시아|메콩강|크메르|태국 옆 나라|앙코르와트',
+      '말레이시아/쿠알라룸푸르|동남아시아|싱가포르 이웃|나시 르막|페트로나스 트윈 타워|쌍둥이 빌딩',
+      '핀란드/헬싱키|북유럽|사우나|자일리톨|무민|산타클로스 마을',
+    ],
   },
   '한국 음식': {
-    쉬움: ['김치찌개|묵은지로 끓인 얼큰한 국물', '된장찌개|구수한 콩 발효 국물 요리', '비빔밥|여러 나물을 넣고 비벼요', '불고기|달콤한 간장 양념 소 구이', '떡볶이|빨간 국물 분식', '김밥|소풍 도시락', '삼겹살|돼지고기 구이', '냉면|여름에 먹는 차가운 면', '순대|떡볶이 옆에 있는 당면 소', '갈비탕|뼈 붙은 고기를 맑게 끓인 국물'],
-    보통: ['부대찌개|햄과 소시지가 들어간 국물 요리', '감자탕|돼지 등뼈 요리', '제육볶음|매콤하게 볶은 돼지고기, 백반집 단골', '잡채|당면을 볶은 잔치 음식', '순두부찌개|몽글몽글한 콩 요리 국물', '닭갈비|춘천 명물', '족발|돼지 발 요리', '보쌈|수육을 배추에 싸 먹어요', '해물파전|비 오는 날 막걸리와 함께', '칼국수|칼로 썬 면'],
-    어려움: ['콩나물국밥|전주 해장 음식', '아귀찜|못생긴 생선 매운 찜', '육회비빔밥|날 소고기를 올려 섞어 먹는 밥', '김치볶음밥|빨간 발효 채소를 넣어 볶은 밥', '오징어볶음|다리 열 개 해산물을 매콤하게', '갈치조림|은빛 긴 생선을 간장 양념에 졸여요', '닭볶음탕|닭과 감자를 매콤하게', '소고기무국|흰 뿌리채소와 소 살코기로 끓인 맑은 국', '동태찌개|얼린 생선으로 끓인 얼큰한 국물', '쌈밥|채소에 싸 먹는 밥'],
+    쉬움: [
+      '김치찌개|찌개|돼지고기|빨간 국물|집밥 단골|묵은지로 끓인 얼큰한 국물',
+      '된장찌개|찌개|두부와 애호박|구수해요|갈색 국물|구수한 콩 발효 국물 요리',
+      '비빔밥|전주|고추장|나물|돌솥|여러 나물을 넣고 비벼요',
+      '불고기|외국인이 좋아해요|소고기|달콤 짭짤|불에 구운 고기라는 뜻|달콤한 간장 양념 소 구이',
+      '떡볶이|분식|고추장|쫄깃해요|어묵과 함께|빨간 국물 분식',
+      '김밥|돌돌 말아요|단무지|참기름|자르면 동그라미|소풍 도시락',
+      '삼겹살|돼지고기|쌈|소주|세 겹|돼지고기 구이',
+      '냉면|평양과 함흥|면|가위로 잘라요|겨자와 식초|여름에 먹는 차가운 면',
+      '순대|분식|소금 찍어 먹어요|떡볶이 단짝|간과 허파를 곁들여요|떡볶이 옆에 있는 당면 소',
+      '갈비탕|국물|소고기|뼈|당면|뼈 붙은 고기를 맑게 끓인 국물',
+    ],
+    보통: [
+      '부대찌개|의정부|라면 사리|햄|소시지|햄과 소시지가 들어간 국물 요리',
+      '감자탕|해장|들깨|시래기|얼큰해요|돼지 등뼈 요리',
+      '제육볶음|돼지고기|고추장|백반집 단골|볶음|매콤하게 볶은 돼지고기, 백반집 단골',
+      '잡채|잔칫상|당면|시금치|여러 채소|당면을 볶은 잔치 음식',
+      '순두부찌개|찌개|빨간 국물|계란 톡|부드러운 두부|몽글몽글한 콩 요리 국물',
+      '닭갈비|춘천|철판|볶음밥|닭고기|춘천 명물',
+      '족발|야식|돼지|쫄깃해요|새우젓|돼지 발 요리',
+      '보쌈|야식|김치|배추|쌈|수육을 배추에 싸 먹어요',
+      '해물파전|부침개|막걸리|비 오는 날|해산물|비 오는 날 막걸리와 함께',
+      '칼국수|밀가루|면|바지락|손으로 썬 면|칼로 썬 면',
+    ],
+    어려움: [
+      '콩나물국밥|전주|해장|수란|아삭한 나물|전주 해장 음식',
+      '아귀찜|마산|매운 찜|콩나물|입이 큰 생선|못생긴 생선 매운 찜',
+      '육회비빔밥|진주|날고기|배|비빔밥|날 소고기를 올려 섞어 먹는 밥',
+      '김치볶음밥|볶음밥|계란 프라이|스팸|빨간 밥|빨간 발효 채소를 넣어 볶은 밥',
+      '오징어볶음|매콤해요|해산물|덮밥|다리가 열 개|다리 열 개 해산물을 매콤하게',
+      '갈치조림|제주|생선|무|은빛|은빛 긴 생선을 간장 양념에 졸여요',
+      '닭볶음탕|닭|감자|빨간 국물|예전 이름은 닭도리탕|닭과 감자를 매콤하게',
+      '소고기무국|맑은 국|소고기|무|제사상|흰 뿌리채소와 소 살코기로 끓인 맑은 국',
+      '동태찌개|생선|얼린 명태|무|얼큰해요|얼린 생선으로 끓인 얼큰한 국물',
+      '쌈밥|상추|쌈장|채소|싸 먹기|채소에 싸 먹는 밥',
+    ],
   },
   직업: {
-    쉬움: ['선생님|학교에서 가르쳐요', '의사|병원에서 진료해요', '경찰관|범인을 잡아요', '소방관|불을 꺼요', '간호사|병원에서 환자를 돌봐요', '요리사|음식을 만들어요', '가수|노래를 불러요', '운동선수|경기에 나가요', '변호사|법정에서 변론해요', '회사원|직장인'],
-    보통: ['약사|약국에서 약을 지어요', '건축가|건물을 설계해요', '비행기 조종사|하늘을 나는 기장', '승무원|기내 서비스', '미용사|머리를 잘라요', '사진작가|카메라로 작품을 만들어요', '기자|뉴스를 취재해요', '판사|판결을 내려요', '프로그래머|코드를 짜요', '아나운서|뉴스를 진행해요'],
-    어려움: ['바리스타|커피를 내려요', '큐레이터|미술관 전시를 기획해요', '소믈리에|와인 전문가', '플로리스트|꽃을 다뤄요', '성우|목소리 연기', '웹툰 작가|인터넷 만화를 그려요', '택배 기사|물건을 배달해요', '수의사|아픈 반려동물을 치료해요', '통역사|외국어를 말로 옮겨요', '스턴트맨|위험한 장면 대역'],
+    쉬움: [
+      '선생님|학교|칠판|숙제|스승|학교에서 가르쳐요',
+      '의사|병원|흰 가운|청진기|진료|병원에서 진료해요',
+      '경찰관|제복|112|순찰차|수갑|범인을 잡아요',
+      '소방관|119|빨간 차|사다리|화재|불을 꺼요',
+      '간호사|병원|주사|나이팅게일|환자 곁|병원에서 환자를 돌봐요',
+      '요리사|주방|하얀 모자|칼|셰프|음식을 만들어요',
+      '가수|무대|마이크|앨범|노래|노래를 불러요',
+      '운동선수|체육|훈련|국가대표|올림픽|경기에 나가요',
+      '변호사|법|의뢰인|변론|재판|법정에서 변론해요',
+      '회사원|출근|사원증|월급|직장|직장인',
+    ],
+    보통: [
+      '약사|약국|처방전|흰 가운|복약 지도|약국에서 약을 지어요',
+      '건축가|설계도|건물|도면|집 짓기|건물을 설계해요',
+      '비행기 조종사|공항|조종실|기장|하늘|하늘을 나는 기장',
+      '승무원|비행기|유니폼|기내식|안전 안내|기내 서비스',
+      '미용사|미용실|가위|파마|헤어|머리를 잘라요',
+      '사진작가|카메라|셔터|스튜디오|촬영|카메라로 작품을 만들어요',
+      '기자|신문|취재|특종|마이크|뉴스를 취재해요',
+      '판사|법원|법복|망치|판결|판결을 내려요',
+      '프로그래머|컴퓨터|개발자|버그|코딩|코드를 짜요',
+      '아나운서|방송국|뉴스|정확한 발음|앵커|뉴스를 진행해요',
+    ],
+    어려움: [
+      '바리스타|카페|에스프레소|라테아트|원두|커피를 내려요',
+      '큐레이터|미술관|전시|작품|기획|미술관 전시를 기획해요',
+      '소믈리에|레스토랑|포도주|테이스팅|와인|와인 전문가',
+      '플로리스트|꽃집|부케|꽃다발|꽃|꽃을 다뤄요',
+      '성우|목소리|더빙|애니메이션|녹음실|목소리 연기',
+      '웹툰 작가|연재|마감|태블릿|만화|인터넷 만화를 그려요',
+      '택배 기사|상자|트럭|배송|문 앞|물건을 배달해요',
+      '수의사|동물 병원|반려동물|진료|동물|아픈 반려동물을 치료해요',
+      '통역사|외국어|회의|동시|말 옮기기|외국어를 말로 옮겨요',
+      '스턴트맨|영화|액션|대역|위험|위험한 장면 대역',
+    ],
   },
   스포츠: {
-    쉬움: ['축구|월드컵', '야구|홈런', '농구|덩크슛', '배구|스파이크', '탁구|작은 공과 라켓', '테니스|윔블던', '골프|홀인원', '수영|자유형과 접영', '마라톤|42.195km', '태권도|한국에서 시작된 무술'],
-    보통: ['배드민턴|셔틀콕', '볼링|스트라이크', '스키|눈 위를 미끄러져요', '스노보드|판 하나로 눈 위를', '피겨스케이팅|김연아', '양궁|활과 과녁', '펜싱|칼로 찌르는 경기', '씨름|모래판 위 샅바', '유도|업어치기', '당구|큐와 공'],
-    어려움: ['쇼트트랙|빙판 위 짧은 코스 스케이트 경기', '컬링|빗자루로 얼음을 닦아요', '리듬체조|리본과 후프', '봅슬레이|썰매를 타고 얼음 트랙을 질주', '아이스하키|빙판 위 퍽', '핸드볼|손으로 던지는 골대 경기', '클라이밍|벽을 타고 올라가요', '크리켓|영국에서 인기 있는 배트 경기', '승마|말을 타요', '역도|바벨을 들어 올려요'],
+    쉬움: [
+      '축구|11명|골키퍼|손흥민|공을 발로|월드컵',
+      '야구|9이닝|투수와 타자|방망이|삼진|홈런',
+      '농구|5명|코트|림|3점슛|덩크슛',
+      '배구|6명|네트|김연경|서브|스파이크',
+      '탁구|테이블|네트|핑퐁|작은 라켓|작은 공과 라켓',
+      '테니스|코트|라켓|노란 공|듀스|윔블던',
+      '골프|필드|클럽|18홀|캐디|홀인원',
+      '수영|물|레인|박태환|수경|자유형과 접영',
+      '마라톤|달리기|장거리|페이스|아테네|42.195km',
+      '태권도|도복|띠|발차기|올림픽 종목|한국에서 시작된 무술',
+    ],
+    보통: [
+      '배드민턴|실내|라켓|네트|안세영|셔틀콕',
+      '볼링|레인|핀 10개|거터|무거운 공|스트라이크',
+      '스키|겨울|폴|슬로프|리프트|눈 위를 미끄러져요',
+      '스노보드|겨울|슬로프|점프|하프파이프|판 하나로 눈 위를',
+      '피겨스케이팅|빙판|음악|점프|트리플 악셀|김연아',
+      '양궁|한국 금메달 효자 종목|활|10점|과녁|활과 과녁',
+      '펜싱|칼|마스크|플뢰레·에페·사브르|찌르기|칼로 찌르는 경기',
+      '씨름|한국 전통 운동|천하장사|들배지기|황소 상품|모래판 위 샅바',
+      '유도|도복|띠|한판|메치기|업어치기',
+      '당구|테이블|큐|포켓|쓰리쿠션|큐와 공',
+    ],
+    어려움: [
+      '쇼트트랙|빙판|겨울 올림픽|한국 금메달 효자 종목|111.12m 트랙|빙판 위 짧은 코스 스케이트 경기',
+      '컬링|빙판|스톤|영미!|하우스|빗자루로 얼음을 닦아요',
+      '리듬체조|음악|체조|손연재|곤봉|리본과 후프',
+      '봅슬레이|겨울 올림픽|썰매|4인승|쿨 러닝|썰매를 타고 얼음 트랙을 질주',
+      '아이스하키|빙판|스틱|헬멧|보디체크|빙판 위 퍽',
+      '핸드볼|7명|실내|골대|우생순|손으로 던지는 골대 경기',
+      '클라이밍|홀드|암벽|볼더링|초크|벽을 타고 올라가요',
+      '크리켓|영국|인도에서 인기|배트|위켓|영국에서 인기 있는 배트 경기',
+      '승마|말|마장마술|장애물|헬멧과 부츠|말을 타요',
+      '역도|바벨|장미란|인상|용상|바벨을 들어 올려요',
+    ],
   },
 };
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -2893,8 +3602,8 @@ const quizCatalog = (bank) =>
     name,
     items: QUIZ_LEVELS.flatMap((lv, li) =>
       (byLevel[lv] || []).map((line) => {
-        const [answer, hint = ''] = line.split('|');
-        return { answer, hint, level: li + 1 };
+        const [answer, ...hints] = line.split('|');
+        return { answer, hints: hints.filter(Boolean), level: li + 1 };
       })
     ).map((it, i) => ({ ...it, no: i + 1 })),
   }));
@@ -2907,7 +3616,7 @@ const quizCat = (name) => QUIZ.find((c) => c.name === name);
 const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
 const typeBadge = (g) =>
   (g.type === 'team' ? '<span class="badge orange">팀전</span>' : '<span class="badge blue">개인전</span>') +
-  (g.mode === 'quiz' ? '<span class="badge green">초성퀴즈</span>' : '');
+  (g.mode === 'quiz' ? `<span class="badge green">${MODES[g.mode]}</span>` : '');
 function safeUrl(u) {
   u = (u || '').trim();
   if (!u) return '';
@@ -3091,22 +3800,25 @@ function vGameDetail(g) {
   return h;
 }
 function quizLogCard(g, bd) {
-  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
-  const left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
-  const code = (a) => {
+  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m)),
+    left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
+  const sub = `남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(", ") : "없음 (이제부터는 안 나온 문제로 다시 나와요)"}`;
+  // 문제 한 줄: 정답표 번호 초성 → 정답
+  const line = (a) => {
     const ref = QUIZ_REF.get(a);
-    return ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : '';
+    return `${ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : ''}<b>${esc(cho(a))}</b> → ${esc(a)}`;
   };
-  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(', ') : '없음 (이제부터는 안 나온 문제로 다시 나와요)'}</div>
+  return `<div class="card"><div class="h2">${MODES[g.mode]} 기록</div><div class="sub">${sub}</div>
  ${ms
    .map((m) => {
      const r = matchRecord(g, m),
        w = setWins(r);
      const sets = r.sets
        .map((s, si) => {
-         const sc = setScore(r, s);
-         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
-           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
+         const sc = setScore(r, s),
+           cat = `${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · `;
+         return `<li><b>${si + 1}판 · ${cat}${sc[0]} : ${sc[1]}</b><ol>${asked(s)
+           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${line(a)}</li>`)
            .join('')}</ol></li>`;
        })
        .join('');
@@ -3144,8 +3856,8 @@ function editorHTML() {
     unit = d.type === 'team' ? '팀' : '명',
     teamsReady = S.teams.length > 0;
   return `<div class="h2">${d.id ? '게임 수정' : '새 게임 추가'}</div>
- <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? '예: 초성퀴즈 대결' : '예: 단체 줄다리기'}" maxlength="30">
- <div class="label">구분</div><div class="seg"><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button></div>
+ <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? `예: ${MODES[d.mode]} 대결` : '예: 단체 줄다리기'}" maxlength="30">
+ <div class="label">구분</div><div class="seg"><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button></div>
  ${d.type === 'team' && !teamsReady ? '<div class="notice warn">⚠️ 팀전은 조편성을 먼저 해야 해요</div>' : ''}
  <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
    .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
@@ -3173,12 +3885,12 @@ function openEditor(g) {
     : {
         id: null,
         name: '',
-        type: 'individual',
+        type: 'team',
         mode: 'bracket',
         prizes: ['', '', ''],
         links: ['', '', ''],
         thirdPlace: false,
-        entrants: allEntrants('individual'),
+        entrants: allEntrants('team'),
       };
   openModal(editorHTML());
 }
@@ -3317,6 +4029,7 @@ function luckySpin() {
   ui.lucky = { r, slots, doubled, from, total, crawl: seg * (1.6 + Math.random() * 0.8), t0: performance.now() };
   ui.luckyResult = null;
   render();
+  const stopRoll = sfxDrumroll(SPIN_MS);
   let lastSeg = -1;
   const frame = (now) => {
     const sp = ui.lucky;
@@ -3336,6 +4049,8 @@ function luckySpin() {
     ui.luckyResult = { r: sp.r, x2: sp.doubled, show: true };
     ui.lucky = null;
     persist();
+    stopRoll();
+    sfxCrash();
     if (sp.r === DOUBLE) {
       [392, 523, 659, 784, 1046].forEach((f, k) => tone(f, 0.35, 'sawtooth', 0.08, k * 0.12));
     } else {
@@ -3431,13 +4146,16 @@ function luckyClose() {
 /* ---------- 초성퀴즈 토너먼트 경기 화면 (워크샵 대전) ----------
    대진표의 경기 하나를 두 팀이 3판 2선승제로 겨뤄요. 한 판은 한 팀이 5문제를 맞히면 끝나요.
    기록은 g.quiz.matches[경기 키] = { teams: [a, b], sets: [판, …] } 이고
-   판 = { cat, queue: [정답, …], idx, revealed, hint, winners: [{ id, qi }], phase: ready → play → done } 이에요.
+   판 = { cat, queue: [정답, …], idx, revealed, hint(지금 문제에서 연 힌트 수), winners: [{ id, qi }], phase: ready → play → done } 이에요.
    판 점수, 판 승자, 경기 승자는 저장하지 않고 winners에서 셈해요.
    경기에 나선 팀이 바뀌면(앞 경기 결과를 고친 경우) 예전 기록은 없는 것으로 봐요. */
 const SET_POINTS = 5;
 const SETS_TO_WIN = 2;
+// 문제마다 힌트를 막연한 것부터 하나씩, 최대 5개까지 열어요
+const hintList = (set) => (QUIZ_REF.get(set.queue[set.idx])?.hints || []).slice(0, 5);
+const hintsLeft = (set) => hintList(set).length - (+set.hint || 0);
 const curGame = () => S.games.find((x) => x.id === ui.gameId);
-const letterCount = (a) => [...a].filter((c) => c.trim()).length;
+const letterCount = (a) => [...a].filter((c) => /[^s/]/.test(c)).length;
 function findMatch(g, key) {
   const bd = bracketData(g);
   if (!bd) return null;
@@ -3479,7 +4197,7 @@ function drawSet(g) {
   const pool = fresh.length ? fresh : QUIZ.filter((c) => unseen(c).length >= SET_POINTS * 2);
   const cat = pick(pool.length ? pool : QUIZ);
   const queue = [...weightedOrder(unseen(cat)), ...shuffle(cat.items.filter((it) => seen.has(it.answer))).map((it) => it.answer)];
-  return { cat: cat.name, queue, idx: 0, revealed: false, hint: false, winners: [], phase: 'ready' };
+  return { cat: cat.name, queue, idx: 0, revealed: false, hint: 0, winners: [], phase: 'ready' };
 }
 const sfxDingdong = () => {
   tone(784, 0.4, 'triangle', 0.2);
@@ -3518,6 +4236,8 @@ function qOpen(key) {
 function qClose() {
   ui.quizOpen = false;
   ui.qSpin = false;
+  ui.qLevel = null;
+  bgm(null);
   $('#quiz').innerHTML = '';
   document.body.classList.remove('noscroll');
   persist();
@@ -3585,8 +4305,8 @@ function qPass() {
 }
 function qHint() {
   const { set } = qCtx();
-  if (!playing(set) || set.revealed || set.hint) return;
-  set.hint = true;
+  if (!playing(set) || set.revealed || hintsLeft(set) <= 0) return;
+  set.hint = (+set.hint || 0) + 1;
   persist();
   sfxSparkle();
   renderQuiz();
@@ -3607,7 +4327,7 @@ function qNext() {
   if (set.idx + 1 >= set.queue.length) set.queue.push(...shuffle(set.queue.slice(0, 30)));
   set.idx++;
   set.revealed = false;
-  set.hint = false;
+  set.hint = 0;
   ui.qAnim = true;
   persist();
   sfxDudung();
@@ -3631,7 +4351,86 @@ function setRows(rec, names) {
     })
     .join('');
 }
+/* 판 점수로 분위기 단계를 정해요. 단계마다 배경음악, 배경색, 단계가 바뀔 때 뜨는 알림이 달라요.
+   한 팀이 3점: 2점 넘게 앞서면 지는 팀 응원, 아니면 불붙음. 한 문제만 더 맞히면 이기는 팀이 있으면 무조건 매치 포인트예요. */
+const LEVELS = {
+  lobby: { track: 'lobby' },
+  calm: { track: 'calm' },
+  cheer: {
+    track: 'cheer',
+    alert: ({ g, rec, set }) => {
+      const [a, b] = setScore(rec, set);
+      return `💪 ${esc(entName(g, rec.teams[a < b ? 0 : 1]))} 힘내라!`;
+    },
+    sfx: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.18, 'sawtooth', 0.06, i * 0.14)),
+  },
+  hot: { track: 'hot', alert: '🔥 불붙었다!', sfx: () => tone(300, 0.4, 'square', 0.06, 0, 900) },
+  match: {
+    track: 'match',
+    alert: '🚨 매치 포인트!',
+    sfx: () => [0, 0.45].forEach((w) => tone(660, 0.4, 'sawtooth', 0.08, w, 990)),
+  },
+  deuce: {
+    track: 'deuce',
+    alert: '⚡ 듀스! 매치 포인트',
+    sfx: () => {
+      sfxCrash();
+      tone(70, 1, 'sine', 0.4, 0, 40);
+    },
+  },
+  win: { track: null },
+};
+function qLevel(rec, set) {
+  if ((rec && matchWinner(rec)) || (set && setWinner(rec, set))) return 'win';
+  if (!playing(set)) return 'lobby';
+  const [a, b] = setScore(rec, set),
+    top = Math.max(a, b),
+    lead = Math.abs(a - b);
+  if (a === SET_POINTS - 1 && b === SET_POINTS - 1) return 'deuce';
+  if (top === SET_POINTS - 1) return 'match';
+  if (top >= SET_POINTS - 2) return lead >= 2 ? 'cheer' : 'hot';
+  return 'calm';
+}
 function renderQuiz() {
+  const reopened = !!$('#quiz .qz');
+  drawQuiz();
+  const el = $('#quiz .qz');
+  if (!el) return bgm(null);
+  if (reopened) el.style.animation = 'none'; // 처음 열 때만 서서히 나타나요. 다시 그릴 때마다 깜빡이지 않게.
+  const ctx = qCtx(),
+    { rec, set } = ctx,
+    lv = qLevel(rec, set),
+    L = LEVELS[lv];
+  el.classList.add('lv-' + lv);
+  if (L.alert && lv !== ui.qLevel) {
+    el.insertAdjacentHTML('beforeend', `<div class="qz-alert">${typeof L.alert === 'function' ? L.alert(ctx) : L.alert}</div>`);
+    if (S.sound) setTimeout(L.sfx, 250);
+  }
+  ui.qLevel = lv;
+  bgm(L.track);
+}
+// 초성 타일 판. 정답의 '/'에서 줄을 나눠요(나라-수도: 첫 줄 나라, 둘째 줄 수도).
+function choBoard(set, item) {
+  const lines = item.split('/').map((l) => l.trim().split(' ')),
+    perRow = Math.min(Math.max(...lines.map((ws) => [...ws.join(' ')].length)), 12),
+    longest = Math.max(...lines.flat().map((w) => [...w].length));
+  // 힌트 줄이 보이거나 줄이 둘이면 그만큼 타일 높이를 줄여서 한 화면에 들어오게 해요
+  const share = (0.22 - (set.hint ? 0.07 : 0)) * (lines.length > 1 ? 0.55 : 1);
+  const size = Math.round(
+    Math.max(48, Math.min(220, (Math.min(innerWidth, 1800) * 0.9) / (Math.max(perRow, longest) * 1.2), innerHeight * share))
+  );
+  let li = 0;
+  const tile = (ch) =>
+    `<span class="qz-tile ${set.revealed ? 'rev' : ''}" style="--d:${li++ * 45}ms">${esc(set.revealed ? ch : cho(ch))}</span>`;
+  const rows = lines
+    .map(
+      (ws) =>
+        `<div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${ws.map((w) => `<span class="qz-word">${[...w].map(tile).join('')}</span>`).join('')}</div>`
+    )
+    .join('');
+  return `<div class="qz-board">${rows}</div>`;
+}
+function drawQuiz() {
   const box = $('#quiz');
   const { g, m, rec, set } = ui.quizOpen ? qCtx() : {};
   if (!m) {
@@ -3653,12 +4452,14 @@ function renderQuiz() {
     const used = new Set(allSets(g).map((s) => s.cat)),
       no = (rec?.sets.length || 0) + 1,
       last = rec && set;
+    const rules = `<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
     const head = last
       ? `<div class="qz-big">🏆 ${names[rec.teams.indexOf(setWinner(rec, set))]} ${no - 1}판 승리!</div><div class="qz-rank">${setRows(rec, names)}</div>`
-      : `${vs}<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
+      : vs + rules;
+    const cats = `<div class="qz-cats">${QUIZ.map((c) => `<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
+  ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}`;
     box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · ${no}판</div>${head}
-  <div class="qz-cats">${QUIZ.map((c) => `<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
-  ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}
+  ${cats}
   <button class="pbtn lg go" data-a="qDraw">🎲 ${no}판 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
     return;
   }
@@ -3671,26 +4472,8 @@ function renderQuiz() {
   }
   const item = set.queue[set.idx],
     ref = QUIZ_REF.get(item),
-    score = setScore(rec, set),
-    words = item.split(' '),
-    total = letterCount(item),
-    longest = Math.max(...words.map((w) => [...w].length));
-  const perRow = Math.min(total + words.length - 1, Math.max(longest, 12));
-  const size = Math.round(
-    Math.max(44, Math.min(150, (Math.min(innerWidth, 1400) * 0.84) / (perRow * 1.2), innerHeight * 0.16))
-  );
-  let li = 0;
-  const tiles = words
-    .map(
-      (w) =>
-        `<span class="qz-word">${[...w]
-          .map((ch) => {
-            const k = li++;
-            return `<span class="qz-tile ${set.revealed ? 'rev' : ''}" style="--d:${k * 45}ms">${esc(set.revealed ? ch : cho(ch))}</span>`;
-          })
-          .join('')}</span>`
-    )
-    .join('');
+    score = setScore(rec, set);
+  const label = `${esc(set.cat)} 편 · ${letterCount(item)}글자`;
   const thisWin = set.revealed ? set.winners.find((w) => w.qi === set.idx) : null;
   const line = thisWin
     ? `🎉 <b>${esc(entName(g, thisWin.id))}</b> 정답!`
@@ -3700,7 +4483,7 @@ function renderQuiz() {
   const ends = !!setWinner(rec, set);
   const ctrl = set.revealed
     ? `<button class="pbtn lg go" data-a="qNext">${ends ? '🏆 판 결과 보기' : '다음 문제 →'}<kbd>Enter</kbd></button>`
-    : `<button class="pbtn" data-a="qHint" ${set.hint || !ref?.hint ? 'disabled' : ''}>💡 힌트 공개<kbd>H</kbd></button><button class="pbtn" data-a="qPass">⏭ 넘어가기<kbd>P</kbd></button>`;
+    : `<button class="pbtn" data-a="qHint" ${hintsLeft(set) <= 0 ? 'disabled' : ''}>💡 힌트 공개 <small>남은 ${hintsLeft(set)}</small><kbd>H</kbd></button><button class="pbtn" data-a="qPass">⏭ 넘어가기<kbd>P</kbd></button>`;
   const players = rec.teams
     .map(
       (id, i) =>
@@ -3708,10 +4491,10 @@ function renderQuiz() {
     )
     .join('');
   box.innerHTML = `<div class="qz">${top}${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}<div class="qz-main">
-  <div class="qz-cat">${esc(set.cat)} 편 · ${total}글자</div>${ref ? `<div class="qz-code">정답표 ${ref.cat.no}-${ref.no}</div>` : ''}
+  <div class="qz-cat">${label}</div>${ref ? `<div class="qz-code">정답표 ${ref.cat.no}-${ref.no}</div>` : ''}
   <div class="qz-prize">${line}</div>
-  ${set.hint && ref?.hint ? `<div class="qz-hint">💡 ${esc(ref.hint)}</div>` : ''}
-  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div></div>
+  ${set.hint ? `<div class="qz-hint">💡 ${hintList(set).slice(0, set.hint).map((h, i) => `<span><b>${i + 1}</b>${esc(h)}</span>`).join("")}</div>` : ""}
+  ${choBoard(set, item)}
   <div class="qz-ctrl">${ctrl}</div></div>
   <div class="qz-foot"><div class="qz-foot-t">맞힌 팀을 누르거나 숫자 키 1, 2를 누르면 정답 처리하고 1점을 줘요</div><div class="qz-players">${players}</div></div></div>`;
   ui.qAnim = false;
@@ -3741,7 +4524,7 @@ $('#importFile').addEventListener('change', (e) => {
       if (!Array.isArray(d.participants)) throw 0;
       S = Object.assign(defaultState(), d);
       S.draw = Object.assign(defaultState().draw, d.draw || {});
-      ui.ladder = null;
+      ui.lotto = null;
       ui.gameId = null;
       upgradeState();
       save();
@@ -3770,7 +4553,7 @@ const A = {
     if (S.sound) sfxDing();
   },
   lspeed: (el) => {
-    S.ladderSpeed = el.dataset.v;
+    S.drawSpeed = el.dataset.v;
     sfxClick();
     save();
   },
@@ -3781,7 +4564,6 @@ const A = {
       if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
       else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     } catch (e) {}
-    setTimeout(drawLadder, 200);
   },
   menu: () =>
     openModal(`<div class="h2" style="margin-bottom:12px">데이터 관리</div><div class="sub" style="margin:0 0 10px">입력한 내용은 이 컴퓨터에 자동 저장돼요.</div>
@@ -3806,7 +4588,7 @@ const A = {
         const snd = S.sound;
         S = defaultState();
         S.sound = snd;
-        ui.ladder = null;
+        ui.lotto = null;
         ui.gameId = null;
         save();
         toast('초기화했어요');
@@ -3828,11 +4610,27 @@ const A = {
     addNames(v.split(/[\n,，]+/));
   },
   delPerson: (el) => {
-    const id = el.dataset.id;
-    S.participants = S.participants.filter((p) => p.id !== id);
-    S.draw.leaders = (S.draw.leaders || []).map((x) => (x === id ? null : x));
-    save();
+    const id = el.dataset.id,
+      ti = teamOf(id);
+    if (ti < 0) return removePerson(id) && closeModal();
+    const lead = S.teams[ti].leaderId === id;
+    confirmBox(
+      `${pName(id)}님을 삭제할까요?`,
+      `${tName(S.teams[ti].id)}에서도 빠져요.${lead ? ' 첫 번째 조원이 조장을 이어받아요.' : ''}`,
+      '삭제',
+      () => removePerson(id)
+    );
   },
+  editPerson: (el) => {
+    const id = el.dataset.id;
+    openModal(
+      `<div class="h2">이름 고치기</div><input id="renameIn" class="field" style="margin-top:16px" value="${esc(pName(id))}" maxlength="20"><div class="row" style="margin-top:22px;flex-wrap:nowrap"><button class="btn gray" style="flex:1" data-a="delPerson" data-id="${id}">삭제</button><button class="btn" style="flex:2" data-a="renameOk" data-id="${id}">저장</button></div>`
+    );
+    const f = $('#renameIn');
+    f.focus();
+    f.select();
+  },
+  renameOk: (el) => renamePerson(el.dataset.id, $('#renameIn').value) && closeModal(),
   clearPeople: () =>
     confirmBox('참여자를 모두 지울까요?', `${S.participants.length}명이 삭제돼요.`, '모두 삭제', () => {
       S.participants = [];
@@ -3898,17 +4696,16 @@ const A = {
     if (!teamCheck().ok || L.some((x) => !x)) return;
     S.teams = L.map((lid, i) => ({ id: uid(), name: '', leaderId: lid, members: [] }));
     S.draw.pool = S.participants.map((p) => p.id).filter((id) => !L.includes(id));
-    S.draw.round = 0;
     S.draw.status = S.draw.pool.length ? 'drawing' : 'naming';
     S.lucky = defaultState().lucky;
     assignLuckyNums(S.participants.map((p) => p.id));
-    ui.ladder = null;
+    ui.lotto = null;
     sfxFanfare();
     save();
     scrollTo(0, 0);
   },
-  round: () => runRound(false),
-  roundAll: () => runAll(),
+  lottoPick: () => runPick(false),
+  lottoAll: () => runAll(),
   toNaming: () => {
     S.draw.status = 'naming';
     save();
@@ -3946,8 +4743,8 @@ const A = {
       '다시 하기',
       () => {
         S.teams = [];
-        S.draw = { ...S.draw, status: 'setup', pool: [], round: 0 };
-        ui.ladder = null;
+        S.draw = { ...S.draw, status: 'setup', pool: [] };
+        ui.lotto = null;
         save();
       }
     );
@@ -4172,6 +4969,11 @@ document.addEventListener('keydown', (e) => {
     e.target.click();
     return;
   }
+  if (e.target.id === 'renameIn' && e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    A.renameOk($('[data-a="renameOk"]'));
+    return;
+  }
   if (e.target.id === 'bulk' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
     A.addBulk();
@@ -4189,11 +4991,9 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('present')) {
     document.body.classList.remove('present');
     $('#presentBtn').textContent = '발표 모드';
-    setTimeout(drawLadder, 200);
   }
 });
 const ro = new ResizeObserver(() => {
-  drawLadder();
   if (ui.quizOpen) renderQuiz();
 });
 ro.observe(document.body);

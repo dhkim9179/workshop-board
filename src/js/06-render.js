@@ -24,6 +24,6 @@ function render() {
     )
     .join('');
   $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames, lucky: vLucky }[S.tab]();
-  if (S.tab === 'team' && st === 'drawing') drawLadder();
+  if (S.tab === 'team' && st === 'drawing') lottoLoop();
   ui.newIds.clear();
 }

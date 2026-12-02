@@ -1,6 +1,6 @@
 /* VOICE: 친근하고 깔끔한 금융앱 톤 — 토스처럼 큰 굵은 문장, 네이버처럼 정돈된 탭
    IDEA: 행사 진행자의 현황판 — 화면에 띄워두고 같이 보는 보드
-   PICTURE: 사다리 캔버스와 조 카드 보드 자체가 그림
+   PICTURE: 로또 추첨기 캔버스와 조 카드 보드 자체가 그림
    COLOUR and TYPE: 흰 카드 + 연회색 바탕, 토스 블루 주색, 네이버 그린 브랜드 포인트 / 맑은 고딕·Pretendard
    LAYOUT: 상단 고정 탭, 1200px 카드 컬럼, 하단 고정 CTA */
 :root {
@@ -664,16 +664,16 @@ button.chip:hover {
   margin: 0 auto;
   pointer-events: auto;
 }
-.ladder-box {
+.lotto-box {
   position: relative;
   margin-top: 20px;
   background: var(--g50);
   border-radius: 18px;
 }
-.ladder-box canvas {
+.lotto-box canvas {
   display: block;
   width: 100%;
-  height: 620px;
+  height: 480px;
 }
 .seg.mini {
   display: inline-flex;
@@ -684,16 +684,6 @@ button.chip:hover {
   padding: 0 12px;
   font-size: 14px;
   flex: none;
-}
-.ladder-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--g500);
-  font-weight: 600;
-  font-size: 17px;
-  pointer-events: none;
 }
 .done-banner {
   background: linear-gradient(135deg, #3182f6, #5b9dff);
@@ -1154,4 +1144,19 @@ table.t td.b {
 .qsets > li > b {
   font-size: 14px;
   color: var(--g700);
+}
+.turn-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--g50);
+  border-left: 6px solid var(--c);
+  font-size: 19px;
+  font-weight: 700;
+}
+.turn-now .dot {
+  background: var(--c);
 }

@@ -14,7 +14,7 @@ function answerSheet({ catalog, cho }) {
 ${c.items
   .map(
     (it) =>
-      `<tr><td class="code">${c.no}-${it.no}</td><td class="cho">${esc(cho(it.answer))}</td><td class="ans">${esc(it.answer)}</td><td class="hint">${esc(it.hint)}</td></tr>`
+      `<tr><td class="code">${c.no}-${it.no}</td><td class="cho">${esc(cho(it.answer))}</td><td class="ans">${esc(it.answer)}</td><td class="hint">${it.hints.map((h, i) => `${i + 1}. ${esc(h)}`).join(' · ')}</td></tr>`
   )
   .join('\n')}
 </tbody></table></section>`

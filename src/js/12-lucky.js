@@ -76,6 +76,7 @@ function luckySpin() {
   ui.lucky = { r, slots, doubled, from, total, crawl: seg * (1.6 + Math.random() * 0.8), t0: performance.now() };
   ui.luckyResult = null;
   render();
+  const stopRoll = sfxDrumroll(SPIN_MS);
   let lastSeg = -1;
   const frame = (now) => {
     const sp = ui.lucky;
@@ -95,6 +96,8 @@ function luckySpin() {
     ui.luckyResult = { r: sp.r, x2: sp.doubled, show: true };
     ui.lucky = null;
     persist();
+    stopRoll();
+    sfxCrash();
     if (sp.r === DOUBLE) {
       [392, 523, 659, 784, 1046].forEach((f, k) => tone(f, 0.35, 'sawtooth', 0.08, k * 0.12));
     } else {

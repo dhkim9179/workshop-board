@@ -2,7 +2,7 @@
   "name": "workshop-board",
   "productName": "워크샵 현황판",
   "version": "1.0.0",
-  "description": "워크샵 참여자 관리, 사다리 조편성, 토너먼트·초성퀴즈 게임과 상품 현황판",
+  "description": "워크샵 참여자 관리, 팀원 추첨 조편성, 토너먼트·초성퀴즈 게임과 상품 현황판",
   "main": "electron/main.js",
   "private": true,
   "scripts": {
