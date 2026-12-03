@@ -35,16 +35,28 @@ if (!template.includes('<!-- @css -->') || !template.includes('<!-- @js -->')) {
 const css = styles.map((f) => `/* ===== ${f.name} ===== */\n${f.code.trim()}`).join('\n\n');
 const js = scripts.map((f) => `/* ===== ${f.name} ===== */\n${f.code.trim()}`).join('\n\n');
 
+// 초성퀴즈 사운드: JS에 적힌 'xxx.wav' 파일만 sound/sounds/ 또는 sound/에서 찾아 base64로 넣어요.
+// index.html 한 파일만 옮겨도 소리가 나요. 파일이 없으면 앱이 합성음으로 대신 울려요.
+const soundDir = path.join(root, 'sound');
+const soundData = {};
+for (const [, rel] of js.matchAll(/'([\w/]+\.wav)'/g)) {
+  const file = [path.join(soundDir, 'sounds', rel), path.join(soundDir, rel)].find((p) => fs.existsSync(p));
+  if (file) soundData[rel] = fs.readFileSync(file).toString('base64');
+}
+const soundScript = `<script>self.SOUND_DATA = ${JSON.stringify(soundData)};</script>\n`;
+
 // 문자열 치환에서 $ 패턴이 해석되지 않도록 함수로 넘겨요.
 const html = template
   .replace('<!-- @css -->', () => `<style>\n${css}\n</style>`)
-  .replace('<!-- @js -->', () => `<script>\n{\n${js}\n}\n</script>`);
+  .replace('<!-- @js -->', () => `${soundScript}<script>\n{\n${js}\n}\n</script>`);
 
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 
 const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
-console.log(`✔ dist/index.html 생성 (${kb} KB · CSS ${styles.length}개 · JS ${scripts.length}개)`);
+console.log(
+  `✔ dist/index.html 생성 (${kb} KB · CSS ${styles.length}개 · JS ${scripts.length}개 · 사운드 ${Object.keys(soundData).length}개)`
+);
 
 // 정답표는 앱과 같은 문제 은행·세트 코드로 만들어서 번호가 늘 맞아요.
 const quizCode = scripts

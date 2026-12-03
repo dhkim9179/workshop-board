@@ -7,6 +7,7 @@ function render() {
   const ti = $('#title');
   if (document.activeElement !== ti) ti.value = S.title;
   $('#soundBtn').textContent = S.sound ? '🔊' : '🔇';
+  $('#musicBtn').classList.toggle('off', !(S.sound && S.music));
   const st = S.draw.status;
   const stLabel = {
     setup: '',
@@ -31,4 +32,5 @@ function render() {
   $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames, quiz: vGames, lucky: vLucky }[S.tab]();
   if (S.tab === 'team' && st === 'drawing') lottoLoop();
   ui.newIds.clear();
+  syncSceneBgm();
 }

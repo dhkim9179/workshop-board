@@ -3,6 +3,8 @@
    기록은 g.quiz.matches[경기 키] = { teams: [a, b], sets: [판, …] } 이고
    판 = { cat, setNo, queue: [정답, …], codes: [정답표 위치, …], idx, revealed, hints: [힌트 본 문제 번호, …],
           winners: [{ id, qi }], phase: ready → play → done } 이에요.
+   진행 중인 판을 포기하면 그 판은 sets에서 빠져 dropped로 옮겨요. 판 수와 점수에는 안 들어가고,
+   카테고리와 이미 낸 문제는 "이번 게임에서 나온 것"으로 남아요.
    판마다 정답표 세트 하나를 골라 그 순서대로 내고, 모자라면 다음 세트에서 이어서 내요.
    hints에는 힌트를 볼 때마다 그 문제 번호가 하나씩 쌓여요. 한 문제에 HINT_PER_WORD번까지 볼 수 있어요.
    판 점수, 판 승자, 경기 승자는 저장하지 않고 winners에서 셈해요.
@@ -37,7 +39,7 @@ const setWins = (rec) =>
 const matchWinner = (rec) => rec.teams.find((_, i) => setWins(rec)[i] >= SETS_TO_WIN) ?? null;
 const curSet = (rec) => rec?.sets.at(-1);
 const asked = (set) => (set.phase === 'ready' ? [] : set.queue.slice(0, set.idx + 1));
-const allSets = (g) => Object.values(g.quiz.matches).flatMap((r) => r.sets || []);
+const allSets = (g) => Object.values(g.quiz.matches).flatMap((r) => [...(r.sets || []), ...(r.dropped || [])]);
 // 보통·어려움 문제가 앞쪽에 오기 쉬운 무작위 순서 (가중치 무작위 정렬)
 const weightedOrder = (items) =>
   items
@@ -45,13 +47,14 @@ const weightedOrder = (items) =>
     .sort((a, b) => b.k - a.k)
     .map((x) => x.it.answer);
 // 이번 게임에서 안 쓴 세트를 고르고, 그 세트부터 다음 세트로 이어 붙여 문제 순서를 만들어요.
-function drawSet(g) {
+// 사회자가 카테고리를 직접 고르면(chosen) 그 카테고리로 해요.
+function drawSet(g, chosen) {
   const sets = allSets(g),
     seen = new Set(sets.flatMap(asked));
   const unseen = (c) => c.items.filter((it) => !seen.has(it.answer));
   const fresh = QUIZ.filter((c) => !sets.some((s) => s.cat === c.name));
   const pool = fresh.length ? fresh : QUIZ.filter((c) => unseen(c).length >= SET_POINTS * 2);
-  const cat = pick(pool.length ? pool : QUIZ);
+  const cat = quizCat(chosen) || pick(pool.length ? pool : QUIZ);
   const book = QUIZ_SETS.get(cat.name),
     usedNos = new Set(sets.filter((s) => s.cat === cat.name).map((s) => s.setNo));
   const nos = book.map((_, i) => i + 1).filter((n) => !usedNos.has(n));
@@ -104,6 +107,33 @@ const MOODS = [
   { key: 'normal', when: () => true, text: () => '', say: ['정답을 아는 팀은 손을 들어주세요!', '자, 기선 제압할 팀은 어디일까요?', '아직은 탐색전! 침착하게 가 볼게요', '한 문제 한 문제가 소중해요'] },
 ];
 const moodOf = (story) => MOODS.find((m) => m.when(story));
+// 분위기가 바뀔 때 울리는 효과음 파일. 여기 없는 분위기는 합성음(MOOD_SFX)이에요.
+const MOOD_FILE_SFX = { matchpoint: 'match_point', deuce: 'match_point', comeback: 'lead_change' };
+/* 끝난 판의 결과 분위기. 득점 순서로 정해요(sound/quiz_mood.py의 classify와 같은 규칙). 결과 징글과 문구가 이걸 따라요.
+   일방적: 진 팀 0~1점, 또는 2점인데 이긴 팀이 2점 차 이상 뒤진 적 없고 리드가 한 번 이하로만 바뀜
+   역전승: 이긴 팀이 2점 이상 뒤졌던 적이 있거나, 상대 매치 포인트에서 뒤지다 리드 교체 한 번으로 뒤집음
+   엎치락뒤치락: 리드가 2번 이상 바뀜 / 막상막하: 그 밖의 접전 */
+const SET_MOODS = { oneside: '일방적', comeback: '역전승', seesaw: '엎치락뒤치락', close: '막상막하' };
+function setMood(rec, set) {
+  const w = rec.teams.indexOf(setWinner(rec, set)),
+    h = [0, 0],
+    diffs = [];
+  let facedMp = false;
+  set.winners.forEach((x) => {
+    h[rec.teams.indexOf(x.id)]++;
+    const d = h[w] - h[1 - w];
+    diffs.push(d);
+    if (h[1 - w] === MP && d < 0) facedMp = true;
+  });
+  const loser = h[1 - w],
+    minD = Math.min(...diffs),
+    leaders = diffs.filter((d) => d).map(Math.sign),
+    changes = leaders.filter((x, i) => i && x !== leaders[i - 1]).length;
+  if (loser <= 1 || (loser === 2 && minD >= -1 && changes <= 1)) return 'oneside';
+  if (minD <= -2 || (facedMp && changes <= 1)) return 'comeback';
+  if (changes >= 2) return 'seesaw';
+  return 'close';
+}
 // 사회자 멘트. 같은 문제·같은 점수에서는 늘 같은 줄이 나와요.
 function casterLine(mood, st, names, set) {
   const [a, b] = st.score,
@@ -113,7 +143,8 @@ function casterLine(mood, st, names, set) {
   return pick.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 }
 function syncBgm(rec, set) {
-  const on = ui.quizOpen && playing(set) && S.sound;
+  if (!ui.quizOpen) return; // 닫혀 있을 때는 화면 음악(syncSceneBgm)이 맡아요
+  const on = playing(set) && S.sound && S.music;
   bgm(on ? moodOf(scoreStory(rec, set)).key : null);
 }
 /* 넘어가기 멘트. 연속으로 넘어간 문제 수(min 이상)에 맞는 줄을 골라요. 같은 문제에서는 늘 같은 멘트가 나와요. */
@@ -177,11 +208,30 @@ function qClose() {
   persist();
   render();
 }
-const canDraw = (rec, set) => !rec || (set.phase === 'done' && !matchWinner(rec));
-function qDraw() {
+const canDraw = (rec, set) => !set || (set.phase === 'done' && !matchWinner(rec));
+// 진행 중인 판을 포기하고 카테고리 고르기 화면으로 돌아가요. 이미 점수가 났거나 문제를 냈으면 한 번 물어봐요.
+function qDrop() {
+  const { rec, set } = qCtx();
+  if (!set || set.phase === 'done' || ui.qSpin) return;
+  const drop = () => {
+    rec.dropped = [...(rec.dropped || []), rec.sets.pop()];
+    persist();
+    sfxWah();
+    renderQuiz();
+  };
+  if (set.phase === 'ready') return drop();
+  const sc = setScore(rec, set);
+  confirmBox(
+    `${set.cat} 판을 포기할까요?`,
+    `이번 판 점수(${sc[0]} : ${sc[1]})는 없던 일이 되고, 카테고리를 다시 골라 같은 판을 새로 시작해요.`,
+    '포기하고 다시 고르기',
+    drop
+  );
+}
+function qDraw(chosen) {
   const { g, m, rec, set } = qCtx();
   if (!canDraw(rec, set) || ui.qSpin) return;
-  const next = drawSet(g);
+  const next = drawSet(g, chosen);
   if (rec) rec.sets.push(next);
   else g.quiz.matches[m.key] = { teams: [m.a, m.b], sets: [next] };
   persist();
@@ -193,11 +243,11 @@ function qDraw() {
     if (!ui.qSpin || !el()) return;
     if (n++ < 16) {
       el().textContent = QUIZ[n % QUIZ.length].name;
-      tone(600 + (n % 4) * 120, 0.05, 'square', 0.05);
+      snd(n % 2 ? 'tock' : 'tick', () => tone(600 + (n % 4) * 120, 0.05, 'square', 0.05));
       setTimeout(step, 50 + n * 12);
     } else {
       ui.qSpin = false;
-      sfxFanfare();
+      snd('reveal', sfxFanfare);
       renderQuiz();
     }
   };
@@ -209,7 +259,7 @@ function qBegin() {
   set.phase = 'play';
   ui.qAnim = true;
   persist();
-  sfxDudung();
+  snd('round_start', sfxDudung);
   renderQuiz();
 }
 const playing = (set) => set?.phase === 'play';
@@ -224,10 +274,10 @@ function qCredit(slot) {
   const after = moodOf(scoreStory(rec, set));
   ui.qMoodFlash = (after.event || after.key !== before) && after.key !== 'normal' && !setWinner(rec, set) ? after.key : null;
   persist();
-  sfxDingdong();
-  if (ui.qMoodFlash) setTimeout(() => sfxMood(after.key), 1200);
+  snd('correct', sfxDingdong);
+  if (ui.qMoodFlash) setTimeout(() => snd(MOOD_FILE_SFX[after.key], () => sfxMood(after.key)), 1200);
   setTimeout(() => {
-    sfxFanfare();
+    snd('score_up', sfxFanfare);
     confetti();
   }, 650);
   renderQuiz();
@@ -241,8 +291,8 @@ function qPass() {
   const n = passStreak(set);
   if (n >= 3) {
     ui.qMoodFlash = 'pass';
-    sfxPassStreak(n);
-  } else sfxWah();
+    snd('time_up', () => sfxPassStreak(n));
+  } else snd('wrong', sfxWah);
   renderQuiz();
 }
 function qHint() {
@@ -263,7 +313,7 @@ function qNext() {
     const w = matchWinner(rec);
     if (w) g.bracket.winners[m.key] = w;
     persist();
-    sfxFanfare();
+    snd(w ? 'win_fanfare' : `jingle:${setMood(rec, set)}`, sfxFanfare);
     confetti();
     renderQuiz();
     return;
@@ -282,7 +332,8 @@ function quizTop(g, m, rec, set, names) {
   const chips = playing(set)
     ? `<span class="qz-chip">${rec.sets.length}판 · Q${set.idx + 1}</span><span class="qz-chip">${names[0]} ${score[0]} : ${score[1]} ${names[1]}</span>`
     : '';
-  return `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${chips}<span class="qz-chip">판 ${wins[0]} : ${wins[1]}</span><span style="flex:1"></span><button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
+  const drop = set && set.phase !== 'done' && !ui.qSpin ? '<button class="pbtn sm" data-a="qDrop">🔄 주제 바꾸기</button>' : '';
+  return `<div class="qz-top"><span class="qz-logo">워크샵<br>대전</span><b class="qz-title">${esc(matchLabel(g, m.key))}</b>${chips}<span class="qz-chip">판 ${wins[0]} : ${wins[1]}</span><span style="flex:1"></span>${drop}<button class="qz-icon" data-a="sound" title="사운드">${S.sound ? '🔊' : '🔇'}</button><button class="pbtn sm" data-a="qClose">닫기 ✕</button></div>`;
 }
 function setRows(rec, names) {
   return rec.sets
@@ -318,10 +369,11 @@ function renderQuiz() {
       no = (rec?.sets.length || 0) + 1,
       last = rec && set;
     const head = last
-      ? `<div class="qz-big">🏆 ${names[rec.teams.indexOf(setWinner(rec, set))]} ${no - 1}판 승리!</div><div class="qz-rank">${setRows(rec, names)}</div>`
+      ? `<div class="qz-big">🏆 ${names[rec.teams.indexOf(setWinner(rec, set))]} ${no - 1}판 승리!</div><div class="qz-note">🎬 이번 판은 ${SET_MOODS[setMood(rec, set)]}!</div><div class="qz-rank">${setRows(rec, names)}</div>`
       : `${vs}<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
     box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · ${no}판</div>${head}
-  <div class="qz-cats">${QUIZ.map((c, i) => `${i === Math.ceil(QUIZ.length / 2) ? '<span class="qz-br"></span>' : ''}<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
+  <div class="qz-cats">${QUIZ.map((c, i) => `${i === Math.ceil(QUIZ.length / 2) ? '<span class="qz-br"></span>' : ''}<button class="pl ${used.has(c.name) ? 'used' : ''}" data-a="qPick" data-v="${esc(c.name)}" title="이 카테고리로 시작"><span class="key">${c.no}</span>${esc(c.name)}</button>`).join('')}</div>
+  <div class="qz-note">카테고리를 누르면 그 주제로 바로 시작해요</div>
   ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}
   <button class="pbtn lg go" data-a="qDraw">🎲 ${no}판 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
     return;

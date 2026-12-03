@@ -10,6 +10,7 @@ function defaultState() {
     games: [],
     lucky: { nums: {}, order: [], spins: [] },
     sound: true,
+    music: true,
     drawSpeed: 'normal',
   };
 }

@@ -1,6 +1,7 @@
 /* ---------- 이벤트 ---------- */
 const A = {
   tab: (el) => {
+    if (S.tab !== el.dataset.v) sfxSwoosh();
     S.tab = el.dataset.v;
     ui.gameId = null;
     save();
@@ -11,6 +12,12 @@ const A = {
     save();
     renderQuiz();
     if (S.sound) sfxDing();
+  },
+  music: () => {
+    if (!S.sound) S.sound = S.music = true;
+    else S.music = !S.music;
+    save();
+    renderQuiz();
   },
   dspeed: (el) => {
     S.drawSpeed = el.dataset.v;
@@ -45,9 +52,9 @@ const A = {
       '참여자, 조편성, 게임이 모두 지워지고 되돌릴 수 없어요.',
       '초기화',
       () => {
-        const snd = S.sound;
+        const { sound, music } = S;
         S = defaultState();
-        S.sound = snd;
+        Object.assign(S, { sound, music });
         ui.lotto = null;
         ui.gameId = null;
         save();
@@ -156,6 +163,7 @@ const A = {
     if (!teamCheck().ok || L.some((x) => !x)) return;
     S.teams = L.map((lid, i) => ({ id: uid(), name: '', leaderId: lid, members: [] }));
     S.draw.pool = S.participants.map((p) => p.id).filter((id) => !L.includes(id));
+    S.draw.round = 0;
     S.draw.status = S.draw.pool.length ? 'drawing' : 'naming';
     S.lucky = defaultState().lucky;
     assignLuckyNums(S.participants.map((p) => p.id));
@@ -164,8 +172,8 @@ const A = {
     save();
     scrollTo(0, 0);
   },
-  lottoPick: () => runPick(false),
-  lottoAll: () => runAll(),
+  round: () => runRound(false),
+  roundAll: () => runAll(),
   toNaming: () => {
     S.draw.status = 'naming';
     save();
@@ -204,8 +212,6 @@ const A = {
       () => {
         S.teams = [];
         S.draw = { ...S.draw, status: 'setup', pool: [], round: 0 };
-        ui.lotto = null;
-        S.draw = { ...S.draw, status: 'setup', pool: [] };
         ui.lotto = null;
         save();
       }
@@ -295,6 +301,8 @@ const A = {
   qOpen: (el) => qOpen(el.dataset.k),
   qClose: () => qClose(),
   qDraw: () => qDraw(),
+  qPick: (el) => qDraw(el.dataset.v),
+  qDrop: () => qDrop(),
   qBegin: () => qBegin(),
   qHint: () => qHint(),
   qPass: () => qPass(),
@@ -373,6 +381,7 @@ const CH = {
   tname: () => {},
 };
 document.addEventListener('click', (e) => {
+  if (AC?.state === 'suspended') AC.resume().catch(() => {}); // 브라우저는 첫 클릭 전까지 소리를 막아요
   if (e.target.closest('a[href]')) return;
   const el = e.target.closest('[data-a]');
   if (!el || el.disabled) return;
