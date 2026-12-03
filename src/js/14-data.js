@@ -20,7 +20,7 @@ $('#importFile').addEventListener('change', (e) => {
       if (!Array.isArray(d.participants)) throw 0;
       S = Object.assign(defaultState(), d);
       S.draw = Object.assign(defaultState().draw, d.draw || {});
-      ui.ladder = null;
+      ui.lotto = null;
       ui.gameId = null;
       upgradeState();
       save();

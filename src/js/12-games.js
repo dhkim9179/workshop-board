@@ -1,5 +1,23 @@
 /* ---------- 게임 ---------- */
 const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
+// 초성퀴즈 게임은 초성퀴즈 탭에, 나머지는 게임 탭에 보여요.
+const gameTab = (mode) => (mode === 'quiz' ? 'quiz' : 'games');
+const TAB_COPY = {
+  games: {
+    title: '게임',
+    add: '＋ 게임 추가',
+    empty: '첫 게임을 등록해보세요',
+    emptySub: '토너먼트나 직접 순위로 진행할 수 있어요.',
+    back: '‹ 게임 목록',
+  },
+  quiz: {
+    title: '초성퀴즈',
+    add: '＋ 초성퀴즈 만들기',
+    empty: '초성퀴즈 대결을 만들어보세요',
+    emptySub: '팀끼리 토너먼트로 붙어요. 경기는 3판 2선승제, 한 판은 5문제를 먼저 맞힌 팀이 이겨요.',
+    back: '‹ 초성퀴즈 목록',
+  },
+};
 const typeBadge = (g) =>
   (g.type === 'team' ? '<span class="badge orange">팀전</span>' : '<span class="badge blue">개인전</span>') +
   (g.mode === 'quiz' ? '<span class="badge green">초성퀴즈</span>' : '');
@@ -130,19 +148,21 @@ function finalRanks(g) {
   return out;
 }
 function vGames() {
-  const g = S.games.find((x) => x.id === ui.gameId);
+  const g = S.games.find((x) => x.id === ui.gameId && gameTab(x.mode) === S.tab);
   if (g) return vGameDetail(g);
   ui.gameId = null;
-  return `<div class="row between" style="margin:4px 4px 18px"><div class="h1">게임</div><button class="btn" data-a="newGame">＋ 게임 추가</button></div>
+  const copy = TAB_COPY[S.tab],
+    list = S.games.filter((x) => gameTab(x.mode) === S.tab);
+  return `<div class="row between" style="margin:4px 4px 18px"><div class="h1">${copy.title}</div><button class="btn" data-a="newGame">${copy.add}</button></div>
  ${
-   S.games.length
-     ? `<div class="grid">${S.games
+   list.length
+     ? `<div class="grid">${list
          .map((g) => {
            const rk = finalRanks(g);
            return `<div class="gcard" role="button" tabindex="0" data-a="openGame" data-id="${g.id}"><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="gname">${esc(g.name)}</div><div class="sub" style="margin:0">🏆 ${(rk[1] || []).length ? esc(entName(g, rk[1][0])) : '우승자 미정'}</div><div class="sub" style="margin:0;font-size:14px">${MODES[g.mode]} · 상품 ${g.prizes.length}개 · 참가 ${g.entrants.length}${g.type === 'team' ? '팀' : '명'}</div></div>`;
          })
          .join('')}</div>`
-     : `<div class="card empty-state"><div class="em">🎯</div><div class="h2" style="color:var(--g900)">첫 게임을 등록해보세요</div><div class="sub">토너먼트, 초성퀴즈, 직접 순위 중에서 골라 진행할 수 있어요.</div><button class="btn" style="margin-top:18px" data-a="newGame">＋ 게임 추가</button></div>`
+     : `<div class="card empty-state"><div class="em">${S.tab === 'quiz' ? '🔤' : '🎯'}</div><div class="h2" style="color:var(--g900)">${copy.empty}</div><div class="sub">${copy.emptySub}</div><button class="btn" style="margin-top:18px" data-a="newGame">${copy.add}</button></div>`
  }`;
 }
 function vGameDetail(g) {
@@ -155,7 +175,7 @@ function vGameDetail(g) {
     quiz: '대진표 결과로 자동 채워져요. 필요하면 직접 지정할 수 있어요.',
     manual: '순위를 직접 골라주세요.',
   }[g.mode];
-  let h = `<button class="back" data-a="back">‹ 게임 목록</button>
+  let h = `<button class="back" data-a="back">${TAB_COPY[gameTab(g.mode)].back}</button>
  <div class="card"><div class="row between"><div><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="h1" style="margin-top:8px">${esc(g.name)}</div><div class="sub">${MODES[g.mode]} · 참가 ${g.entrants.length}${unit}</div></div>
  <div class="row"><button class="btn sm gray" data-a="editGame">수정</button><button class="btn sm red" data-a="delGame">삭제</button></div></div></div>`;
   h += `<div class="card"><div class="h2">순위 · 상품</div><div class="sub">${subMsg}</div><div style="margin-top:10px">`;
@@ -188,9 +208,9 @@ function vGameDetail(g) {
 function quizLogCard(g, bd) {
   const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
   const left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
-  const code = (a) => {
-    const ref = QUIZ_REF.get(a);
-    return ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : '';
+  const code = (s, a) => {
+    const c = s.codes?.[s.queue.indexOf(a)];
+    return c ? `<span class="muted">${c}</span> ` : '';
   };
   return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(', ') : '없음 (이제부터는 안 나온 문제로 다시 나와요)'}</div>
  ${ms
@@ -200,8 +220,8 @@ function quizLogCard(g, bd) {
      const sets = r.sets
        .map((s, si) => {
          const sc = setScore(r, s);
-         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
-           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
+         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)}${s.setNo ? ` ${s.setNo}세트` : ''} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
+           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(s, a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
            .join('')}</ol></li>`;
        })
        .join('');
@@ -242,9 +262,14 @@ function editorHTML() {
  <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? '예: 초성퀴즈 대결' : '예: 단체 줄다리기'}" maxlength="30">
  <div class="label">구분</div><div class="seg"><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button></div>
  ${d.type === 'team' && !teamsReady ? '<div class="notice warn">⚠️ 팀전은 조편성을 먼저 해야 해요</div>' : ''}
- <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
-   .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
-   .join('')}</div>
+ ${
+   d.mode === 'quiz'
+     ? ''
+     : `<div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
+         .filter(([k]) => k !== 'quiz')
+         .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
+         .join('')}</div>`
+ }
  <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기는 3판 2선승제이고, 한 판은 5문제를 먼저 맞힌 팀이 이겨요. 판마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑고, 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
  ${usesBracket(d.mode) ? `<label class="toggle-row"><span>3·4위전 하기</span><input type="checkbox" class="sw" data-in="d-third" ${d.thirdPlace ? 'checked' : ''}></label>` : ''}
  <div class="label">상품 <span class="lsub">링크는 선택이에요</span></div>${d.prizes.map((p, i) => `<div class="prize-row"><span class="prk">${i + 1}등</span><div class="pin"><input class="field" data-in="d-prize" data-i="${i}" value="${esc(p)}" placeholder="상품명 (예: 무선 이어폰)" maxlength="30"><input class="field link" data-in="d-link" data-i="${i}" value="${esc(d.links[i] || '')}" placeholder="🔗 상품 링크 (선택)" inputmode="url" maxlength="500"></div><button class="icon-btn" data-a="d-prizeDel" data-i="${i}" aria-label="${i + 1}등 삭제">✕</button></div>`).join('')}
@@ -268,12 +293,12 @@ function openEditor(g) {
     : {
         id: null,
         name: '',
-        type: 'individual',
-        mode: 'bracket',
+        type: 'team',
+        mode: S.tab === 'quiz' ? 'quiz' : 'bracket',
         prizes: ['', '', ''],
         links: ['', '', ''],
         thirdPlace: false,
-        entrants: allEntrants('individual'),
+        entrants: allEntrants('team'),
       };
   openModal(editorHTML());
 }
@@ -328,6 +353,7 @@ function saveGame() {
     if (+k > g.prizes.length) delete g.overrides[k];
   });
   ui.gameId = g.id;
+  S.tab = gameTab(g.mode);
   closeModal();
   save();
   toast(msg);

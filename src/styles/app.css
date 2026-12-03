@@ -1,6 +1,6 @@
 /* VOICE: 친근하고 깔끔한 금융앱 톤 — 토스처럼 큰 굵은 문장, 네이버처럼 정돈된 탭
    IDEA: 행사 진행자의 현황판 — 화면에 띄워두고 같이 보는 보드
-   PICTURE: 사다리 캔버스와 조 카드 보드 자체가 그림
+   PICTURE: 로또 추첨기와 조 카드 보드 자체가 그림
    COLOUR and TYPE: 흰 카드 + 연회색 바탕, 토스 블루 주색, 네이버 그린 브랜드 포인트 / 맑은 고딕·Pretendard
    LAYOUT: 상단 고정 탭, 1200px 카드 컬럼, 하단 고정 CTA */
 :root {
@@ -664,16 +664,91 @@ button.chip:hover {
   margin: 0 auto;
   pointer-events: auto;
 }
-.ladder-box {
-  position: relative;
+.mname {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.mname:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.lotto-box {
   margin-top: 20px;
   background: var(--g50);
   border-radius: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+  gap: 12px;
+  padding: 12px;
 }
-.ladder-box canvas {
+.lotto-box canvas {
   display: block;
   width: 100%;
-  height: 620px;
+  height: 440px;
+}
+.lt-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+.lt-h {
+  font-weight: 700;
+  color: var(--g600);
+  font-size: 15px;
+}
+.lt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px 10px;
+  transition: box-shadow 0.2s;
+}
+.lt-row.on {
+  box-shadow: 0 0 0 3px var(--blue);
+}
+.lt-team {
+  color: #fff;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 14px;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-ball {
+  background: radial-gradient(circle at 22% 25%, rgba(255, 255, 255, 0.8), var(--c) 22%);
+  color: #fff;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 6px 16px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  animation: ltPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.lt-wait {
+  color: var(--g500);
+  font-size: 14px;
+}
+@keyframes ltPop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@media (max-width: 720px) {
+  .lotto-box {
+    grid-template-columns: 1fr;
+  }
 }
 .seg.mini {
   display: inline-flex;
@@ -684,16 +759,6 @@ button.chip:hover {
   padding: 0 12px;
   font-size: 14px;
   flex: none;
-}
-.ladder-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--g500);
-  font-weight: 600;
-  font-size: 17px;
-  pointer-events: none;
 }
 .done-banner {
   background: linear-gradient(135deg, #3182f6, #5b9dff);

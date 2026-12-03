@@ -2,7 +2,7 @@
 const A = {
   tab: (el) => {
     S.tab = el.dataset.v;
-    if (S.tab !== 'games') ui.gameId = null;
+    ui.gameId = null;
     save();
     scrollTo(0, 0);
   },
@@ -12,8 +12,8 @@ const A = {
     renderQuiz();
     if (S.sound) sfxDing();
   },
-  lspeed: (el) => {
-    S.ladderSpeed = el.dataset.v;
+  dspeed: (el) => {
+    S.drawSpeed = el.dataset.v;
     sfxClick();
     save();
   },
@@ -24,7 +24,6 @@ const A = {
       if (on && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
       else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     } catch (e) {}
-    setTimeout(drawLadder, 200);
   },
   menu: () =>
     openModal(`<div class="h2" style="margin-bottom:12px">데이터 관리</div><div class="sub" style="margin:0 0 10px">입력한 내용은 이 컴퓨터에 자동 저장돼요.</div>
@@ -49,7 +48,7 @@ const A = {
         const snd = S.sound;
         S = defaultState();
         S.sound = snd;
-        ui.ladder = null;
+        ui.lotto = null;
         ui.gameId = null;
         save();
         toast('초기화했어요');
@@ -161,7 +160,7 @@ const A = {
     S.draw.status = S.draw.pool.length ? 'drawing' : 'naming';
     S.lucky = defaultState().lucky;
     assignLuckyNums(S.participants.map((p) => p.id));
-    ui.ladder = null;
+    ui.lotto = null;
     sfxFanfare();
     save();
     scrollTo(0, 0);
@@ -206,7 +205,7 @@ const A = {
       () => {
         S.teams = [];
         S.draw = { ...S.draw, status: 'setup', pool: [], round: 0 };
-        ui.ladder = null;
+        ui.lotto = null;
         save();
       }
     );
@@ -238,7 +237,7 @@ const A = {
   newGame: () => openEditor(null),
   openGame: (el) => {
     ui.gameId = el.dataset.id;
-    S.tab = 'games';
+    S.tab = gameTab(S.games.find((g) => g.id === ui.gameId).mode);
     save();
     scrollTo(0, 0);
   },
@@ -453,11 +452,9 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && document.body.classList.contains('present')) {
     document.body.classList.remove('present');
     $('#presentBtn').textContent = '발표 모드';
-    setTimeout(drawLadder, 200);
   }
 });
 const ro = new ResizeObserver(() => {
-  drawLadder();
   if (ui.quizOpen) renderQuiz();
 });
 ro.observe(document.body);
