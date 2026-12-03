@@ -1,272 +1,228 @@
-/* ---------- 팀원 추첨 ---------- */
-// 조장이 1조부터 돌아가며 추첨기에서 공을 하나씩 뽑아요. 공 하나가 남은 참여자 한 명이에요.
-// 공 좌표는 추첨기 중심이 (0,0), 반지름이 1인 단위로 계산해요.
+/* ---------- 로또 추첨 (조편성) ----------
+   남은 추첨 대상(S.draw.pool)이 이름 공이 되어 추첨기 안에서 섞여요.
+   한 라운드에 조마다 한 명씩, 1조부터 차례로 공을 하나씩 뽑아요. 뽑히는 공은 그 순간 출구에 가장 가까운 공이에요.
+   공의 위치·속도는 화면 효과일 뿐이라 저장하지 않아요(ui.lotto). */
 const SPEEDS = {
-  slow: { label: '느리게', sec: 5 },
-  normal: { label: '보통', sec: 3 },
-  fast: { label: '빠르게', sec: 1.5 },
+  slow: { label: '느리게', ms: 3400 },
+  normal: { label: '보통', ms: 2300 },
+  fast: { label: '빠르게', ms: 1300 },
 };
-// 조원이 가장 적은 조가 다음 차례예요. 같으면 번호가 빠른 조부터.
-function nextTeam() {
-  let best = 0;
-  S.teams.forEach((t, i) => {
-    if (t.members.length < S.teams[best].members.length) best = i;
-  });
-  return best;
+const RUSH_MS = 700;
+const DRUM_H = 440;
+function lottoState() {
+  if (!ui.lotto) ui.lotto = { balls: [], mix: false, rising: null, out: [], turn: null, raf: 0 };
+  return ui.lotto;
 }
-function lottoSync() {
-  const L = (ui.lotto ||= { balls: new Map(), blow: 0, out: null, last: null, raf: 0 });
-  const pool = new Set(S.draw.pool);
-  for (const id of L.balls.keys()) if (!pool.has(id)) L.balls.delete(id);
-  for (const id of S.draw.pool)
-    if (!L.balls.has(id) && L.out?.id !== id) {
+function lottoGeom(cv) {
+  const W = cv.clientWidth,
+    R = Math.min(W / 2 - 16, DRUM_H / 2 - 34);
+  return { W, H: DRUM_H, cx: W / 2, cy: DRUM_H / 2 + 14, R };
+}
+function ballRadius(R, n) {
+  return Math.max(9, Math.min(34, (R * 0.78) / Math.sqrt(Math.max(1, n))));
+}
+function syncBalls(L, g) {
+  const pool = new Set(S.draw.pool),
+    have = new Set(L.balls.map((b) => b.id));
+  L.balls = L.balls.filter((b) => pool.has(b.id) || b === L.rising?.ball);
+  S.draw.pool
+    .filter((id) => !have.has(id))
+    .forEach((id) => {
       const a = Math.random() * Math.PI * 2,
-        d = Math.random() * 0.6;
-      L.balls.set(id, {
+        d = Math.random() * g.R * 0.6;
+      L.balls.push({
         id,
-        x: Math.cos(a) * d,
-        y: Math.sin(a) * d,
+        x: g.cx + Math.cos(a) * d,
+        y: g.cy + Math.sin(a) * d,
         vx: 0,
         vy: 0,
-        col: color(Math.floor(Math.random() * 10)),
+        col: COLORS[Math.floor(Math.random() * COLORS.length)],
       });
-    }
-  return L;
+    });
 }
-const ballR = (n) => Math.min(0.17, Math.max(0.075, Math.sqrt(0.28 / Math.max(n, 1))));
-function lottoStep(L, dt) {
-  const B = [...L.balls.values()],
-    rb = ballR(B.length);
-  for (const b of B) {
-    b.vy += 3 * dt;
-    if (L.blow) {
-      b.vx += (Math.random() - 0.5) * 40 * dt;
-      b.vy += (Math.random() - 0.5) * 40 * dt - (b.y > 0.2 ? 16 * dt : 0);
-    } else {
-      b.vx *= 1 - 1.5 * dt;
-      b.vy *= 1 - 1.5 * dt;
-    }
-    const sp = Math.hypot(b.vx, b.vy);
-    if (sp > 4) {
-      b.vx *= 4 / sp;
-      b.vy *= 4 / sp;
-    }
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-  }
-  for (let i = 0; i < B.length; i++)
-    for (let j = i + 1; j < B.length; j++) {
-      const p = B[i],
-        q = B[j],
-        dx = q.x - p.x,
-        dy = q.y - p.y,
-        d = Math.hypot(dx, dy);
-      if (d >= 2 * rb || d === 0) continue;
+function stepBalls(L, g, r) {
+  const free = L.balls.filter((b) => b !== L.rising?.ball),
+    kick = L.mix ? 1.6 : 0.05;
+  for (const b of free) {
+    b.vy += 0.35;
+    b.vx += (Math.random() - 0.5) * kick;
+    b.vy += (Math.random() - 0.5) * kick;
+    if (L.mix && b.y > g.cy + g.R * 0.35) b.vy -= Math.random() * 2.2;
+    b.vx *= 0.985;
+    b.vy *= 0.985;
+    b.x += b.vx;
+    b.y += b.vy;
+    const dx = b.x - g.cx,
+      dy = b.y - g.cy,
+      d = Math.hypot(dx, dy),
+      lim = g.R - r - 3;
+    if (d > lim) {
       const nx = dx / d,
         ny = dy / d,
-        o = (2 * rb - d) / 2;
-      p.x -= nx * o;
-      p.y -= ny * o;
-      q.x += nx * o;
-      q.y += ny * o;
-      const vn = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
-      if (vn < 0) {
-        const k = 0.9 * vn;
-        p.vx += k * nx;
-        p.vy += k * ny;
-        q.vx -= k * nx;
-        q.vy -= k * ny;
+        dot = b.vx * nx + b.vy * ny;
+      b.x = g.cx + nx * lim;
+      b.y = g.cy + ny * lim;
+      if (dot > 0) {
+        b.vx -= 1.7 * dot * nx;
+        b.vy -= 1.7 * dot * ny;
       }
     }
-  // 벽 처리는 공끼리 밀어낸 다음에 해야 공이 유리 밖으로 삐져나가지 않아요
-  for (const b of B) {
-    const d = Math.hypot(b.x, b.y);
-    if (d <= 1 - rb) continue;
-    const nx = b.x / d,
-      ny = b.y / d,
-      vn = b.vx * nx + b.vy * ny;
-    b.x = nx * (1 - rb);
-    b.y = ny * (1 - rb);
-    if (vn > 0) {
-      b.vx -= 1.6 * vn * nx;
-      b.vy -= 1.6 * vn * ny;
+  }
+  for (let i = 0; i < free.length; i++)
+    for (let j = i + 1; j < free.length; j++) {
+      const a = free[i],
+        b = free[j],
+        dx = b.x - a.x,
+        dy = b.y - a.y,
+        d = Math.hypot(dx, dy) || 0.01,
+        o = 2 * r - d;
+      if (o <= 0) continue;
+      const nx = dx / d,
+        ny = dy / d;
+      a.x -= (nx * o) / 2;
+      a.y -= (ny * o) / 2;
+      b.x += (nx * o) / 2;
+      b.y += (ny * o) / 2;
+      const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rel < 0) {
+        a.vx += rel * nx * 0.9;
+        a.vy += rel * ny * 0.9;
+        b.vx -= rel * nx * 0.9;
+        b.vy -= rel * ny * 0.9;
+      }
     }
+  const R = L.rising;
+  if (R) {
+    const u = Math.min(1, (performance.now() - R.t0) / R.ms),
+      e = 1 - (1 - u) ** 3;
+    R.ball.x = R.x0 + (g.cx - R.x0) * e;
+    R.ball.y = R.y0 + (g.cy - g.R - r * 0.2 - R.y0) * e;
   }
 }
-function drawBall(c, x, y, r, col, text) {
-  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-  g.addColorStop(0, '#fff');
-  g.addColorStop(0.25, col);
-  g.addColorStop(1, col);
+function paintBall(c, b, r, big) {
+  const gr = c.createRadialGradient(b.x - r * 0.35, b.y - r * 0.4, r * 0.1, b.x, b.y, r);
+  gr.addColorStop(0, '#fff');
+  gr.addColorStop(0.25, b.col);
+  gr.addColorStop(1, b.col);
   c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  c.fillStyle = g;
+  c.arc(b.x, b.y, r, 0, Math.PI * 2);
+  c.fillStyle = gr;
   c.fill();
-  c.beginPath();
-  c.arc(x, y, r * 0.66, 0, Math.PI * 2);
+  if (big) {
+    c.lineWidth = 4;
+    c.strokeStyle = '#fff';
+    c.stroke();
+  }
+  if (r < 13) return;
+  const nm = pName(b.id),
+    label = r < 22 ? initial(nm) : nm;
   c.fillStyle = '#fff';
-  c.fill();
-  let fs = r * (text.length > 2 ? 0.5 : 0.62);
-  c.font = `800 ${fs}px Pretendard,"Malgun Gothic",sans-serif`;
-  while (c.measureText(text).width > r * 1.2 && fs > 8)
-    c.font = `800 ${(fs -= 1)}px Pretendard,"Malgun Gothic",sans-serif`;
-  c.fillStyle = '#191F28';
+  c.font = `700 ${Math.round(Math.min(r * 0.62, (r * 1.7) / Math.max(2, [...label].length) * 1.15))}px Pretendard,'Malgun Gothic',sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(text, x, y + 1);
+  c.lineWidth = 3;
+  c.strokeStyle = 'rgba(0,0,0,.25)';
+  c.strokeText(label, b.x, b.y + 1);
+  c.fillText(label, b.x, b.y + 1);
 }
-function drawLotto(cv, L, now) {
-  const dpr = window.devicePixelRatio || 1,
-    W = cv.clientWidth,
-    H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-  }
+function paintDrum(cv, L, g, r) {
+  const dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(g.W * dpr)) cv.width = Math.round(g.W * dpr);
+  if (cv.height !== Math.round(g.H * dpr)) cv.height = Math.round(g.H * dpr);
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.clearRect(0, 0, W, H);
-  const R = Math.min(H * 0.38, W * 0.26),
-    cx = W * 0.36,
-    cy = H * 0.46,
-    tx = W * 0.74,
-    bigR = Math.min(H * 0.22, W * 0.13),
-    rb = ballR(L.balls.size) * R;
-  // 받침대
-  c.fillStyle = '#D1D6DB';
+  c.clearRect(0, 0, g.W, g.H);
+  c.fillStyle = '#c9d2dc';
+  c.fillRect(g.cx - 26, g.cy - g.R - 30, 52, 30);
+  const glass = c.createRadialGradient(g.cx - g.R * 0.3, g.cy - g.R * 0.4, g.R * 0.1, g.cx, g.cy, g.R);
+  glass.addColorStop(0, 'rgba(255,255,255,.95)');
+  glass.addColorStop(1, 'rgba(214,228,245,.9)');
   c.beginPath();
-  c.moveTo(cx - R * 0.35, cy + R * 0.9);
-  c.lineTo(cx + R * 0.35, cy + R * 0.9);
-  c.lineTo(cx + R * 0.6, H - 14);
-  c.lineTo(cx - R * 0.6, H - 14);
-  c.closePath();
+  c.arc(g.cx, g.cy, g.R, 0, Math.PI * 2);
+  c.fillStyle = glass;
   c.fill();
-  // 유리 추첨기
-  const g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R);
-  g.addColorStop(0, '#FFFFFF');
-  g.addColorStop(1, '#E8F0FE');
-  c.beginPath();
-  c.arc(cx, cy, R, 0, Math.PI * 2);
-  c.fillStyle = g;
-  c.fill();
-  c.fillStyle = '#C9D6E8';
-  c.fillRect(cx - rb * 1.3, cy - R - 26, rb * 2.6, 30);
-  for (const b of L.balls.values()) drawBall(c, cx + b.x * R, cy + b.y * R, rb, b.col, initial(pName(b.id)));
   c.lineWidth = 6;
-  c.strokeStyle = '#C9D6E8';
-  c.beginPath();
-  c.arc(cx, cy, R, 0, Math.PI * 2);
+  c.strokeStyle = '#b0c4de';
   c.stroke();
+  L.balls.filter((b) => b !== L.rising?.ball).forEach((b) => paintBall(c, b, r));
+  if (L.rising) paintBall(c, L.rising.ball, r * 1.25, true);
   c.beginPath();
-  c.arc(cx, cy, R * 0.92, -2.4, -1.9);
-  c.strokeStyle = 'rgba(255,255,255,.9)';
-  c.stroke();
-  // 나오는 공: 추첨기 입구로 올라간 뒤 오른쪽 받침으로 날아가며 커져요
-  const O = L.out;
-  if (O) {
-    const p = Math.min(1, (now - O.t0) / O.dur),
-      ex = cx,
-      ey = cy - R - 18;
-    let x, y, r;
-    if (p < 0.35) {
-      const k = p / 0.35;
-      x = cx + O.x * R + (ex - cx - O.x * R) * k;
-      y = cy + O.y * R + (ey - cy - O.y * R) * k;
-      r = rb;
-    } else {
-      const k = (p - 0.35) / 0.65,
-        e = 1 - (1 - k) ** 3,
-        mx = (ex + tx) / 2,
-        my = ey - R * 0.5;
-      x = (1 - e) ** 2 * ex + 2 * (1 - e) * e * mx + e * e * tx;
-      y = (1 - e) ** 2 * ey + 2 * (1 - e) * e * my + e * e * cy;
-      r = rb + (bigR - rb) * e;
-    }
-    drawBall(c, x, y, r, O.col, p < 0.35 ? initial(pName(O.id)) : pName(O.id));
-  } else if (L.last) {
-    drawBall(c, tx, cy, bigR, L.last.col, pName(L.last.id));
-    const tm = S.teams[L.last.team];
-    const tn = tm ? tm.name || `${L.last.team + 1}조` : '';
-    pill(c, tx, cy + bigR + 34, `${tn} 합류!`, color(L.last.team), '#fff', bigR * 2.4);
-  } else {
-    c.setLineDash([8, 8]);
-    c.lineWidth = 3;
-    c.strokeStyle = '#D1D6DB';
-    c.beginPath();
-    c.arc(tx, cy, bigR, 0, Math.PI * 2);
-    c.stroke();
-    c.setLineDash([]);
-    c.fillStyle = '#8B95A1';
-    c.font = '700 16px Pretendard,"Malgun Gothic",sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(S.draw.pool.length ? '뽑힌 공이 여기로 나와요' : '추첨이 끝났어요', tx, cy);
-  }
-}
-function pill(c, x, y, text, bg, fg, maxW) {
-  c.font = '700 16px Pretendard,"Malgun Gothic",sans-serif';
-  let t = text;
-  while (c.measureText(t).width > maxW - 24 && t.length > 1) t = t.slice(0, -1);
-  if (t !== text) t = t.slice(0, -1) + '…';
-  const w = c.measureText(t).width + 28,
-    h = 36;
-  c.beginPath();
-  c.roundRect(x - w / 2, y - h / 2, w, h, 12);
-  c.fillStyle = bg;
+  c.ellipse(g.cx - g.R * 0.45, g.cy - g.R * 0.55, g.R * 0.22, g.R * 0.08, -0.6, 0, Math.PI * 2);
+  c.fillStyle = 'rgba(255,255,255,.55)';
   c.fill();
-  c.fillStyle = fg;
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText(t, x, y + 1);
+  c.fillStyle = '#8b95a1';
+  c.fillRect(g.cx - 60, g.cy + g.R - 4, 120, 26);
 }
-// 조편성 화면이 떠 있는 동안 계속 돌아요. 화면이 다시 그려져도 새 캔버스를 찾아서 그려요.
+// 추첨 화면이 떠 있는 동안만 돌아요. 화면이 다시 그려져도 캔버스를 매번 새로 찾아요.
 function lottoLoop() {
-  const L = lottoSync();
+  const L = lottoState();
   if (L.raf) return;
-  let prev = performance.now();
-  const f = (t) => {
+  const frame = () => {
     const cv = $('#lotto');
-    if (!cv || ui.lotto !== L) return void (L.raf = 0);
-    lottoStep(L, Math.min(0.033, (t - prev) / 1000));
-    prev = t;
-    drawLotto(cv, L, t);
-    L.raf = requestAnimationFrame(f);
+    if (!cv) return void (L.raf = 0);
+    const g = lottoGeom(cv);
+    syncBalls(L, g);
+    const r = ballRadius(g.R, L.balls.length);
+    stepBalls(L, g, r);
+    paintDrum(cv, L, g, r);
+    L.raf = requestAnimationFrame(frame);
   };
-  L.raf = requestAnimationFrame(f);
+  L.raf = requestAnimationFrame(frame);
 }
-function setDrawBtns(dis) {
-  document
-    .querySelectorAll('[data-a=lottoPick],[data-a=lottoAll],[data-a=resetTeams],[data-a=lspeed]')
-    .forEach((b) => (b.disabled = dis));
+async function drawBall(ms) {
+  const L = lottoState(),
+    cv = $('#lotto'),
+    g = cv && lottoGeom(cv);
+  L.mix = true;
+  sfxRoll((ms * 0.55) / 1000);
+  await sleep(ms * 0.55);
+  const pool = new Set(S.draw.pool),
+    top = g ? g.cy - g.R : 0;
+  const ball = L.balls
+    .filter((b) => pool.has(b.id))
+    .reduce((best, b) => (!best || b.y - top < best.y - top ? b : best), null) || { id: pick(S.draw.pool), x: 0, y: 0 };
+  L.mix = false;
+  L.rising = { ball, x0: ball.x, y0: ball.y, t0: performance.now(), ms: ms * 0.3 };
+  tone(660, 0.12, 'triangle', 0.1);
+  await sleep(ms * 0.35);
+  L.rising = null;
+  L.balls = L.balls.filter((b) => b !== ball);
+  return ball.id;
 }
-async function runPick(fast) {
+// 마지막 라운드처럼 남은 인원이 조 수보다 적으면 인원이 적은 조 중에서 무작위로 받아요.
+function roundTargets(k) {
+  const n = S.teams.length;
+  if (k >= n) return [...Array(n).keys()];
+  const byLoad = shuffle([...Array(n).keys()]).sort(
+    (a, b) => S.teams[a].members.length - S.teams[b].members.length
+  );
+  return byLoad.slice(0, k).sort((a, b) => a - b);
+}
+async function runRound(fast) {
   if (ui.anim || S.draw.status !== 'drawing' || !S.draw.pool.length) return;
+  const L = lottoState();
   ui.anim = true;
-  setDrawBtns(true);
-  const L = lottoSync(),
-    ti = nextTeam(),
-    mix = fast ? 0.8 : SPEEDS[S.drawSpeed || 'normal'].sec;
-  L.last = null;
+  L.out = [];
+  render();
+  const ms = fast ? RUSH_MS : SPEEDS[S.drawSpeed || 'normal'].ms;
   try {
-    L.blow = 1;
-    sfxRoll(mix);
-    await sleep(mix * 1000);
-    L.blow = 0;
-    const id = S.draw.pool[Math.floor(Math.random() * S.draw.pool.length)],
-      b = L.balls.get(id) || { x: 0, y: 0, col: color(0) };
-    L.balls.delete(id);
-    L.out = { id, x: b.x, y: b.y, col: b.col, t0: performance.now(), dur: fast ? 600 : 1300 };
-    sfxPop();
-    await sleep(L.out.dur);
-    L.out = null;
-    L.last = { id, team: ti, col: b.col };
-    S.teams[ti].members.push(id);
-    ui.newIds.add(id);
-    S.draw.pool = S.draw.pool.filter((x) => x !== id);
-    sfxDing();
+    for (const ti of roundTargets(Math.min(S.teams.length, S.draw.pool.length))) {
+      L.turn = ti;
+      render();
+      const id = await drawBall(ms);
+      S.teams[ti].members.push(id);
+      S.draw.pool = S.draw.pool.filter((x) => x !== id);
+      L.out.push({ id, ti });
+      ui.newIds.add(id);
+      sfxPop();
+      save();
+      await sleep(fast ? 150 : 450);
+    }
+    S.draw.round++;
+    setTimeout(sfxDing, 150);
   } finally {
     ui.anim = false;
-    L.blow = 0;
+    L.turn = null;
   }
   save();
   if (!S.draw.pool.length)
@@ -277,7 +233,16 @@ async function runPick(fast) {
 }
 async function runAll() {
   while (S.draw.status === 'drawing' && S.draw.pool.length) {
-    await runPick(true);
-    if (S.draw.pool.length) await sleep(400);
+    await runRound(true);
+    if (S.draw.pool.length) await sleep(500);
   }
+}
+function lottoTray() {
+  const L = lottoState(),
+    cells = S.teams.map((t, i) => {
+      const hit = L.out.find((o) => o.ti === i),
+        on = L.turn === i;
+      return `<div class="lt-row ${on ? 'on' : ''}"><span class="lt-team" style="background:${color(i)}">${esc(t.name || `${i + 1}조`)}</span>${hit ? `<span class="lt-ball" style="--c:${color(i)}">${esc(pName(hit.id))}</span>` : `<span class="lt-wait">${on ? '추첨 중…' : ''}</span>`}</div>`;
+    });
+  return `<div class="lt-tray"><div class="lt-h">이번 라운드</div>${cells.join('')}</div>`;
 }

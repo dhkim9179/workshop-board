@@ -3,6 +3,9 @@ body.noscroll {
   overflow: hidden;
 }
 .qz {
+  --bg1: #ffd43b;
+  --bg2: #ffe380;
+  --spin: 80s;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -11,7 +14,7 @@ body.noscroll {
   color: #1b1b1b;
   display: flex;
   flex-direction: column;
-  background: #ffd43b;
+  background: var(--bg1);
   font-family: 'Jua', Pretendard, 'Malgun Gothic', sans-serif;
   letter-spacing: 0;
   animation: fade 0.2s;
@@ -24,8 +27,8 @@ body.noscroll {
   width: 300vmax;
   height: 300vmax;
   margin: -150vmax 0 0 -150vmax;
-  background: repeating-conic-gradient(#ffe380 0 9deg, #ffd43b 9deg 18deg);
-  animation: spin 80s linear infinite;
+  background: repeating-conic-gradient(var(--bg2) 0 9deg, var(--bg1) 9deg 18deg);
+  animation: spin var(--spin) linear infinite;
   z-index: -1;
 }
 @keyframes spin {
@@ -54,15 +57,15 @@ body.noscroll {
   transform: rotate(-6deg);
 }
 .qz-title {
-  font-size: 26px;
+  font-size: 20px;
   margin-left: 4px;
 }
 .qz-chip {
   background: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 999px;
-  padding: 4px 14px;
-  font-size: 19px;
+  padding: 3px 12px;
+  font-size: 15px;
 }
 .qz-icon {
   width: 44px;
@@ -79,8 +82,8 @@ body.noscroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.8vh, 20px);
-  padding: 4px 24px;
+  gap: 16px;
+  padding: 8px 24px;
   text-align: center;
   min-height: 0;
   overflow: auto;
@@ -90,21 +93,51 @@ body.noscroll {
   color: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 999px;
-  padding: 10px 28px;
-  font-size: clamp(22px, 2.8vh, 30px);
+  padding: 8px 22px;
+  font-size: 22px;
   box-shadow: 4px 4px 0 #1b1b1b;
 }
-.qz-hint {
+/* 힌트는 공개될 때마다 오른쪽으로 이어 붙고, 줄이 차면 다음 줄로 넘어가요. */
+.qz-hints {
+  list-style: none;
+  margin: 0;
   background: #fff;
   border: 3px dashed #1b1b1b;
   border-radius: 16px;
-  padding: 8px 20px;
-  font-size: clamp(22px, min(3.4vw, 3.9vh), 42px);
-  max-width: min(900px, 92vw);
+  padding: 10px 20px;
+  max-width: min(1200px, 94vw);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+}
+.qz-hints li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(15px, 1.7vw, 20px);
+  color: #6b6b6b;
+}
+.qz-hints li.new {
+  font-size: clamp(18px, 2.2vw, 26px);
+  color: #1b1b1b;
+  animation: up 0.3s;
+}
+.qz-hints b {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #ffd43b;
+  font-size: 0.75em;
+  display: grid;
+  place-items: center;
 }
 .qz-code {
   margin-top: -8px;
-  font-size: 18px;
+  font-size: 15px;
   color: #5c4a00;
 }
 .qz-big {
@@ -117,13 +150,108 @@ body.noscroll {
   paint-order: stroke fill;
   text-shadow: 6px 6px 0 #1b1b1b;
 }
+/* 진행 화면은 3단: 왼쪽 사회자 말풍선, 가운데 문제, 오른쪽 분위기 리액션. 좁은 화면에서는 가운데로 모여요. */
+.qz-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+.qz-stage > .qz-main {
+  align-self: stretch;
+}
+.qz-side {
+  flex: 0 0 clamp(200px, 19vw, 320px);
+  padding: 0 18px;
+  display: flex;
+  justify-content: center;
+}
 .qz-prize {
+  position: relative;
   background: #fff;
-  border: 3px solid #1b1b1b;
-  border-radius: 16px;
-  padding: 10px 24px;
-  font-size: clamp(20px, 2.6vh, 28px);
-  box-shadow: 4px 4px 0 #1b1b1b;
+  border: 4px solid #1b1b1b;
+  border-radius: 22px;
+  padding: 14px 18px 16px;
+  box-shadow: 6px 6px 0 #1b1b1b;
+  font:
+    clamp(20px, 1.9vw, 30px)/1.35 'Jua',
+    'Malgun Gothic',
+    sans-serif;
+  text-align: center;
+  word-break: keep-all;
+}
+.qz-side.l .qz-prize::after {
+  content: '';
+  position: absolute;
+  right: -16px;
+  top: 40%;
+  border: 10px solid transparent;
+  border-left: 14px solid #1b1b1b;
+}
+.qz-mc {
+  display: block;
+  font-size: 0.6em;
+  color: #868e96;
+  margin-bottom: 4px;
+}
+.qz-react {
+  background: #1b1b1b;
+  color: #fff;
+  border: 4px solid #fff;
+  border-radius: 22px;
+  padding: 16px 16px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+  font:
+    clamp(26px, 2.6vw, 44px)/1.15 'Black Han Sans',
+    'Malgun Gothic',
+    sans-serif;
+  text-align: center;
+  word-break: keep-all;
+  transform: rotate(3deg);
+}
+.qz-react.pop {
+  animation: reactIn 0.6s 1.2s both;
+}
+.qz-react.pop.now {
+  animation-delay: 0s;
+}
+@keyframes reactIn {
+  0% {
+    transform: rotate(3deg) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(-4deg) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(3deg) scale(1);
+  }
+}
+@media (max-width: 1100px) {
+  .qz-stage {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 8px 12px;
+    padding-top: 6px;
+  }
+  .qz-stage > .qz-main {
+    flex: 1 1 100%;
+  }
+  .qz-side {
+    flex: 0 1 auto;
+    padding: 0;
+    order: -1;
+  }
+  .qz-side.l .qz-prize::after {
+    display: none;
+  }
+  .qz-prize,
+  .qz-react {
+    font-size: 20px;
+    padding: 8px 14px;
+  }
 }
 .qz-board {
   position: relative;
@@ -131,12 +259,26 @@ body.noscroll {
 }
 .qz-tiles {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: calc(var(--s) * 0.42);
+  flex-direction: column;
+  align-items: center;
   row-gap: calc(var(--s) * 0.22);
   max-width: 94vw;
   perspective: 800px;
+}
+.qz-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: calc(var(--s) * 0.42);
+  row-gap: calc(var(--s) * 0.22);
+}
+.qz-ll {
+  background: #1b1b1b;
+  color: #fff;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: clamp(16px, calc(var(--s) * 0.28), 30px);
 }
 .qz-word {
   display: inline-flex;
@@ -238,6 +380,11 @@ body.noscroll {
   justify-content: center;
   max-width: min(900px, 92vw);
 }
+/* 카테고리를 두 줄로 반씩 나눠요(앞 7개, 뒤 6개). 좁은 화면에서는 줄마다 다시 접혀요. */
+.qz-br {
+  flex-basis: 100%;
+  height: 0;
+}
 .qz-ctrl {
   display: flex;
   gap: 12px;
@@ -245,14 +392,14 @@ body.noscroll {
   justify-content: center;
 }
 .pbtn {
-  height: clamp(46px, 5.8vh, 62px);
+  height: 50px;
   padding: 0 20px;
   border-radius: 14px;
   background: #fff;
   border: 3px solid #1b1b1b;
   box-shadow: 4px 4px 0 #1b1b1b;
   font:
-    clamp(19px, 2.2vh, 24px) 'Jua',
+    19px 'Jua',
     Pretendard,
     'Malgun Gothic',
     sans-serif;
@@ -279,8 +426,8 @@ body.noscroll {
   box-shadow: 3px 3px 0 #1b1b1b;
 }
 .pbtn.lg {
-  height: clamp(64px, 7.2vh, 78px);
-  font-size: clamp(24px, 2.8vh, 30px);
+  height: 64px;
+  font-size: 24px;
   padding: 0 28px;
 }
 .pbtn.o {
@@ -332,7 +479,7 @@ kbd {
   padding: 12px 20px 18px;
 }
 .qz-foot-t {
-  font-size: 18px;
+  font-size: 15px;
   color: #555;
   margin-bottom: 10px;
   text-align: center;
@@ -350,14 +497,14 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: clamp(46px, 5.8vh, 62px);
+  height: 50px;
   padding: 0 14px;
   border-radius: 14px;
   background: #fff9db;
   border: 3px solid #1b1b1b;
   box-shadow: 3px 3px 0 #1b1b1b;
   font:
-    clamp(19px, 2.2vh, 24px) 'Jua',
+    19px 'Jua',
     Pretendard,
     'Malgun Gothic',
     sans-serif;
@@ -381,7 +528,7 @@ button.pl:hover {
 }
 .pl .key {
   font:
-    600 15px Pretendard,
+    600 12px Pretendard,
     'Malgun Gothic',
     sans-serif;
   background: #1b1b1b;
@@ -393,7 +540,7 @@ button.pl:hover {
 .qz-rrow .sc {
   min-width: 28px;
   text-align: center;
-  font-size: 21px;
+  font-size: 16px;
   background: #1b1b1b;
   color: #ffd43b;
   border-radius: 8px;
@@ -515,161 +662,82 @@ body.present .pod {
     transition: none !important;
   }
 }
-.pbtn:disabled {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
-  box-shadow: 4px 4px 0 #1b1b1b;
+
+/* 판 점수에 따른 분위기 (13-quiz-play.js의 MOODS) */
+.qz.m-comeback {
+  --bg1: #9775fa;
+  --bg2: #b197fc;
+  --spin: 10s;
 }
-.pbtn small {
-  font-size: 0.7em;
-  opacity: 0.75;
+.qz.m-equalize {
+  --bg1: #38d9a9;
+  --bg2: #63e6be;
+  --spin: 24s;
 }
-/* 점수 단계별 배경: 불붙음 → 매치 포인트 → 듀스로 갈수록 빨라지고 진해져요 */
-.qz {
-  transition: background-color 0.6s;
+.qz.m-rally {
+  --bg1: #ff922b;
+  --bg2: #ffd43b;
+  --spin: 14s;
 }
-/* 응원: 하늘색 줄무늬에 하얀 빛이 아래에서 차올라요 */
-.qz.lv-cheer {
-  background: #4dabf7;
+.qz.m-streak {
+  --bg1: #f783ac;
+  --bg2: #faa2c1;
+  --spin: 12s;
 }
-.qz.lv-cheer::before {
-  background: repeating-conic-gradient(#74c0fc 0 9deg, #4dabf7 9deg 18deg);
-  animation-duration: 30s;
-}
-.qz.lv-cheer::after {
+.qz.m-comeback::after,
+.qz.m-streak::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.55), transparent 55%);
-  animation: qzPulse 1.1s ease-in-out infinite alternate;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.45), transparent 60%);
+  animation: pulse 0.6s ease-in-out infinite alternate;
 }
-.qz.lv-hot {
-  background: #ff922b;
+.qz.m-close {
+  --bg1: #ffa94d;
+  --bg2: #ffc078;
+  --spin: 30s;
 }
-.qz.lv-hot::before {
-  background: repeating-conic-gradient(#ffa94d 0 9deg, #ff922b 9deg 18deg);
-  animation-duration: 40s;
+.qz.m-blowout {
+  --bg1: #74c0fc;
+  --bg2: #a5d8ff;
+  --spin: 120s;
 }
-.qz.lv-match {
-  background: #f03e3e;
+.qz.m-matchpoint {
+  --bg1: #ff6b6b;
+  --bg2: #ff8787;
+  --spin: 16s;
 }
-.qz.lv-match::before {
-  background: repeating-conic-gradient(#ff6b6b 0 9deg, #f03e3e 9deg 18deg);
-  animation-duration: 18s;
-}
-.qz.lv-deuce {
-  background: #2b1055;
-}
-.qz.lv-deuce::before {
-  background: repeating-conic-gradient(#43207f 0 9deg, #2b1055 9deg 18deg);
-  animation-duration: 9s;
-}
-.qz.lv-win::before {
-  background: repeating-conic-gradient(#fff3bf 0 9deg, #ffe066 9deg 18deg);
-}
-.qz.lv-match::after,
-.qz.lv-deuce::after {
+.qz.m-matchpoint::after,
+.qz.m-deuce::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  box-shadow: inset 0 0 140px 50px rgba(110, 0, 0, 0.55);
-  animation: qzPulse 0.9s ease-in-out infinite alternate;
+  box-shadow: inset 0 0 120px 30px rgba(201, 42, 42, 0.55);
+  animation: pulse 0.9s ease-in-out infinite alternate;
 }
-.qz.lv-deuce::after {
-  box-shadow: inset 0 0 160px 60px rgba(255, 255, 255, 0.35);
-  animation: qzFlash 2.4s steps(1) infinite;
+.qz.m-deuce {
+  --bg1: #c92a2a;
+  --bg2: #e03131;
+  --spin: 8s;
 }
-@keyframes qzPulse {
+
+.qz.m-deuce .qz-code,
+.qz.m-deuce .qz-title {
+  color: #fff;
+}
+.qz.m-deuce::after {
+  box-shadow: inset 0 0 160px 50px rgba(0, 0, 0, 0.6);
+  animation-duration: 0.45s;
+}
+@keyframes pulse {
   from {
     opacity: 0.35;
   }
   to {
     opacity: 1;
   }
-}
-@keyframes qzFlash {
-  0%,
-  46%,
-  52%,
-  100% {
-    opacity: 0;
-  }
-  48%,
-  50% {
-    opacity: 1;
-  }
-}
-.qz.lv-match .qz-title,
-.qz.lv-match .qz-code,
-.qz.lv-match .qz-note,
-.qz.lv-deuce .qz-title,
-.qz.lv-deuce .qz-code,
-.qz.lv-deuce .qz-note {
-  color: #fff;
-}
-.qz-alert {
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  z-index: 5;
-  pointer-events: none;
-  white-space: nowrap;
-  font:
-    clamp(48px, 9vw, 130px)/1 'Black Han Sans',
-    'Malgun Gothic',
-    sans-serif;
-  color: #fff;
-  -webkit-text-stroke: 4px #1b1b1b;
-  paint-order: stroke fill;
-  text-shadow: 7px 7px 0 #1b1b1b;
-  opacity: 0;
-  animation: qzAlert 1.9s ease-out;
-}
-@keyframes qzAlert {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(2.4) rotate(-8deg);
-  }
-  15%,
-  75% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(-4deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.9) rotate(-4deg);
-  }
-}
-/* 두 줄 초성(나라-수도): 줄 사이를 조금 띄워요 */
-.qz-tiles + .qz-tiles {
-  margin-top: calc(var(--s) * 0.3);
-}
-/* 연 힌트는 번호를 붙여 한 상자에 차례로 쌓여요 */
-.qz-hint {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px 18px;
-  font-size: clamp(18px, min(2.8vw, 3.2vh), 36px);
-}
-.qz-hint span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.qz-hint b {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: 50%;
-  background: #1b1b1b;
-  color: #ffd43b;
-  font-size: 0.7em;
 }

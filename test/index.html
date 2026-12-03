@@ -10,7 +10,7 @@
 /* ===== app.css ===== */
 /* VOICE: 친근하고 깔끔한 금융앱 톤 — 토스처럼 큰 굵은 문장, 네이버처럼 정돈된 탭
    IDEA: 행사 진행자의 현황판 — 화면에 띄워두고 같이 보는 보드
-   PICTURE: 로또 추첨기 캔버스와 조 카드 보드 자체가 그림
+   PICTURE: 로또 추첨기와 조 카드 보드 자체가 그림
    COLOUR and TYPE: 흰 카드 + 연회색 바탕, 토스 블루 주색, 네이버 그린 브랜드 포인트 / 맑은 고딕·Pretendard
    LAYOUT: 상단 고정 탭, 1200px 카드 컬럼, 하단 고정 CTA */
 :root {
@@ -674,16 +674,91 @@ button.chip:hover {
   margin: 0 auto;
   pointer-events: auto;
 }
+.mname {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.mname:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
 .lotto-box {
-  position: relative;
   margin-top: 20px;
   background: var(--g50);
   border-radius: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr);
+  gap: 12px;
+  padding: 12px;
 }
 .lotto-box canvas {
   display: block;
   width: 100%;
-  height: 480px;
+  height: 440px;
+}
+.lt-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: center;
+}
+.lt-h {
+  font-weight: 700;
+  color: var(--g600);
+  font-size: 15px;
+}
+.lt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 6px 10px;
+  transition: box-shadow 0.2s;
+}
+.lt-row.on {
+  box-shadow: 0 0 0 3px var(--blue);
+}
+.lt-team {
+  color: #fff;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 14px;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lt-ball {
+  background: radial-gradient(circle at 22% 25%, rgba(255, 255, 255, 0.8), var(--c) 22%);
+  color: #fff;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 6px 16px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  animation: ltPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.lt-wait {
+  color: var(--g500);
+  font-size: 14px;
+}
+@keyframes ltPop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+@media (max-width: 720px) {
+  .lotto-box {
+    grid-template-columns: 1fr;
+  }
 }
 .seg.mini {
   display: inline-flex;
@@ -1155,21 +1230,6 @@ table.t td.b {
   font-size: 14px;
   color: var(--g700);
 }
-.turn-now {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 18px;
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: var(--g50);
-  border-left: 6px solid var(--c);
-  font-size: 19px;
-  font-weight: 700;
-}
-.turn-now .dot {
-  background: var(--c);
-}
 
 /* ===== lucky.css ===== */
 /* 럭키드로우 돌림판 */
@@ -1385,6 +1445,9 @@ body.noscroll {
   overflow: hidden;
 }
 .qz {
+  --bg1: #ffd43b;
+  --bg2: #ffe380;
+  --spin: 80s;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -1393,7 +1456,7 @@ body.noscroll {
   color: #1b1b1b;
   display: flex;
   flex-direction: column;
-  background: #ffd43b;
+  background: var(--bg1);
   font-family: 'Jua', Pretendard, 'Malgun Gothic', sans-serif;
   letter-spacing: 0;
   animation: fade 0.2s;
@@ -1406,8 +1469,8 @@ body.noscroll {
   width: 300vmax;
   height: 300vmax;
   margin: -150vmax 0 0 -150vmax;
-  background: repeating-conic-gradient(#ffe380 0 9deg, #ffd43b 9deg 18deg);
-  animation: spin 80s linear infinite;
+  background: repeating-conic-gradient(var(--bg2) 0 9deg, var(--bg1) 9deg 18deg);
+  animation: spin var(--spin) linear infinite;
   z-index: -1;
 }
 @keyframes spin {
@@ -1436,15 +1499,15 @@ body.noscroll {
   transform: rotate(-6deg);
 }
 .qz-title {
-  font-size: 26px;
+  font-size: 20px;
   margin-left: 4px;
 }
 .qz-chip {
   background: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 999px;
-  padding: 4px 14px;
-  font-size: 19px;
+  padding: 3px 12px;
+  font-size: 15px;
 }
 .qz-icon {
   width: 44px;
@@ -1461,8 +1524,8 @@ body.noscroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(10px, 1.8vh, 20px);
-  padding: 4px 24px;
+  gap: 16px;
+  padding: 8px 24px;
   text-align: center;
   min-height: 0;
   overflow: auto;
@@ -1472,21 +1535,51 @@ body.noscroll {
   color: #fff;
   border: 3px solid #1b1b1b;
   border-radius: 999px;
-  padding: 10px 28px;
-  font-size: clamp(22px, 2.8vh, 30px);
+  padding: 8px 22px;
+  font-size: 22px;
   box-shadow: 4px 4px 0 #1b1b1b;
 }
-.qz-hint {
+/* 힌트는 공개될 때마다 오른쪽으로 이어 붙고, 줄이 차면 다음 줄로 넘어가요. */
+.qz-hints {
+  list-style: none;
+  margin: 0;
   background: #fff;
   border: 3px dashed #1b1b1b;
   border-radius: 16px;
-  padding: 8px 20px;
-  font-size: clamp(22px, min(3.4vw, 3.9vh), 42px);
-  max-width: min(900px, 92vw);
+  padding: 10px 20px;
+  max-width: min(1200px, 94vw);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+}
+.qz-hints li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(15px, 1.7vw, 20px);
+  color: #6b6b6b;
+}
+.qz-hints li.new {
+  font-size: clamp(18px, 2.2vw, 26px);
+  color: #1b1b1b;
+  animation: up 0.3s;
+}
+.qz-hints b {
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #1b1b1b;
+  color: #ffd43b;
+  font-size: 0.75em;
+  display: grid;
+  place-items: center;
 }
 .qz-code {
   margin-top: -8px;
-  font-size: 18px;
+  font-size: 15px;
   color: #5c4a00;
 }
 .qz-big {
@@ -1499,13 +1592,108 @@ body.noscroll {
   paint-order: stroke fill;
   text-shadow: 6px 6px 0 #1b1b1b;
 }
+/* 진행 화면은 3단: 왼쪽 사회자 말풍선, 가운데 문제, 오른쪽 분위기 리액션. 좁은 화면에서는 가운데로 모여요. */
+.qz-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+}
+.qz-stage > .qz-main {
+  align-self: stretch;
+}
+.qz-side {
+  flex: 0 0 clamp(200px, 19vw, 320px);
+  padding: 0 18px;
+  display: flex;
+  justify-content: center;
+}
 .qz-prize {
+  position: relative;
   background: #fff;
-  border: 3px solid #1b1b1b;
-  border-radius: 16px;
-  padding: 10px 24px;
-  font-size: clamp(20px, 2.6vh, 28px);
-  box-shadow: 4px 4px 0 #1b1b1b;
+  border: 4px solid #1b1b1b;
+  border-radius: 22px;
+  padding: 14px 18px 16px;
+  box-shadow: 6px 6px 0 #1b1b1b;
+  font:
+    clamp(20px, 1.9vw, 30px)/1.35 'Jua',
+    'Malgun Gothic',
+    sans-serif;
+  text-align: center;
+  word-break: keep-all;
+}
+.qz-side.l .qz-prize::after {
+  content: '';
+  position: absolute;
+  right: -16px;
+  top: 40%;
+  border: 10px solid transparent;
+  border-left: 14px solid #1b1b1b;
+}
+.qz-mc {
+  display: block;
+  font-size: 0.6em;
+  color: #868e96;
+  margin-bottom: 4px;
+}
+.qz-react {
+  background: #1b1b1b;
+  color: #fff;
+  border: 4px solid #fff;
+  border-radius: 22px;
+  padding: 16px 16px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
+  font:
+    clamp(26px, 2.6vw, 44px)/1.15 'Black Han Sans',
+    'Malgun Gothic',
+    sans-serif;
+  text-align: center;
+  word-break: keep-all;
+  transform: rotate(3deg);
+}
+.qz-react.pop {
+  animation: reactIn 0.6s 1.2s both;
+}
+.qz-react.pop.now {
+  animation-delay: 0s;
+}
+@keyframes reactIn {
+  0% {
+    transform: rotate(3deg) scale(0.2);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(-4deg) scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(3deg) scale(1);
+  }
+}
+@media (max-width: 1100px) {
+  .qz-stage {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 8px 12px;
+    padding-top: 6px;
+  }
+  .qz-stage > .qz-main {
+    flex: 1 1 100%;
+  }
+  .qz-side {
+    flex: 0 1 auto;
+    padding: 0;
+    order: -1;
+  }
+  .qz-side.l .qz-prize::after {
+    display: none;
+  }
+  .qz-prize,
+  .qz-react {
+    font-size: 20px;
+    padding: 8px 14px;
+  }
 }
 .qz-board {
   position: relative;
@@ -1513,12 +1701,26 @@ body.noscroll {
 }
 .qz-tiles {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: calc(var(--s) * 0.42);
+  flex-direction: column;
+  align-items: center;
   row-gap: calc(var(--s) * 0.22);
   max-width: 94vw;
   perspective: 800px;
+}
+.qz-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: calc(var(--s) * 0.42);
+  row-gap: calc(var(--s) * 0.22);
+}
+.qz-ll {
+  background: #1b1b1b;
+  color: #fff;
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: clamp(16px, calc(var(--s) * 0.28), 30px);
 }
 .qz-word {
   display: inline-flex;
@@ -1620,6 +1822,11 @@ body.noscroll {
   justify-content: center;
   max-width: min(900px, 92vw);
 }
+/* 카테고리를 두 줄로 반씩 나눠요(앞 7개, 뒤 6개). 좁은 화면에서는 줄마다 다시 접혀요. */
+.qz-br {
+  flex-basis: 100%;
+  height: 0;
+}
 .qz-ctrl {
   display: flex;
   gap: 12px;
@@ -1627,14 +1834,14 @@ body.noscroll {
   justify-content: center;
 }
 .pbtn {
-  height: clamp(46px, 5.8vh, 62px);
+  height: 50px;
   padding: 0 20px;
   border-radius: 14px;
   background: #fff;
   border: 3px solid #1b1b1b;
   box-shadow: 4px 4px 0 #1b1b1b;
   font:
-    clamp(19px, 2.2vh, 24px) 'Jua',
+    19px 'Jua',
     Pretendard,
     'Malgun Gothic',
     sans-serif;
@@ -1661,8 +1868,8 @@ body.noscroll {
   box-shadow: 3px 3px 0 #1b1b1b;
 }
 .pbtn.lg {
-  height: clamp(64px, 7.2vh, 78px);
-  font-size: clamp(24px, 2.8vh, 30px);
+  height: 64px;
+  font-size: 24px;
   padding: 0 28px;
 }
 .pbtn.o {
@@ -1714,7 +1921,7 @@ kbd {
   padding: 12px 20px 18px;
 }
 .qz-foot-t {
-  font-size: 18px;
+  font-size: 15px;
   color: #555;
   margin-bottom: 10px;
   text-align: center;
@@ -1732,14 +1939,14 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: clamp(46px, 5.8vh, 62px);
+  height: 50px;
   padding: 0 14px;
   border-radius: 14px;
   background: #fff9db;
   border: 3px solid #1b1b1b;
   box-shadow: 3px 3px 0 #1b1b1b;
   font:
-    clamp(19px, 2.2vh, 24px) 'Jua',
+    19px 'Jua',
     Pretendard,
     'Malgun Gothic',
     sans-serif;
@@ -1763,7 +1970,7 @@ button.pl:hover {
 }
 .pl .key {
   font:
-    600 15px Pretendard,
+    600 12px Pretendard,
     'Malgun Gothic',
     sans-serif;
   background: #1b1b1b;
@@ -1775,7 +1982,7 @@ button.pl:hover {
 .qz-rrow .sc {
   min-width: 28px;
   text-align: center;
-  font-size: 21px;
+  font-size: 16px;
   background: #1b1b1b;
   color: #ffd43b;
   border-radius: 8px;
@@ -1897,163 +2104,84 @@ body.present .pod {
     transition: none !important;
   }
 }
-.pbtn:disabled {
-  opacity: 0.45;
-  cursor: default;
-  transform: none;
-  box-shadow: 4px 4px 0 #1b1b1b;
+
+/* 판 점수에 따른 분위기 (13-quiz-play.js의 MOODS) */
+.qz.m-comeback {
+  --bg1: #9775fa;
+  --bg2: #b197fc;
+  --spin: 10s;
 }
-.pbtn small {
-  font-size: 0.7em;
-  opacity: 0.75;
+.qz.m-equalize {
+  --bg1: #38d9a9;
+  --bg2: #63e6be;
+  --spin: 24s;
 }
-/* 점수 단계별 배경: 불붙음 → 매치 포인트 → 듀스로 갈수록 빨라지고 진해져요 */
-.qz {
-  transition: background-color 0.6s;
+.qz.m-rally {
+  --bg1: #ff922b;
+  --bg2: #ffd43b;
+  --spin: 14s;
 }
-/* 응원: 하늘색 줄무늬에 하얀 빛이 아래에서 차올라요 */
-.qz.lv-cheer {
-  background: #4dabf7;
+.qz.m-streak {
+  --bg1: #f783ac;
+  --bg2: #faa2c1;
+  --spin: 12s;
 }
-.qz.lv-cheer::before {
-  background: repeating-conic-gradient(#74c0fc 0 9deg, #4dabf7 9deg 18deg);
-  animation-duration: 30s;
-}
-.qz.lv-cheer::after {
+.qz.m-comeback::after,
+.qz.m-streak::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.55), transparent 55%);
-  animation: qzPulse 1.1s ease-in-out infinite alternate;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.45), transparent 60%);
+  animation: pulse 0.6s ease-in-out infinite alternate;
 }
-.qz.lv-hot {
-  background: #ff922b;
+.qz.m-close {
+  --bg1: #ffa94d;
+  --bg2: #ffc078;
+  --spin: 30s;
 }
-.qz.lv-hot::before {
-  background: repeating-conic-gradient(#ffa94d 0 9deg, #ff922b 9deg 18deg);
-  animation-duration: 40s;
+.qz.m-blowout {
+  --bg1: #74c0fc;
+  --bg2: #a5d8ff;
+  --spin: 120s;
 }
-.qz.lv-match {
-  background: #f03e3e;
+.qz.m-matchpoint {
+  --bg1: #ff6b6b;
+  --bg2: #ff8787;
+  --spin: 16s;
 }
-.qz.lv-match::before {
-  background: repeating-conic-gradient(#ff6b6b 0 9deg, #f03e3e 9deg 18deg);
-  animation-duration: 18s;
-}
-.qz.lv-deuce {
-  background: #2b1055;
-}
-.qz.lv-deuce::before {
-  background: repeating-conic-gradient(#43207f 0 9deg, #2b1055 9deg 18deg);
-  animation-duration: 9s;
-}
-.qz.lv-win::before {
-  background: repeating-conic-gradient(#fff3bf 0 9deg, #ffe066 9deg 18deg);
-}
-.qz.lv-match::after,
-.qz.lv-deuce::after {
+.qz.m-matchpoint::after,
+.qz.m-deuce::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  box-shadow: inset 0 0 140px 50px rgba(110, 0, 0, 0.55);
-  animation: qzPulse 0.9s ease-in-out infinite alternate;
+  box-shadow: inset 0 0 120px 30px rgba(201, 42, 42, 0.55);
+  animation: pulse 0.9s ease-in-out infinite alternate;
 }
-.qz.lv-deuce::after {
-  box-shadow: inset 0 0 160px 60px rgba(255, 255, 255, 0.35);
-  animation: qzFlash 2.4s steps(1) infinite;
+.qz.m-deuce {
+  --bg1: #c92a2a;
+  --bg2: #e03131;
+  --spin: 8s;
 }
-@keyframes qzPulse {
+
+.qz.m-deuce .qz-code,
+.qz.m-deuce .qz-title {
+  color: #fff;
+}
+.qz.m-deuce::after {
+  box-shadow: inset 0 0 160px 50px rgba(0, 0, 0, 0.6);
+  animation-duration: 0.45s;
+}
+@keyframes pulse {
   from {
     opacity: 0.35;
   }
   to {
     opacity: 1;
   }
-}
-@keyframes qzFlash {
-  0%,
-  46%,
-  52%,
-  100% {
-    opacity: 0;
-  }
-  48%,
-  50% {
-    opacity: 1;
-  }
-}
-.qz.lv-match .qz-title,
-.qz.lv-match .qz-code,
-.qz.lv-match .qz-note,
-.qz.lv-deuce .qz-title,
-.qz.lv-deuce .qz-code,
-.qz.lv-deuce .qz-note {
-  color: #fff;
-}
-.qz-alert {
-  position: absolute;
-  left: 50%;
-  top: 38%;
-  z-index: 5;
-  pointer-events: none;
-  white-space: nowrap;
-  font:
-    clamp(48px, 9vw, 130px)/1 'Black Han Sans',
-    'Malgun Gothic',
-    sans-serif;
-  color: #fff;
-  -webkit-text-stroke: 4px #1b1b1b;
-  paint-order: stroke fill;
-  text-shadow: 7px 7px 0 #1b1b1b;
-  opacity: 0;
-  animation: qzAlert 1.9s ease-out;
-}
-@keyframes qzAlert {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(2.4) rotate(-8deg);
-  }
-  15%,
-  75% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1) rotate(-4deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.9) rotate(-4deg);
-  }
-}
-/* 두 줄 초성(나라-수도): 줄 사이를 조금 띄워요 */
-.qz-tiles + .qz-tiles {
-  margin-top: calc(var(--s) * 0.3);
-}
-/* 연 힌트는 번호를 붙여 한 상자에 차례로 쌓여요 */
-.qz-hint {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px 18px;
-  font-size: clamp(18px, min(2.8vw, 3.2vh), 36px);
-}
-.qz-hint span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.qz-hint b {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: 50%;
-  background: #1b1b1b;
-  color: #ffd43b;
-  font-size: 0.7em;
 }
 </style>
 </head>
@@ -2073,41 +2201,6 @@ body.present .pod {
 <div id="toastBox"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 <script>
-(() => {
-  const KEY = 'workshop-board-v1';
-  const reset = /[?&]reset\b/.test(location.search);
-  try {
-    if (localStorage.getItem(KEY) && !reset) return;
-  } catch (e) {
-    return;
-  }
-  const names = '김민준 이서연 박지호 최수아 정도윤 강하은 조시우 윤지유 장서준 임채원 한예준 오다은 서주원 신유나 권하준 황서윤 안지민 송태윤 류나연 배현우'.split(' ');
-  const participants = names.map((name, i) => ({ id: 'p' + (i + 1), name }));
-  const teams = ['호랑이팀', '독수리팀', '상어팀', '코끼리팀'].map((name, i) => ({
-    id: 't' + (i + 1),
-    name,
-    leaderId: participants[i * 5].id,
-    members: participants.slice(i * 5 + 1, i * 5 + 5).map((p) => p.id),
-  }));
-  localStorage.setItem(
-    KEY,
-    JSON.stringify({
-      title: '테스트 워크샵',
-      tab: 'games',
-      participants,
-      teamCfg: { n: 4, m: 5 },
-      teams,
-      draw: { status: 'done', pool: [], leaders: [] },
-      games: [
-        { id: 'demo-quiz', name: '초성퀴즈 워크샵 대전', type: 'team', mode: 'quiz', entrants: teams.map((t) => t.id), prizes: ['치킨 기프티콘', '커피 기프티콘', '편의점 상품권'], links: ['', '', ''], overrides: {}, bracket: null, thirdPlace: true, quiz: null },
-      ],
-      sound: true,
-      drawSpeed: 'normal',
-    })
-  );
-  if (reset) history.replaceState(null, '', location.pathname);
-})();
-</script><script>
 {
 /* ===== 01-config.js ===== */
 // 색상, 저장 키, 예시 이름, 팀 이름 추천 목록
@@ -2186,6 +2279,7 @@ const shuffle = (a) => {
 };
 const color = (i) => COLORS[i % COLORS.length];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /* ===== 03-state.js ===== */
 // 상태(localStorage 저장/불러오기)와 이름 헬퍼
@@ -2196,7 +2290,7 @@ function defaultState() {
     participants: [],
     teamCfg: { n: 4, m: 5 },
     teams: [],
-    draw: { status: 'setup', pool: [], leaders: [] },
+    draw: { status: 'setup', pool: [], round: 0, leaders: [] },
     games: [],
     lucky: { nums: {}, order: [], spins: [] },
     sound: true,
@@ -2219,15 +2313,22 @@ function persist() {
 let S = Object.assign(defaultState(), load() || {});
 S.draw = Object.assign(defaultState().draw, S.draw || {});
 // 예전 저장본을 지금 모양으로 맞춰요. 예전 초성퀴즈(모두가 같이 푸는 방식)는 토너먼트로 새로 시작하고,
-// 럭키드로우 번호가 없던 조원에게는 번호를 붙여요.
+// 럭키드로우 번호가 없던 조원에게는 번호를 붙여요. 상품 탭이 있던 버전의 저장본(S.prizes, 등수마다 상품 id)은
+// 등수마다 상품명·링크를 적는 모양으로 되돌려요.
 function upgradeState() {
-  delete S.persons;
   S.lucky = Object.assign(defaultState().lucky, S.lucky);
   assignLuckyNums([...assigned()]);
+  const reg = S.prizes || [];
+  delete S.prizes;
+  delete S.lucky.prize;
+  S.lucky.spins.forEach((s) => delete s.prize);
   S.games.forEach((g) => {
     if (!g.mode) g.mode = g.bracket ? 'bracket' : 'manual';
-    g.links = g.links || [];
-    if (g.mode === 'person') Object.assign(g, { mode: 'quiz', quiz: null }); // 없어진 인물퀴즈는 초성퀴즈로 새로 시작해요
+    if (!g.links) {
+      const ps = g.prizes.map((x) => reg.find((p) => p.id === x));
+      g.links = ps.map((p) => p?.link || '');
+      g.prizes = g.prizes.map((x, i) => (ps[i] ? ps[i].name : x));
+    }
     if (g.mode !== 'quiz') return void (g.quiz = null);
     if (g.quiz?.matches && g.bracket) return;
     g.bracket = g.entrants.length >= 2 ? genBracket(g.entrants) : null;
@@ -2245,9 +2346,9 @@ const ui = {
   quizOpen: false,
   qAnim: false,
   qStamp: null,
+  qMoodFlash: null,
   qKey: null,
   qSpin: false,
-  qLevel: null,
   lucky: null,
   luckyAngle: 0,
   luckyResult: null,
@@ -2335,174 +2436,110 @@ function sfxFanfare() {
   [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.28, 'triangle', 0.16, i * 0.11));
   [1046, 1318, 1568].forEach((f) => tone(f, 0.9, 'triangle', 0.08, 0.48));
 }
-/* 북·심벌 같은 소리는 잡음을 걸러서 만들어요. 시각은 AudioContext 시계(초)로 정해요. */
-let NOISE = null;
-function noiseHit(t, dur, vol, freq, type = 'bandpass', dest) {
-  const a = ac();
-  if (!a) return;
-  if (!NOISE) {
-    NOISE = a.createBuffer(1, a.sampleRate, a.sampleRate);
-    const d = NOISE.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
-  const s = a.createBufferSource(),
-    f = a.createBiquadFilter(),
-    g = a.createGain();
-  s.buffer = NOISE;
-  f.type = type;
-  f.frequency.value = freq;
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(f).connect(g).connect(dest || a.destination);
-  s.start(t, Math.random() * 0.5);
-  s.stop(t + dur + 0.02);
-}
-const sfxCrash = () => {
-  const a = S.sound && ac();
-  if (a) noiseHit(a.currentTime, 1.6, 0.35, 6000, 'highpass');
-};
-// 두구두구: 점점 빨라지고 커지는 스네어 롤. 돌려준 함수를 부르면 멈춰요.
-function sfxDrumroll(ms) {
-  const a = S.sound && ac();
-  if (!a) return () => {};
-  const out = a.createGain(),
-    t0 = a.currentTime,
-    end = t0 + ms / 1000;
-  out.connect(a.destination);
-  for (let t = t0, k = 0; t < end; k++) {
-    const p = (t - t0) / (end - t0);
-    noiseHit(t, 0.09, (0.08 + 0.22 * p) * (k % 2 ? 0.75 : 1), 1800, 'bandpass', out);
-    if (k % 2 === 0) noiseHit(t, 0.12, 0.05 + 0.1 * p, 180, 'lowpass', out);
-    t += 0.095 - 0.05 * p;
-  }
-  return () => {
-    out.gain.setTargetAtTime(0, a.currentTime, 0.03);
-    setTimeout(() => out.disconnect(), 300);
-  };
-}
-/* ---------- 배경음악 ----------
-   트랙은 16분음표 한 칸(step)마다 소리를 예약하는 함수예요. 50ms마다 0.2초 앞까지 미리 예약해요. */
-const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-function syn(dest, t, m, dur, type, vol, m2) {
-  const a = AC,
-    o = a.createOscillator(),
-    g = a.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(hz(m), t);
-  if (m2 !== undefined) o.frequency.exponentialRampToValueAtTime(hz(m2), t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.005);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(dest);
-  o.start(t);
-  o.stop(t + dur + 0.02);
-}
-const kick = (o, t) => syn(o, t, 43, 0.22, 'sine', 0.5, 24);
-const hat = (o, t, v = 0.05) => noiseHit(t, 0.04, v, 8000, 'highpass', o);
-const snare = (o, t, v = 0.16) => noiseHit(t, 0.13, v, 1800, 'bandpass', o);
-// 화음은 근음(MIDI 번호)과 장(0)·단(1)으로 적어요
-const triad = ([r, mi]) => [r, r + (mi ? 3 : 4), r + 7];
-const TRACKS = {
-  lobby: {
-    bpm: 96,
-    play(s, t, d, o) {
-      const ch = triad([[60, 0], [57, 1], [53, 0], [55, 0]][Math.floor(s / 16) % 4]);
-      if (s % 8 === 0) syn(o, t, ch[0] - 12, d * 7, 'triangle', 0.12);
-      if (s % 2 === 0) syn(o, t, ch[(s / 2) % 3] + 12, d * 2, 'triangle', 0.035);
-      if (s % 8 === 4) hat(o, t, 0.03);
-    },
+/* ---------- 초성퀴즈 배경음악 ----------
+   8분음표 16칸을 한 마디로 반복해요. 숫자는 MIDI 음 번호, 0은 쉼표예요. 13-quiz-play.js의 MOODS 이름과 같아요. */
+const midi = (n) => 440 * 2 ** ((n - 69) / 12);
+const BGM = {
+  normal: {
+    bpm: 116,
+    wave: 'triangle',
+    bass: [48, 0, 55, 0, 52, 0, 55, 0, 45, 0, 52, 0, 50, 0, 55, 0],
+    lead: [72, 76, 79, 76, 72, 0, 74, 0, 69, 72, 76, 72, 74, 0, 71, 0],
   },
-  calm: {
-    bpm: 118,
-    play(s, t, d, o) {
-      const ch = triad([[60, 0], [55, 0], [57, 1], [53, 0]][Math.floor(s / 16) % 4]),
-        i = s % 16;
-      if (i % 4 === 0) kick(o, t);
-      if (i % 4 === 2) hat(o, t);
-      if (i % 2 === 0) syn(o, t, ch[0] - (i % 4 ? 12 : 24), d * 1.6, 'square', 0.05);
-      const lead = { 0: 0, 3: 1, 6: 2, 8: 1, 11: 2, 14: 0 }[i]; // 칸 → 화음의 몇 번째 음
-      if (lead !== undefined) syn(o, t, ch[lead] + 12, d * 1.5, 'square', 0.025);
-    },
+  close: {
+    bpm: 140,
+    wave: 'square',
+    bass: [45, 45, 57, 45, 45, 45, 57, 45, 41, 41, 53, 41, 43, 43, 55, 43],
+    lead: [69, 0, 72, 0, 76, 0, 72, 0, 65, 0, 69, 0, 71, 72, 74, 76],
   },
-  // 응원: 쿵쿵 북에 맞춰 '짝짝 짝짝짝' 박수, 위로 차오르는 밝은 나팔 가락
-  cheer: {
-    bpm: 132,
-    play(s, t, d, o) {
-      const ch = triad([[60, 0], [65, 0], [67, 0], [60, 0]][Math.floor(s / 16) % 4]),
-        i = s % 16;
-      if (i % 4 === 0) kick(o, t);
-      if ([0, 4, 8, 10, 12].includes(i)) [0, 0.012].forEach((k) => noiseHit(t + k, 0.08, 0.14, 1500, 'bandpass', o));
-      if (i % 2 === 0) syn(o, t, ch[0] - 24, d * 1.5, 'square', 0.05);
-      const lead = { 0: ch[0], 2: ch[1], 4: ch[2], 8: ch[0] + 12 }[i];
-      if (lead) syn(o, t, lead + 12, d * (i === 8 ? 5 : 1.8), 'sawtooth', 0.035);
-    },
+  blowout: {
+    bpm: 104,
+    wave: 'sine',
+    bass: [43, 0, 0, 50, 43, 0, 0, 50, 48, 0, 0, 55, 50, 0, 47, 0],
+    lead: [79, 0, 83, 86, 0, 83, 79, 0, 84, 0, 81, 0, 79, 78, 79, 0],
   },
-  hot: {
-    bpm: 136,
-    play(s, t, d, o) {
-      const ch = triad([[57, 1], [53, 0], [60, 0], [55, 0]][Math.floor(s / 16) % 4]),
-        i = s % 16;
-      if (i % 4 === 0) kick(o, t);
-      if (i === 4 || i === 12) snare(o, t);
-      if (i % 2 === 0) hat(o, t, i % 4 ? 0.06 : 0.03);
-      if (i % 2 === 0) syn(o, t, ch[0] - 24 + (i % 4 ? 12 : 0), d * 1.5, 'square', 0.06);
-      if (i % 4 === 2) ch.forEach((n) => syn(o, t, n + 12, d * 1.2, 'square', 0.018));
-    },
-  },
-  match: {
+  matchpoint: {
     bpm: 152,
-    play(s, t, d, o) {
-      const bar = Math.floor(s / 16) % 2,
-        i = s % 16,
-        root = bar ? 46 : 45;
-      if (i % 4 === 0 || i === 14) kick(o, t);
-      if (i === 4 || i === 12) snare(o, t, 0.2);
-      hat(o, t, i % 2 ? 0.025 : 0.05);
-      syn(o, t, root - (i % 2 ? 0 : 12), d * 0.9, 'sawtooth', 0.045);
-      if (i === 0) syn(o, t, 81 + bar, d * 8, 'triangle', 0.05, 88 + bar);
-    },
+    wave: 'sawtooth',
+    bass: [40, 52, 40, 52, 40, 52, 40, 52, 36, 48, 36, 48, 38, 50, 38, 50],
+    lead: [64, 0, 67, 0, 71, 0, 72, 71, 64, 0, 67, 0, 74, 72, 71, 67],
+  },
+  comeback: {
+    bpm: 132,
+    wave: 'square',
+    bass: [43, 0, 43, 50, 45, 0, 45, 52, 47, 0, 47, 54, 48, 50, 52, 55],
+    lead: [67, 71, 74, 79, 69, 72, 76, 81, 71, 74, 78, 83, 84, 0, 84, 0],
+  },
+  equalize: {
+    bpm: 124,
+    wave: 'triangle',
+    bass: [41, 0, 48, 0, 43, 0, 50, 0, 45, 0, 52, 0, 43, 0, 50, 0],
+    lead: [72, 0, 72, 74, 76, 0, 74, 72, 74, 0, 74, 76, 77, 0, 76, 0],
+  },
+  rally: {
+    bpm: 144,
+    wave: 'square',
+    bass: [38, 38, 50, 38, 40, 40, 52, 40, 41, 41, 53, 41, 43, 43, 55, 43],
+    lead: [62, 0, 65, 0, 64, 0, 67, 0, 65, 0, 69, 0, 67, 69, 71, 72],
+  },
+  streak: {
+    bpm: 138,
+    wave: 'sawtooth',
+    bass: [36, 0, 48, 36, 0, 48, 36, 0, 39, 0, 51, 39, 0, 51, 41, 43],
+    lead: [72, 75, 77, 75, 72, 0, 70, 72, 75, 77, 79, 77, 75, 0, 79, 84],
   },
   deuce: {
-    bpm: 170,
-    play(s, t, d, o) {
-      const bar = Math.floor(s / 16) % 2,
-        i = s % 16;
-      if (i % 4 === 0) kick(o, t);
-      if (i === 4 || i === 12 || (bar && i >= 12)) snare(o, t, bar && i >= 12 ? 0.12 + (i - 12) * 0.03 : 0.2);
-      hat(o, t, i % 4 === 0 ? 0.06 : 0.03);
-      syn(o, t, i % 2 ? 46 : 33, d * 0.9, 'sawtooth', 0.05);
-      if (i % 4 === 0) syn(o, t, i % 8 ? 87 : 81, d * 3, 'square', 0.03);
-    },
+    bpm: 168,
+    wave: 'sawtooth',
+    bass: [33, 0, 33, 0, 33, 0, 33, 0, 34, 0, 34, 0, 34, 0, 34, 0],
+    lead: [69, 70, 71, 72, 73, 74, 75, 76, 76, 0, 76, 0, 77, 0, 77, 0],
+    beat: true,
   },
 };
-const BGM = { name: null, timer: 0, next: 0, step: 0, out: null };
+let bgmNow = null;
 function bgm(name) {
-  if (!S.sound) name = null;
-  if (name === BGM.name) return;
-  const a = ac();
+  if ((bgmNow?.name ?? null) === name) return;
+  if (bgmNow) clearInterval(bgmNow.iv);
+  bgmNow = null;
+  const a = name && ac();
   if (!a) return;
-  clearInterval(BGM.timer);
-  if (BGM.out) {
-    const o = BGM.out;
-    o.gain.setTargetAtTime(0, a.currentTime, 0.15);
-    setTimeout(() => o.disconnect(), 1000);
-  }
-  BGM.name = name;
-  BGM.out = null;
-  if (!name) return;
-  BGM.out = a.createGain();
-  BGM.out.gain.value = 0.8;
-  BGM.out.connect(a.destination);
-  BGM.next = a.currentTime + 0.05;
-  BGM.step = 0;
-  BGM.timer = setInterval(() => {
-    const tr = TRACKS[BGM.name],
-      d = 60 / tr.bpm / 4;
-    while (BGM.next < a.currentTime + 0.2) {
-      tr.play(BGM.step++, BGM.next, d, BGM.out);
-      BGM.next += d;
+  const p = BGM[name],
+    step = 60 / p.bpm / 2;
+  let at = a.currentTime + 0.08,
+    k = 0;
+  const iv = setInterval(() => {
+    while (at < a.currentTime + 0.35) {
+      const i = k % 16,
+        when = at - a.currentTime;
+      if (p.bass[i]) tone(midi(p.bass[i]), step * 0.9, 'triangle', 0.07, when);
+      if (p.lead[i]) tone(midi(p.lead[i]), step * 0.8, p.wave, 0.025, when);
+      if (p.beat && i % 4 === 0) tone(60, 0.18, 'sine', 0.22, when, 40);
+      at += step;
+      k++;
     }
-  }, 50);
+  }, 90);
+  bgmNow = { name, iv };
+}
+// 분위기가 바뀔 때 한 번 울리는 효과음
+const MOOD_SFX = {
+  close: () => [69, 72, 69, 72].forEach((n, i) => tone(midi(n + 12), 0.12, 'square', 0.07, i * 0.12)),
+  blowout: () => [79, 83, 86, 91].forEach((n, i) => tone(midi(n), 0.16, 'sine', 0.1, i * 0.09)),
+  matchpoint: () => [52, 55, 59, 64].forEach((n, i) => tone(midi(n + 12), 0.3, 'sawtooth', 0.08, i * 0.14)),
+  deuce: () => {
+    [40, 40, 40].forEach((n, i) => tone(midi(n), 0.5, 'sawtooth', 0.12, i * 0.35, midi(n - 5)));
+    tone(midi(76), 1.2, 'square', 0.06, 1.05, midi(88));
+  },
+};
+MOOD_SFX.comeback = () => [55, 59, 62, 67, 71, 74, 79].forEach((n, i) => tone(midi(n + 12), 0.14, 'square', 0.07, i * 0.07));
+MOOD_SFX.equalize = () => [72, 72].forEach((n, i) => tone(midi(n), 0.25, 'triangle', 0.14, i * 0.22));
+MOOD_SFX.rally = () => [60, 62, 64, 65, 67, 69, 71, 72].forEach((n, i) => tone(midi(n), 0.09, 'square', 0.06, i * 0.05));
+MOOD_SFX.streak = () => [84, 88, 91, 96].forEach((n, i) => tone(midi(n), 0.2, 'sawtooth', 0.05, i * 0.08));
+const sfxMood = (key) => MOOD_SFX[key]?.();
+// 연속으로 넘어갈수록 더 길게 축 처지는 소리
+function sfxPassStreak(n) {
+  const steps = Math.min(8, n);
+  for (let i = 0; i < steps; i++) tone(midi(60 - i * 2), 0.22, 'sawtooth', 0.06, i * 0.16);
+  tone(midi(36), 0.9, 'sine', 0.2, steps * 0.16, midi(24));
 }
 
 /* ===== 05-ui.js ===== */
@@ -2570,6 +2607,10 @@ function confetti() {
 
 /* ===== 06-render.js ===== */
 /* ---------- 렌더 ---------- */
+const gameCount = (tab) => {
+  const n = S.games.filter((g) => gameTab(g.mode) === tab).length;
+  return n ? `<span class="cnt">${n}</span>` : '';
+};
 function render() {
   const ti = $('#title');
   if (document.activeElement !== ti) ti.value = S.title;
@@ -2585,7 +2626,8 @@ function render() {
     ['dash', '현황판', ''],
     ['people', '참여자', S.participants.length ? `<span class="cnt">${S.participants.length}</span>` : ''],
     ['team', '조편성', stLabel],
-    ['games', '게임', S.games.length ? `<span class="cnt">${S.games.length}</span>` : ''],
+    ['games', '게임', gameCount('games')],
+    ['quiz', '초성퀴즈', gameCount('quiz')],
     ['lucky', '럭키드로우', ''],
   ];
   $('#tabs').innerHTML = tabs
@@ -2594,7 +2636,7 @@ function render() {
         `<button class="tab ${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${l}${c}</button>`
     )
     .join('');
-  $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames, lucky: vLucky }[S.tab]();
+  $('#main').innerHTML = { dash: vDash, people: vPeople, team: vTeam, games: vGames, quiz: vGames, lucky: vLucky }[S.tab]();
   if (S.tab === 'team' && st === 'drawing') lottoLoop();
   ui.newIds.clear();
 }
@@ -2622,7 +2664,7 @@ function vDash() {
     if (un.length)
       h += `<div class="sub" style="margin:12px 4px">미배정 ${un.length}명 · ${un.map((p) => esc(p.name)).join(', ')}</div>`;
   } else
-    h += `<div class="card row between"><div><div class="h2">아직 조편성 전이에요</div><div class="sub">조장을 뽑고 팀원 추첨으로 조를 나눠보세요.</div></div><button class="btn" data-a="tab" data-v="team">조편성 하러 가기</button></div>`;
+    h += `<div class="card row between"><div><div class="h2">아직 조편성 전이에요</div><div class="sub">조장을 뽑고 로또 추첨으로 조를 나눠보세요.</div></div><button class="btn" data-a="tab" data-v="team">조편성 하러 가기</button></div>`;
   h += `<div class="sec-t">게임 현황</div>`;
   if (!S.games.length)
     h += `<div class="card row between"><div><div class="h2">등록된 게임이 없어요</div><div class="sub">게임과 상품을 등록하면 여기에 결과가 표시돼요.</div></div><button class="btn" data-a="tab" data-v="games">게임 등록하기</button></div>`;
@@ -2804,47 +2846,43 @@ function vTeamSetup() {
          .join('')}</div>`
      : `<div class="sub">참여자를 먼저 입력해주세요. <button class="btn sm sec" data-a="tab" data-v="people">참여자 입력</button></div>`
  }</div>
- <div class="sticky-bar"><div class="in"><button class="btn lg block" data-a="startDraw" ${chk.ok && all ? '' : 'disabled'}>${!all ? `조장을 ${n - picked}명 더 골라주세요` : chk.ok ? '팀원 추첨 시작하기 🎱' : '인원 설정을 확인해주세요'}</button></div></div>`;
+ <div class="sticky-bar"><div class="in"><button class="btn lg block" data-a="startDraw" ${chk.ok && all ? '' : 'disabled'}>${!all ? `조장을 ${n - picked}명 더 골라주세요` : chk.ok ? '로또 추첨 시작하기 🎱' : '인원 설정을 확인해주세요'}</button></div></div>`;
 }
 function vDrawing() {
   const n = S.teams.length,
     left = S.draw.pool.length,
     finished = !left,
-    picks = S.teams.reduce((s, t) => s + t.members.length, 0),
-    r = Math.floor(picks / n),
-    total = Math.ceil((picks + left) / n),
-    ti = finished ? -1 : nextTeam(),
-    who = finished ? '' : `${esc(S.teams[ti].name || `${ti + 1}조`)} 조장 ${esc(pName(S.teams[ti].leaderId))}`;
+    r = S.draw.round;
+  const total = r + Math.ceil(left / n);
   let h = '';
   if (finished)
     h += `<div class="done-banner"><div><div class="h1">🎉 조편성 추첨 끝!</div><div style="margin-top:6px;opacity:.9">이제 각 조의 팀 이름을 정해볼까요?</div></div><button class="btn lg" data-a="toNaming">팀명 정하기 →</button></div>`;
-  h += `<div class="card"><div class="row between"><div><div class="h1">팀원 추첨</div><div class="sub">조장이 1조부터 돌아가며 추첨기에서 한 명씩 뽑아요</div></div>
+  h += `<div class="card"><div class="row between"><div><div class="h1">로또 추첨</div><div class="sub">한 라운드마다 1조부터 차례로 공을 하나씩 뽑아요</div></div>
  <div class="row">${
    finished
      ? ''
-     : `<div class="seg mini" title="섞는 시간">${Object.entries(SPEEDS)
+     : `<div class="seg mini" title="뽑는 속도">${Object.entries(SPEEDS)
          .map(
            ([k, v]) =>
-             `<button class="${(S.drawSpeed || 'normal') === k ? 'on' : ''}" data-a="lspeed" data-v="${k}" ${ui.anim ? 'disabled' : ''}>${v.label}</button>`
+             `<button class="${(S.drawSpeed || 'normal') === k ? 'on' : ''}" data-a="dspeed" data-v="${k}" ${ui.anim ? 'disabled' : ''}>${v.label}</button>`
          )
          .join('')}</div>`
  }<span class="badge blue">${finished ? '추첨 완료' : `${r + 1} / ${total} 라운드`}</span><span class="badge">남은 인원 ${left}명</span></div></div>
- ${finished ? '' : `<div class="turn-now" style="--c:${color(ti)}"><span class="dot"></span>${who}님 차례예요</div>`}
- <div class="lotto-box"><canvas id="lotto"></canvas></div>
- ${finished ? '' : `<div class="row" style="justify-content:center;gap:10px;margin-top:18px"><button class="btn lg" data-a="lottoPick" ${ui.anim ? 'disabled' : ''}>🎱 ${who} 공 뽑기</button><button class="btn lg gray" data-a="lottoAll" ${ui.anim ? 'disabled' : ''}>남은 추첨 빠르게 ⏩</button></div>`}
+ <div class="lotto-box"><canvas id="lotto"></canvas>${lottoTray()}</div>
+ ${finished ? '' : `<div class="row" style="justify-content:center;gap:10px;margin-top:18px"><button class="btn lg" data-a="round" ${ui.anim ? 'disabled' : ''}>🎱 ${r + 1}라운드 추첨하기</button><button class="btn lg gray" data-a="roundAll" ${ui.anim ? 'disabled' : ''}>남은 라운드 빠르게 ⏩</button></div>`}
  <div class="row" style="justify-content:center;margin-top:14px"><button class="ghost-btn" data-a="resetTeams" ${ui.anim ? 'disabled' : ''}>처음부터 다시 하기</button></div></div>
- <div class="sec-t">조 현황</div>${teamBoard(true, ti)}`;
+ <div class="sec-t">조 현황</div>${teamBoard(true)}`;
   return h;
 }
-function teamBoard(showEmpty, turn = -1) {
+function teamBoard(showEmpty) {
   const m = S.teamCfg.m;
   return `<div class="grid">${S.teams
     .map((t, i) => {
       const cnt = 1 + t.members.length;
       const empties = showEmpty ? Math.max(0, m - cnt) : 0;
-      return `<div class="team" style="border-top-color:${color(i)}${i === turn ? `;box-shadow:0 0 0 3px ${color(i)}` : ''}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
- <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><b>${esc(pName(t.leaderId))}</b><span class="badge blue">조장</span>${luckyTag(t.leaderId)}</div>
- ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span>${esc(pName(id))}${luckyTag(id)}</div>`).join('')}
+      return `<div class="team" style="border-top-color:${color(i)}"><div class="team-h"><span class="team-name">${esc(t.name || `${i + 1}조`)}</span><span class="badge">${cnt}명</span></div>
+ <div class="member"><span class="avatar" style="background:${color(i)}">${esc(initial(pName(t.leaderId)))}</span><button class="mname" data-a="editPerson" data-id="${t.leaderId}" title="이름 고치기·삭제"><b>${esc(pName(t.leaderId))}</b></button><span class="badge blue">조장</span>${luckyTag(t.leaderId)}</div>
+ ${t.members.map((id) => `<div class="member ${ui.newIds.has(id) ? 'new' : ''}"><span class="avatar" style="background:${color(i)};opacity:.75">${esc(initial(pName(id)))}</span><button class="mname" data-a="editPerson" data-id="${id}" title="이름 고치기·삭제">${esc(pName(id))}</button>${luckyTag(id)}</div>`).join('')}
  ${'<div class="empty-slot">대기 중</div>'.repeat(empties)}</div>`;
     })
     .join('')}</div>`;
@@ -2873,275 +2911,231 @@ function vTeamDone() {
 }
 
 /* ===== 10-lotto.js ===== */
-/* ---------- 팀원 추첨 ---------- */
-// 조장이 1조부터 돌아가며 추첨기에서 공을 하나씩 뽑아요. 공 하나가 남은 참여자 한 명이에요.
-// 공 좌표는 추첨기 중심이 (0,0), 반지름이 1인 단위로 계산해요.
+/* ---------- 로또 추첨 (조편성) ----------
+   남은 추첨 대상(S.draw.pool)이 이름 공이 되어 추첨기 안에서 섞여요.
+   한 라운드에 조마다 한 명씩, 1조부터 차례로 공을 하나씩 뽑아요. 뽑히는 공은 그 순간 출구에 가장 가까운 공이에요.
+   공의 위치·속도는 화면 효과일 뿐이라 저장하지 않아요(ui.lotto). */
 const SPEEDS = {
-  slow: { label: '느리게', sec: 5 },
-  normal: { label: '보통', sec: 3 },
-  fast: { label: '빠르게', sec: 1.5 },
+  slow: { label: '느리게', ms: 3400 },
+  normal: { label: '보통', ms: 2300 },
+  fast: { label: '빠르게', ms: 1300 },
 };
-// 조원이 가장 적은 조가 다음 차례예요. 같으면 번호가 빠른 조부터.
-function nextTeam() {
-  let best = 0;
-  S.teams.forEach((t, i) => {
-    if (t.members.length < S.teams[best].members.length) best = i;
-  });
-  return best;
+const RUSH_MS = 700;
+const DRUM_H = 440;
+function lottoState() {
+  if (!ui.lotto) ui.lotto = { balls: [], mix: false, rising: null, out: [], turn: null, raf: 0 };
+  return ui.lotto;
 }
-function lottoSync() {
-  const L = (ui.lotto ||= { balls: new Map(), blow: 0, out: null, last: null, raf: 0 });
-  const pool = new Set(S.draw.pool);
-  for (const id of L.balls.keys()) if (!pool.has(id)) L.balls.delete(id);
-  for (const id of S.draw.pool)
-    if (!L.balls.has(id) && L.out?.id !== id) {
+function lottoGeom(cv) {
+  const W = cv.clientWidth,
+    R = Math.min(W / 2 - 16, DRUM_H / 2 - 34);
+  return { W, H: DRUM_H, cx: W / 2, cy: DRUM_H / 2 + 14, R };
+}
+function ballRadius(R, n) {
+  return Math.max(9, Math.min(34, (R * 0.78) / Math.sqrt(Math.max(1, n))));
+}
+function syncBalls(L, g) {
+  const pool = new Set(S.draw.pool),
+    have = new Set(L.balls.map((b) => b.id));
+  L.balls = L.balls.filter((b) => pool.has(b.id) || b === L.rising?.ball);
+  S.draw.pool
+    .filter((id) => !have.has(id))
+    .forEach((id) => {
       const a = Math.random() * Math.PI * 2,
-        d = Math.random() * 0.6;
-      L.balls.set(id, {
+        d = Math.random() * g.R * 0.6;
+      L.balls.push({
         id,
-        x: Math.cos(a) * d,
-        y: Math.sin(a) * d,
+        x: g.cx + Math.cos(a) * d,
+        y: g.cy + Math.sin(a) * d,
         vx: 0,
         vy: 0,
-        col: color(Math.floor(Math.random() * 10)),
+        col: COLORS[Math.floor(Math.random() * COLORS.length)],
       });
-    }
-  return L;
+    });
 }
-const ballR = (n) => Math.min(0.17, Math.max(0.075, Math.sqrt(0.28 / Math.max(n, 1))));
-function lottoStep(L, dt) {
-  const B = [...L.balls.values()],
-    rb = ballR(B.length);
-  for (const b of B) {
-    b.vy += 3 * dt;
-    if (L.blow) {
-      b.vx += (Math.random() - 0.5) * 40 * dt;
-      b.vy += (Math.random() - 0.5) * 40 * dt - (b.y > 0.2 ? 16 * dt : 0);
-    } else {
-      b.vx *= 1 - 1.5 * dt;
-      b.vy *= 1 - 1.5 * dt;
-    }
-    const sp = Math.hypot(b.vx, b.vy);
-    if (sp > 4) {
-      b.vx *= 4 / sp;
-      b.vy *= 4 / sp;
-    }
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-  }
-  for (let i = 0; i < B.length; i++)
-    for (let j = i + 1; j < B.length; j++) {
-      const p = B[i],
-        q = B[j],
-        dx = q.x - p.x,
-        dy = q.y - p.y,
-        d = Math.hypot(dx, dy);
-      if (d >= 2 * rb || d === 0) continue;
+function stepBalls(L, g, r) {
+  const free = L.balls.filter((b) => b !== L.rising?.ball),
+    kick = L.mix ? 1.6 : 0.05;
+  for (const b of free) {
+    b.vy += 0.35;
+    b.vx += (Math.random() - 0.5) * kick;
+    b.vy += (Math.random() - 0.5) * kick;
+    if (L.mix && b.y > g.cy + g.R * 0.35) b.vy -= Math.random() * 2.2;
+    b.vx *= 0.985;
+    b.vy *= 0.985;
+    b.x += b.vx;
+    b.y += b.vy;
+    const dx = b.x - g.cx,
+      dy = b.y - g.cy,
+      d = Math.hypot(dx, dy),
+      lim = g.R - r - 3;
+    if (d > lim) {
       const nx = dx / d,
         ny = dy / d,
-        o = (2 * rb - d) / 2;
-      p.x -= nx * o;
-      p.y -= ny * o;
-      q.x += nx * o;
-      q.y += ny * o;
-      const vn = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
-      if (vn < 0) {
-        const k = 0.9 * vn;
-        p.vx += k * nx;
-        p.vy += k * ny;
-        q.vx -= k * nx;
-        q.vy -= k * ny;
+        dot = b.vx * nx + b.vy * ny;
+      b.x = g.cx + nx * lim;
+      b.y = g.cy + ny * lim;
+      if (dot > 0) {
+        b.vx -= 1.7 * dot * nx;
+        b.vy -= 1.7 * dot * ny;
       }
     }
-  // 벽 처리는 공끼리 밀어낸 다음에 해야 공이 유리 밖으로 삐져나가지 않아요
-  for (const b of B) {
-    const d = Math.hypot(b.x, b.y);
-    if (d <= 1 - rb) continue;
-    const nx = b.x / d,
-      ny = b.y / d,
-      vn = b.vx * nx + b.vy * ny;
-    b.x = nx * (1 - rb);
-    b.y = ny * (1 - rb);
-    if (vn > 0) {
-      b.vx -= 1.6 * vn * nx;
-      b.vy -= 1.6 * vn * ny;
+  }
+  for (let i = 0; i < free.length; i++)
+    for (let j = i + 1; j < free.length; j++) {
+      const a = free[i],
+        b = free[j],
+        dx = b.x - a.x,
+        dy = b.y - a.y,
+        d = Math.hypot(dx, dy) || 0.01,
+        o = 2 * r - d;
+      if (o <= 0) continue;
+      const nx = dx / d,
+        ny = dy / d;
+      a.x -= (nx * o) / 2;
+      a.y -= (ny * o) / 2;
+      b.x += (nx * o) / 2;
+      b.y += (ny * o) / 2;
+      const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rel < 0) {
+        a.vx += rel * nx * 0.9;
+        a.vy += rel * ny * 0.9;
+        b.vx -= rel * nx * 0.9;
+        b.vy -= rel * ny * 0.9;
+      }
     }
+  const R = L.rising;
+  if (R) {
+    const u = Math.min(1, (performance.now() - R.t0) / R.ms),
+      e = 1 - (1 - u) ** 3;
+    R.ball.x = R.x0 + (g.cx - R.x0) * e;
+    R.ball.y = R.y0 + (g.cy - g.R - r * 0.2 - R.y0) * e;
   }
 }
-function drawBall(c, x, y, r, col, text) {
-  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
-  g.addColorStop(0, '#fff');
-  g.addColorStop(0.25, col);
-  g.addColorStop(1, col);
+function paintBall(c, b, r, big) {
+  const gr = c.createRadialGradient(b.x - r * 0.35, b.y - r * 0.4, r * 0.1, b.x, b.y, r);
+  gr.addColorStop(0, '#fff');
+  gr.addColorStop(0.25, b.col);
+  gr.addColorStop(1, b.col);
   c.beginPath();
-  c.arc(x, y, r, 0, Math.PI * 2);
-  c.fillStyle = g;
+  c.arc(b.x, b.y, r, 0, Math.PI * 2);
+  c.fillStyle = gr;
   c.fill();
-  c.beginPath();
-  c.arc(x, y, r * 0.66, 0, Math.PI * 2);
+  if (big) {
+    c.lineWidth = 4;
+    c.strokeStyle = '#fff';
+    c.stroke();
+  }
+  if (r < 13) return;
+  const nm = pName(b.id),
+    label = r < 22 ? initial(nm) : nm;
   c.fillStyle = '#fff';
-  c.fill();
-  let fs = r * (text.length > 2 ? 0.5 : 0.62);
-  c.font = `800 ${fs}px Pretendard,"Malgun Gothic",sans-serif`;
-  while (c.measureText(text).width > r * 1.2 && fs > 8)
-    c.font = `800 ${(fs -= 1)}px Pretendard,"Malgun Gothic",sans-serif`;
-  c.fillStyle = '#191F28';
+  c.font = `700 ${Math.round(Math.min(r * 0.62, (r * 1.7) / Math.max(2, [...label].length) * 1.15))}px Pretendard,'Malgun Gothic',sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText(text, x, y + 1);
+  c.lineWidth = 3;
+  c.strokeStyle = 'rgba(0,0,0,.25)';
+  c.strokeText(label, b.x, b.y + 1);
+  c.fillText(label, b.x, b.y + 1);
 }
-function drawLotto(cv, L, now) {
-  const dpr = window.devicePixelRatio || 1,
-    W = cv.clientWidth,
-    H = cv.clientHeight;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-  }
+function paintDrum(cv, L, g, r) {
+  const dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(g.W * dpr)) cv.width = Math.round(g.W * dpr);
+  if (cv.height !== Math.round(g.H * dpr)) cv.height = Math.round(g.H * dpr);
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.clearRect(0, 0, W, H);
-  const R = Math.min(H * 0.38, W * 0.26),
-    cx = W * 0.36,
-    cy = H * 0.46,
-    tx = W * 0.74,
-    bigR = Math.min(H * 0.22, W * 0.13),
-    rb = ballR(L.balls.size) * R;
-  // 받침대
-  c.fillStyle = '#D1D6DB';
+  c.clearRect(0, 0, g.W, g.H);
+  c.fillStyle = '#c9d2dc';
+  c.fillRect(g.cx - 26, g.cy - g.R - 30, 52, 30);
+  const glass = c.createRadialGradient(g.cx - g.R * 0.3, g.cy - g.R * 0.4, g.R * 0.1, g.cx, g.cy, g.R);
+  glass.addColorStop(0, 'rgba(255,255,255,.95)');
+  glass.addColorStop(1, 'rgba(214,228,245,.9)');
   c.beginPath();
-  c.moveTo(cx - R * 0.35, cy + R * 0.9);
-  c.lineTo(cx + R * 0.35, cy + R * 0.9);
-  c.lineTo(cx + R * 0.6, H - 14);
-  c.lineTo(cx - R * 0.6, H - 14);
-  c.closePath();
+  c.arc(g.cx, g.cy, g.R, 0, Math.PI * 2);
+  c.fillStyle = glass;
   c.fill();
-  // 유리 추첨기
-  const g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R);
-  g.addColorStop(0, '#FFFFFF');
-  g.addColorStop(1, '#E8F0FE');
-  c.beginPath();
-  c.arc(cx, cy, R, 0, Math.PI * 2);
-  c.fillStyle = g;
-  c.fill();
-  c.fillStyle = '#C9D6E8';
-  c.fillRect(cx - rb * 1.3, cy - R - 26, rb * 2.6, 30);
-  for (const b of L.balls.values()) drawBall(c, cx + b.x * R, cy + b.y * R, rb, b.col, initial(pName(b.id)));
   c.lineWidth = 6;
-  c.strokeStyle = '#C9D6E8';
-  c.beginPath();
-  c.arc(cx, cy, R, 0, Math.PI * 2);
+  c.strokeStyle = '#b0c4de';
   c.stroke();
+  L.balls.filter((b) => b !== L.rising?.ball).forEach((b) => paintBall(c, b, r));
+  if (L.rising) paintBall(c, L.rising.ball, r * 1.25, true);
   c.beginPath();
-  c.arc(cx, cy, R * 0.92, -2.4, -1.9);
-  c.strokeStyle = 'rgba(255,255,255,.9)';
-  c.stroke();
-  // 나오는 공: 추첨기 입구로 올라간 뒤 오른쪽 받침으로 날아가며 커져요
-  const O = L.out;
-  if (O) {
-    const p = Math.min(1, (now - O.t0) / O.dur),
-      ex = cx,
-      ey = cy - R - 18;
-    let x, y, r;
-    if (p < 0.35) {
-      const k = p / 0.35;
-      x = cx + O.x * R + (ex - cx - O.x * R) * k;
-      y = cy + O.y * R + (ey - cy - O.y * R) * k;
-      r = rb;
-    } else {
-      const k = (p - 0.35) / 0.65,
-        e = 1 - (1 - k) ** 3,
-        mx = (ex + tx) / 2,
-        my = ey - R * 0.5;
-      x = (1 - e) ** 2 * ex + 2 * (1 - e) * e * mx + e * e * tx;
-      y = (1 - e) ** 2 * ey + 2 * (1 - e) * e * my + e * e * cy;
-      r = rb + (bigR - rb) * e;
-    }
-    drawBall(c, x, y, r, O.col, p < 0.35 ? initial(pName(O.id)) : pName(O.id));
-  } else if (L.last) {
-    drawBall(c, tx, cy, bigR, L.last.col, pName(L.last.id));
-    const tm = S.teams[L.last.team];
-    const tn = tm ? tm.name || `${L.last.team + 1}조` : '';
-    pill(c, tx, cy + bigR + 34, `${tn} 합류!`, color(L.last.team), '#fff', bigR * 2.4);
-  } else {
-    c.setLineDash([8, 8]);
-    c.lineWidth = 3;
-    c.strokeStyle = '#D1D6DB';
-    c.beginPath();
-    c.arc(tx, cy, bigR, 0, Math.PI * 2);
-    c.stroke();
-    c.setLineDash([]);
-    c.fillStyle = '#8B95A1';
-    c.font = '700 16px Pretendard,"Malgun Gothic",sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.fillText(S.draw.pool.length ? '뽑힌 공이 여기로 나와요' : '추첨이 끝났어요', tx, cy);
-  }
-}
-function pill(c, x, y, text, bg, fg, maxW) {
-  c.font = '700 16px Pretendard,"Malgun Gothic",sans-serif';
-  let t = text;
-  while (c.measureText(t).width > maxW - 24 && t.length > 1) t = t.slice(0, -1);
-  if (t !== text) t = t.slice(0, -1) + '…';
-  const w = c.measureText(t).width + 28,
-    h = 36;
-  c.beginPath();
-  c.roundRect(x - w / 2, y - h / 2, w, h, 12);
-  c.fillStyle = bg;
+  c.ellipse(g.cx - g.R * 0.45, g.cy - g.R * 0.55, g.R * 0.22, g.R * 0.08, -0.6, 0, Math.PI * 2);
+  c.fillStyle = 'rgba(255,255,255,.55)';
   c.fill();
-  c.fillStyle = fg;
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText(t, x, y + 1);
+  c.fillStyle = '#8b95a1';
+  c.fillRect(g.cx - 60, g.cy + g.R - 4, 120, 26);
 }
-// 조편성 화면이 떠 있는 동안 계속 돌아요. 화면이 다시 그려져도 새 캔버스를 찾아서 그려요.
+// 추첨 화면이 떠 있는 동안만 돌아요. 화면이 다시 그려져도 캔버스를 매번 새로 찾아요.
 function lottoLoop() {
-  const L = lottoSync();
+  const L = lottoState();
   if (L.raf) return;
-  let prev = performance.now();
-  const f = (t) => {
+  const frame = () => {
     const cv = $('#lotto');
-    if (!cv || ui.lotto !== L) return void (L.raf = 0);
-    lottoStep(L, Math.min(0.033, (t - prev) / 1000));
-    prev = t;
-    drawLotto(cv, L, t);
-    L.raf = requestAnimationFrame(f);
+    if (!cv) return void (L.raf = 0);
+    const g = lottoGeom(cv);
+    syncBalls(L, g);
+    const r = ballRadius(g.R, L.balls.length);
+    stepBalls(L, g, r);
+    paintDrum(cv, L, g, r);
+    L.raf = requestAnimationFrame(frame);
   };
-  L.raf = requestAnimationFrame(f);
+  L.raf = requestAnimationFrame(frame);
 }
-function setDrawBtns(dis) {
-  document
-    .querySelectorAll('[data-a=lottoPick],[data-a=lottoAll],[data-a=resetTeams],[data-a=lspeed]')
-    .forEach((b) => (b.disabled = dis));
+async function drawBall(ms) {
+  const L = lottoState(),
+    cv = $('#lotto'),
+    g = cv && lottoGeom(cv);
+  L.mix = true;
+  sfxRoll((ms * 0.55) / 1000);
+  await sleep(ms * 0.55);
+  const pool = new Set(S.draw.pool),
+    top = g ? g.cy - g.R : 0;
+  const ball = L.balls
+    .filter((b) => pool.has(b.id))
+    .reduce((best, b) => (!best || b.y - top < best.y - top ? b : best), null) || { id: pick(S.draw.pool), x: 0, y: 0 };
+  L.mix = false;
+  L.rising = { ball, x0: ball.x, y0: ball.y, t0: performance.now(), ms: ms * 0.3 };
+  tone(660, 0.12, 'triangle', 0.1);
+  await sleep(ms * 0.35);
+  L.rising = null;
+  L.balls = L.balls.filter((b) => b !== ball);
+  return ball.id;
 }
-async function runPick(fast) {
+// 마지막 라운드처럼 남은 인원이 조 수보다 적으면 인원이 적은 조 중에서 무작위로 받아요.
+function roundTargets(k) {
+  const n = S.teams.length;
+  if (k >= n) return [...Array(n).keys()];
+  const byLoad = shuffle([...Array(n).keys()]).sort(
+    (a, b) => S.teams[a].members.length - S.teams[b].members.length
+  );
+  return byLoad.slice(0, k).sort((a, b) => a - b);
+}
+async function runRound(fast) {
   if (ui.anim || S.draw.status !== 'drawing' || !S.draw.pool.length) return;
+  const L = lottoState();
   ui.anim = true;
-  setDrawBtns(true);
-  const L = lottoSync(),
-    ti = nextTeam(),
-    mix = fast ? 0.8 : SPEEDS[S.drawSpeed || 'normal'].sec;
-  L.last = null;
+  L.out = [];
+  render();
+  const ms = fast ? RUSH_MS : SPEEDS[S.drawSpeed || 'normal'].ms;
   try {
-    L.blow = 1;
-    sfxRoll(mix);
-    await sleep(mix * 1000);
-    L.blow = 0;
-    const id = S.draw.pool[Math.floor(Math.random() * S.draw.pool.length)],
-      b = L.balls.get(id) || { x: 0, y: 0, col: color(0) };
-    L.balls.delete(id);
-    L.out = { id, x: b.x, y: b.y, col: b.col, t0: performance.now(), dur: fast ? 600 : 1300 };
-    sfxPop();
-    await sleep(L.out.dur);
-    L.out = null;
-    L.last = { id, team: ti, col: b.col };
-    S.teams[ti].members.push(id);
-    ui.newIds.add(id);
-    S.draw.pool = S.draw.pool.filter((x) => x !== id);
-    sfxDing();
+    for (const ti of roundTargets(Math.min(S.teams.length, S.draw.pool.length))) {
+      L.turn = ti;
+      render();
+      const id = await drawBall(ms);
+      S.teams[ti].members.push(id);
+      S.draw.pool = S.draw.pool.filter((x) => x !== id);
+      L.out.push({ id, ti });
+      ui.newIds.add(id);
+      sfxPop();
+      save();
+      await sleep(fast ? 150 : 450);
+    }
+    S.draw.round++;
+    setTimeout(sfxDing, 150);
   } finally {
     ui.anim = false;
-    L.blow = 0;
+    L.turn = null;
   }
   save();
   if (!S.draw.pool.length)
@@ -3152,440 +3146,95 @@ async function runPick(fast) {
 }
 async function runAll() {
   while (S.draw.status === 'drawing' && S.draw.pool.length) {
-    await runPick(true);
-    if (S.draw.pool.length) await sleep(400);
+    await runRound(true);
+    if (S.draw.pool.length) await sleep(500);
   }
+}
+function lottoTray() {
+  const L = lottoState(),
+    cells = S.teams.map((t, i) => {
+      const hit = L.out.find((o) => o.ti === i),
+        on = L.turn === i;
+      return `<div class="lt-row ${on ? 'on' : ''}"><span class="lt-team" style="background:${color(i)}">${esc(t.name || `${i + 1}조`)}</span>${hit ? `<span class="lt-ball" style="--c:${color(i)}">${esc(pName(hit.id))}</span>` : `<span class="lt-wait">${on ? '추첨 중…' : ''}</span>`}</div>`;
+    });
+  return `<div class="lt-tray"><div class="lt-h">이번 라운드</div>${cells.join('')}</div>`;
 }
 
 /* ===== 11-quiz-bank.js ===== */
 /* ---------- 초성퀴즈 문제 은행 ----------
-   한 문제는 '정답|힌트1|힌트2|힌트3|힌트4|힌트5' 한 줄이에요. 힌트는 막연한 것부터 결정적인 것 순서로 적어요.
-   진행자가 힌트 공개를 누를 때마다 다음 힌트가 하나씩 나와요(문제마다 최대 5개).
-   정답에 '/'를 넣으면 줄이 나뉘어 두 줄 초성이 돼요(나라-수도: '대한민국/서울' → 첫 줄 나라, 둘째 줄 수도).
+   한 문제는 '정답|힌트1|힌트2|…|힌트5' 한 줄이에요. 힌트는 정답을 떠올릴 수 있는 문장이고,
+   앞쪽은 막연하게, 뒤로 갈수록 정답에 가깝게 써요. 퀴즈 화면에서 하나씩 차례로 공개돼요.
+   정답에 '/'를 넣으면 두 줄로 보여줘요(나라-수도: 첫째 줄 나라, 둘째 줄 수도).
    카테고리마다 쉬움·보통·어려움으로 나눠 두지만 화면에는 난이도를 보여주지 않아요.
-   판마다 보통·어려움 문제가 먼저 나오기 쉽게 섞어요(QUIZ_WEIGHT).
-   카테고리 번호는 적힌 순서(1번부터), 문제 번호는 쉬움 → 보통 → 어려움 순서로 매겨요.
-   사회자 정답표(dist/사회자-정답표.html)도 이 번호로 빌드할 때 만들어져요. */
+   보통·어려움 문제가 더 자주 나와요(QUIZ_WEIGHT). 카테고리 번호는 적힌 순서(1번부터)예요.
+   정답표 세트는 11-quiz-sets.js가 이 은행에서 만들어요. */
 const QUIZ_LEVELS = ['쉬움', '보통', '어려움'];
 const QUIZ_WEIGHT = [1, 3, 3];
 const QUIZ_BANK = {
   과자: {
-    쉬움: [
-      '새우깡|농심|1971년에 나왔어요|배 위에서 갈매기가 좋아해요|바다 생물 맛|손이 가요 손이 가',
-      '꼬깔콘|옥수수로 만들어요|롯데|군옥수수 맛이 대표|손가락에 끼워 먹기도 해요|고깔 모양 옥수수 과자',
-      '포카칩|오리온|생감자로 만들어요|어니언 맛이 유명해요|봉지 속 동그란 칩|얇게 썬 감자칩',
-      '홈런볼|해태|속에 초콜릿 크림|한입에 쏙|야구 용어가 이름|야구공처럼 둥근 슈 과자',
-      '빼빼로|롯데|막대 과자|초콜릿 코팅|연인끼리 주고받아요|11월 11일',
-      '초코파이|오리온|마시멜로가 들어 있어요|둥근 초코 케이크 과자|군대에서 인기|정(情)',
-      '오징어땅콩|오리온|동그란 공 모양|견과류가 들어 있어요|맥주 안주로 인기|바다 친구와 견과류',
-      '맛동산|해태|울퉁불퉁한 막대 모양|겉에 땅콩이 묻어 있어요|튀긴 밀가루 과자|땅콩 튀김 과자',
-      '꿀꽈배기|농심|달콤해요|빵집 간식과 모양이 같아요|아카시아꿀|꿀을 바른 꼬인 과자',
-      '칸쵸|롯데|동그란 비스킷 속 초콜릿|겉에 그림이 있어요|컵 모양 상자에 담겨요|그림이 그려진 작은 초코 쿠키',
-    ],
-    보통: [
-      '양파링|농심|동그란 고리 모양|채소 맛|손가락에 끼워 먹어요|반지처럼 생긴 과자',
-      '고래밥|오리온|작은 과자가 상자에 가득|볶음양념맛|바다에서 가장 큰 동물 이름|바다 동물 모양 과자',
-      '꼬북칩|오리온|2017년에 나왔어요|콘스프 맛|느린 동물 이름|네 겹으로 바삭',
-      '바나나킥|농심|입에서 부드럽게 녹아요|노란 봉지|축구 용어가 들어가요|노란 과일 맛 옥수수 과자',
-      '죠리퐁|크라운|작은 알갱이가 가득|튀긴 곡물|시리얼처럼 먹기도 해요|우유에 말아 먹는 과자',
-      '에이스|해태|네모난 모양|짭짤하고 고소해요|트럼프 카드 이름|커피에 찍어 먹는 크래커',
-      '사또밥|삼양|입에서 사르르 녹아요|우유 맛|조선 시대 고을 원님|하얗고 동그란 쌀과자',
-      '알새우칩|농심|가볍고 바삭해요|공기를 머금은 듯 부풀었어요|갑각류 맛|통통하게 부푼 바다 맛 과자',
-      '허니버터칩|해태|2014년에 나왔어요|달콤하고 짭짤해요|꿀과 버터 맛|품절 대란 감자칩',
-      '쿠크다스|크라운|얇은 과자 사이에 크림|포장 속에서 잘 부서져요|커피 맛 크림|부서지기 쉬운 커피 과자',
-    ],
-    어려움: [
-      '와클|추억의 과자|격자무늬|바삭하고 고소해요|아침 식사 빵과 비슷한 이름|추억의 와플 모양 과자',
-      '투니스|추억의 과자|길쭉한 원통 모양|가운데가 뻥 뚫렸어요|불면 바람이 통해요|빨대처럼 생긴 과자',
-      '감자깡|농심|길쭉한 막대 모양|이름이 ~깡으로 끝나요|땅속에서 캐는 채소 맛|새우깡 형제, 땅속 채소 맛',
-      '자갈치|농심|부산 시장 이름과 같아요|납작하고 바삭해요|해산물 맛|문어 맛 과자',
-      '버터링|해태|쿠키|버터 향이 진해요|이름에 반지라는 영어가|고소한 하트 모양 쿠키',
-      '오예스|해태|초코 케이크|하나씩 개별 포장|긍정의 감탄사 같은 이름|촉촉한 초코 케이크',
-      '후렌치파이|해태|바삭한 결|가운데에 잼|유럽 나라 이름이 들어 있어요|딸기잼 든 페이스트리',
-      '엄마손파이|롯데|바삭한 페이스트리|설탕이 반짝반짝|가족과 신체 부위가 이름|결이 겹겹이 살아 있는 과자',
-      '꼬북칩 초코츄러스맛|오리온|스페인 길거리 간식 맛|시나몬 설탕|네 겹 과자의 변신|거북이 과자의 달콤한 변신',
-      '마켓오 리얼브라우니|오리온|진한 초콜릿|시장이라는 영어가 붙은 브랜드|진짜라는 영어|진한 초콜릿 케이크 과자',
-    ],
+    쉬움: ['새우깡|어른 아이 모두 아는 국민 스낵이에요|1971년부터 팔린 농심 장수 과자예요|바닷가에서 갈매기에게 던져 주기도 해요|바다 갑각류 맛이 나는 길쭉한 스낵|손이 가요 손이 가', '꼬깔콘|파티 그릇에 수북이 담는 과자|롯데에서 1983년에 나온 옥수수 스낵|고소한맛과 달콤한맛이 대표예요|손가락에 끼워 먹으면 재미있어요|고깔 모양 옥수수 과자', '포카칩|짭짤하고 바삭한 봉지 과자예요|생감자를 얇게 썰어 튀겼어요|오리지널과 어니언 맛이 대표예요|스윙칩과 함께 오리온 감자칩 형제예요|오리온을 대표하는 얇은 감자칩', '홈런볼|한입에 쏙 들어가는 동그란 과자|속이 비어 있고 초콜릿 크림이 들었어요|해태에서 나온 슈 과자예요|야구공처럼 둥근 슈 과자|타자가 공을 담장 밖으로 넘기면 외치는 말', '빼빼로|기념일에 주고받는 과자예요|가늘고 긴 막대 모양이에요|막대에 초콜릿을 입혔어요|롯데가 만든 국민 막대 과자|11월 11일이 이 과자의 날이에요', '초코파이|군대에서 특히 귀한 간식이에요|둥글고 납작한 개별 포장 과자|빵 사이에 마시멜로가 들어 있어요|오리온의 빨간 상자, 초콜릿 코팅|정(情)이라는 한 글자로 기억되는 과자', '오징어땅콩|맥주 안주로도 좋은 동그란 과자|오리온에서 오래 팔린 스낵이에요|동그란 알갱이 속에 견과가 들었어요|다리 열 개 바다 동물 맛이 나요|바다 친구와 견과류', '맛동산|할머니 댁에 늘 있던 달콤한 과자|갈색에 울퉁불퉁한 막대 모양이에요|달콤한 시럽이 코팅돼 있어요|겉에 땅콩 가루가 붙어 있어요|해태의 대표 땅콩 튀김 과자', '꿀꽈배기|달콤한 맛이 나는 봉지 과자|농심의 오래된 스낵이에요|배배 꼬인 모양이에요|벌이 만든 달콤함을 발랐어요|아카시아 벌꿀을 바른 꼬인 과자', '칸쵸|작은 상자에 든 귀여운 과자|롯데에서 나온 한입 비스킷|속에 초콜릿이 들어 있어요|겉에 캐릭터 그림이 찍혀 있어요|그림이 그려진 작은 초코 쿠키', '초코송이|아이들이 좋아하는 작은 과자|오리온에서 나온 한입 과자|비스킷 기둥에 초콜릿 머리|머리만 먼저 떼어 먹기도 해요|버섯 모양 초콜릿 과자', '몽쉘|개별 포장된 동그란 케이크 과자|롯데에서 나왔어요|초콜릿 코팅 속 부드러운 빵|가운데 크림이 듬뿍 들어 있어요|크림을 품은 촉촉한 초코 케이크', '치토스|손가락에 가루가 묻는 짭짤한 과자|미국에서 들어온 옥수수 스낵|구불구불한 막대 모양이에요|선글라스 낀 치타가 마스코트|언젠가는 먹고 말 거야'],
+    보통: ['양파링|짭짤하고 바삭한 봉지 과자|농심에서 나왔어요|가운데가 뻥 뚫려 있어요|썰면 눈물 나는 채소 맛이에요|손가락에 끼우면 반지가 돼요', '고래밥|작은 상자에 든 아이들 과자|오리온에서 나온 볶음 양념 맛 과자|여러 동물 모양 과자가 섞여 있어요|문어, 거북이, 불가사리 모양이 있어요|바다에서 가장 큰 동물이 이름이에요', '꼬북칩|요즘 편의점 인기 과자예요|오리온에서 2017년에 나왔어요|한 조각에 여러 겹이 겹쳐 있어요|네 겹으로 바삭|등껍질 단단한 느림보 동물을 닮았어요', '바나나킥|노란 봉지의 농심 과자|1978년부터 팔린 장수 스낵|옥수수로 만든 말랑 바삭 과자|노란 과일 맛 옥수수 과자|원숭이가 좋아하는 과일 맛이에요', '죠리퐁|아침 대용으로 먹기도 해요|크라운에서 나온 장수 과자|작은 알갱이가 잔뜩 들어 있어요|부풀린 곡물 알갱이에 달콤한 코팅|우유에 말아 먹는 과자', '에이스|어른들 간식 시간에 자주 등장해요|해태에서 나온 크래커|짭짤하고 바삭한 네모 과자|커피에 찍어 먹는 크래커|카드 게임에서 가장 높은 패와 같은 이름', '사또밥|추억의 고소한 봉지 과자|삼양식품에서 만들었어요|입에서 사르르 녹는 부드러운 식감|하얗고 동그란 쌀과자|조선 시대 고을 원님을 부르던 말이 이름', '알새우칩|맥주 안주로 좋은 바삭한 과자|농심에서 나왔어요|튀기면 펑 부풀어 올라요|봉지를 열면 바다 향이 나요|통통하게 부푼 바다 갑각류 맛 칩', '허니버터칩|2014년 가을 화제의 과자|해태에서 나온 감자칩|달콤짭짤한 맛이 특징이에요|구하기 어려워 중고 거래까지 됐어요|꿀과 유제품 맛 감자칩, 품절 대란', '쿠크다스|개별 포장된 얇고 가벼운 과자|롯데에서 나왔어요|얇은 과자 사이에 크림이 있어요|커피 맛 크림이 대표예요|깨지기 쉬운 마음을 이 과자에 비유해요', '썬칩|바삭한 봉지 스낵이에요|오리온에서 나왔어요|통곡물로 만든 칩이에요|물결무늬가 있어요|이름에 태양을 뜻하는 영어가 있어요', '꽃게랑|짭짤한 바다 맛 스낵|빙그레에서 만든 과자예요|납작하고 바삭해요|집게발 달린 갑각류 모양|꽃 이름이 붙은 바다 게 맛 과자', '칙촉|우유와 잘 어울리는 간식|롯데의 개별 포장 쿠키|겉은 바삭, 속은 촉촉해요|초콜릿 칩이 콕콕 박혀 있어요|칩과 촉촉함을 합친 듯한 이름', '다이제|커피와 잘 어울리는 비스킷|오리온에서 나왔어요|통밀로 만들어 고소해요|한쪽에 초콜릿을 입힌 맛도 있어요|소화를 돕는다는 영국식 비스킷이 원조', '스윙칩|짭짤한 감자 스낵|오리온에서 나왔어요|굴곡진 모양의 감자칩|볶음고추장 맛이 유명해요|골프채를 휘두르는 동작이 이름', '예감|담백한 감자 과자예요|오리온에서 나왔어요|튀기지 않고 구웠어요|치즈그라탕 맛이 유명해요|무언가 일어날 것 같은 느낌이 이름', '뿌셔뿌셔|학교 앞 문방구 인기 간식|오뚜기에서 나왔어요|봉지째 손으로 부숴요|양념 가루를 뿌려 흔들어 먹어요|생라면을 과자처럼 먹는 스낵', '오징어집|맥주 안주로 좋은 짭짤한 과자|농심에서 나왔어요|동그란 고리 모양이에요|다리 많은 바다 동물 맛이에요|다리 열 개 바다 동물 맛 링 스낵', '마가렛트|부드러운 개별 포장 과자|롯데에서 나왔어요|케이크처럼 촉촉한 쿠키|커피와 함께 먹기 좋은 소프트 쿠키|여자 이름이 붙은 부드러운 쿠키', '빈츠|커피 한 잔에 곁들이기 좋은 과자|롯데의 개별 포장 비스킷|얇고 바삭한 비스킷이에요|한쪽 면만 초콜릿이 덮여 있어요|칙촉, 마가렛트와 함께 롯데 대표 과자'],
+    어려움: ['와클|90년대에 즐겨 먹던 추억의 과자|짭짤하고 바삭한 스낵|격자무늬가 찍혀 있어요|벨기에 디저트를 닮은 모양|추억의 와플 모양 과자', '투니스|추억의 봉지 과자|길쭉한 막대 모양이에요|속이 비어 있어요|구멍으로 바람을 불어 볼 수도 있어요|빨대처럼 생긴 과자', '감자깡|추억의 막대 모양 스낵|농심에서 나왔어요|고구마깡과 한 가족이에요|새우깡의 형제 과자|땅속에서 캐는 채소 맛 막대 스낵', '자갈치|맥주 안주로 좋은 스낵|농심에서 나왔어요|짭짤한 바다 맛이에요|물고기 이름 같지만 문어 맛이에요|부산의 유명 수산시장과 같은 이름', '버터링|고소한 향이 나는 쿠키|해태에서 나왔어요|덴마크 쿠키처럼 고소해요|하트 모양 쿠키예요|유제품 풍미 가득한 하트 모양 쿠키', '오예스|개별 포장된 케이크 과자|해태에서 나왔어요|초코파이의 라이벌|촉촉한 초코 케이크|기쁠 때 외치는 영어 감탄사가 이름', '후렌치파이|개별 포장된 바삭한 과자|해태에서 나왔어요|겹겹이 결이 살아 있는 페이스트리|가운데 딸기잼이 들어 있어요|유럽 나라 이름이 붙은 잼 페이스트리', '엄마손파이|부스러기가 많이 떨어지는 과자|롯데에서 나왔어요|결이 겹겹이 살아 있어요|설탕이 반짝이는 페이스트리|어머니 손맛을 떠올리게 하는 이름', '꼬북칩 초코츄러스맛|2020년에 큰 인기를 끈 과자|오리온에서 나왔어요|네 겹으로 바삭한 과자의 새 맛|놀이공원 막대 간식 맛이에요|거북이 과자에 계피 설탕과 초콜릿', '마켓오 리얼브라우니|어른도 좋아하는 달콤한 간식|개별 포장된 작은 사각 케이크|진하고 꾸덕한 초콜릿 맛|자연 재료를 강조한 브랜드 제품|시장을 뜻하는 영어 브랜드의 초콜릿 빵', '닭다리|짭짤한 치킨 맛 스낵|농심에서 나왔어요|후라이드 치킨 맛이 나요|치킨 뼈 모양 스낵|치킨에서 가장 인기 있는 부위 이름', '벌집핏자|짭짤한 봉지 스낵|농심에서 나왔어요|피자 맛이 나요|육각형 구멍이 뚫려 있어요|꿀벌이 사는 곳을 닮은 피자 스낵', '인디안밥|추억의 고소한 과자|농심에서 나왔어요|작고 동그란 곡물 과자|우유에 말아 먹으면 시리얼이 돼요|생일날 등을 두드리는 장난과 같은 이름', '카라멜콘과 땅콩|달콤 고소한 추억의 봉지 과자|크라운제과에서 나왔어요|옥수수 스낵이 들어 있어요|고소한 견과가 섞여 있어요|달콤한 설탕 졸임 맛 옥수수 스낵과 견과', '국희땅콩샌드|고소한 크림 비스킷|크라운제과에서 나왔어요|비스킷 사이에 크림이 들었어요|견과류 크림이 고소해요|드라마 주인공 이름이 붙은 과자', '뽀또|짭짤 고소한 개별 포장 과자|크라운제과에서 나왔어요|비스킷 사이에 크림이 있어요|치즈 크림 맛이 대표예요|치즈 크림을 넣은 작은 샌드 비스킷', '오사쯔|달콤한 봉지 스낵|해태에서 나왔어요|얇고 바삭한 스낵이에요|가을 간식 채소 맛이에요|일본말로 고구마를 뜻하는 이름', '조청유과|명절 느낌 나는 달콤한 과자|크라운제과에서 나왔어요|전통 한과를 과자로 만들었어요|쌀 튀밥이 겉에 붙어 있어요|곡물 시럽을 묻힌 한과 스낵', '핫브레이크|출출할 때 먹는 간식|오리온에서 나왔어요|한 손에 쥐는 길쭉한 바|땅콩과 캐러멜이 들어 있어요|땅콩이 든 초코바, 쉬는 시간이 이름', '자유시간|공부하다 꺼내 먹는 간식|해태에서 나왔어요|큼직한 막대 초코바|견과와 캐러멜이 가득해요|아무것도 안 해도 되는 때가 이름', '카스타드|아이 간식으로 좋은 부드러운 빵|개별 포장된 동그란 작은 케이크|속에 노란 크림이 들어 있어요|달걀 노른자 크림 맛|슈크림 속 노란 크림과 같은 이름'],
   },
   라면: {
-    쉬움: [
-      '신라면|농심|1986년에 나왔어요|빨간 봉지|매운 국물 라면의 대표|사나이 울리는',
-      '진라면|오뚜기|노란 봉지|류현진이 광고했어요|두 가지 맵기|순한맛과 매운맛',
-      '안성탕면|농심|1983년에 나왔어요|된장 베이스 구수한 국물|경기도 지명|지역 이름이 들어간 라면',
-      '너구리|농심|우동처럼 굵은 면|다시마 한 조각|동물 이름|굵은 면과 다시마',
-      '짜파게티|농심|검은 소스|짜장 라면|너구리와 섞으면 짜파구리|일요일엔 내가 요리사',
-      '삼양라면|오래된 라면|회사 이름이 곧 라면 이름|불닭볶음면을 만든 회사|숫자 3이 들어가요|1963년에 나온 우리나라 첫 인스턴트 면',
-      '열라면|오뚜기|아주 매운 라면|빨간 봉지|한 글자 + 라면|이름부터 뜨겁고 매워요',
-      '육개장|농심|작은 컵라면|얇은 면|얼큰한 소고기 국 이름|작은 컵에 담긴 얼큰한 컵라면',
-      '팔도비빔면|국물 없는 라면|새콤달콤 매콤|오른손으로 비비고 왼손으로 비비고|숫자 8이 들어가요|여름에 비벼 먹는 라면',
-      '불닭볶음면|삼양|해외에서 더 유명해요|국물 없는 볶음면|닭 캐릭터|매운맛 챌린지',
-    ],
-    보통: [
-      '참깨라면|오뚜기|컵라면이 유명해요|고소한 기름 스프|고소한 씨앗 이름|계란 블록이 들어 있어요',
-      '사리곰탕면|농심|진한 사골 국물|면 뭉치를 이렇게 불러요|하얀 국물|뽀얀 국물 라면',
-      '왕뚜껑|팔도|용기가 넓적해요|뚜껑에 덜어 먹기 좋아요|이름에 임금님이|큰 컵라면',
-      '김치사발면|농심|큰 그릇 모양 컵라면|시큼하고 얼큰해요|한국 대표 반찬 맛|빨간 발효 채소 맛 큰 그릇 컵면',
-      '오징어짬뽕|농심|해물 맛|빨간 국물|중국집 메뉴 이름|다리 많은 해산물 이름이 들어간 빨간 국물',
-      '스낵면|오뚜기|면이 아주 얇아요|야식으로 인기|과자 같은 이름|빨리 익는 얇은 면',
-      '진짬뽕|오뚜기|굵은 면|불맛 기름|중국집 해물 국물|불맛 나는 굵은 면 해물 국물',
-      '짜왕|농심|2015년에 나왔어요|굵은 면|검은 소스|굵은 면 짜장 라면',
-      '꼬꼬면|팔도|이경규가 만들었어요|닭 육수|닭 울음소리 같은 이름|하얀 국물 닭 라면',
-      '튀김우동|농심|컵라면|가쓰오 국물|굵은 면|바삭한 건더기가 올라간 일본식 컵면',
-    ],
-    어려움: [
-      '나가사끼짬뽕|삼양|2011년 하얀 국물 열풍|해물 맛|일본 항구 도시 이름|일본 도시 이름이 붙은 하얀 국물',
-      '신라면 블랙|농심|프리미엄 라면|사골 국물|어두운 색이 이름|검은 포장의 고급 버전',
-      '신라면 건면|농심|칼로리를 낮춘 버전|매운 국물 라면의 변신|바람에 말린 면|튀기지 않은 면',
-      '앵그리 너구리|농심|굵은 면|다시마|화났다는 영어|화난 동물이 그려진 매운 면',
-      '까르보불닭볶음면|삼양|크림 소스|이탈리아 파스타 이름이 앞에|매운 닭 볶음면의 변신|분홍 포장의 크림 맛 매운 면',
-      '육개장 사발면|농심|얼큰한 국물|큰 그릇 모양|소고기 국 이름|큰 그릇에 담긴 얼큰한 컵면',
-      '진진짜라|오뚜기|짜장 라면|굵은 면|같은 글자가 반복돼요|이름을 두 번 강조한 짜장 면',
-      '라면왕 김통깨|고소한 라면|참깨가 듬뿍|사람 이름 같은 제품명|이름에 왕이 있어요|고소한 씨앗이 통째로',
-      '틈새라면|팔도|아주 매운 라면|명동 라면집이 원조|빨간 국물 계란 떡|빨계떡',
-      '짜장범벅|오뚜기|작은 컵|추억의 컵라면|뒤섞였다는 뜻의 이름|작은 컵에 담긴 검은 소스 면',
-    ],
+    쉬움: ['신라면|대한민국 대표 매운 봉지 면|농심에서 1986년에 나왔어요|빨간 봉지에 매울 辛 한자가 크게|해외에서도 가장 유명한 한국 면|사나이 울리는', '진라면|마트 판매 순위 상위권 봉지 면|오뚜기에서 나왔어요|순한맛과 매운맛 두 가지|순한맛은 노란, 매운맛은 빨간 봉지|야구 선수 류현진이 광고했어요', '안성탕면|구수한 된장 국물 봉지 면|농심에서 1983년에 나왔어요|우거지 장국 맛이에요|경기도 도시 이름이 붙었어요|놋그릇으로 유명한 경기도 고장 이름', '너구리|굵고 통통한 면이에요|농심에서 나왔어요|다시마 한 조각이 들어 있어요|얼큰한 해물 우동 맛|한 마리 몰고 가세요 광고 노래', '짜파게티|검은 소스에 비벼 먹는 면|농심에서 나왔어요|올리브 조미유가 들어 있어요|주말 점심 단골 메뉴|일요일엔 내가 요리사', '삼양라면|할아버지 때부터 먹던 봉지 면|깔끔하고 얼큰한 국물|회사 이름이 곧 제품 이름|1963년에 처음 나왔어요|우리나라 최초의 인스턴트 면', '열라면|매운 걸 좋아하는 사람용 봉지 면|오뚜기에서 나왔어요|빨간 봉지에 매운 고추|청양고추로 매운맛을 냈어요|뜨거울 熱, 엄청이란 속어와 같은 이름', '육개장|작은 컵에 담긴 얼큰한 면|농심에서 나왔어요|가는 면이 빨리 익어요|소고기 국물 맛의 매운 컵면|고사리 넣고 끓이는 빨간 국 이름', '팔도비빔면|여름에 특히 많이 팔리는 면|국물 없이 먹어요|찬물에 헹궈 차갑게 먹어요|새콤달콤 빨간 양념에 섞어요|오른손으로 비비고 광고 노래', '불닭볶음면|땀이 날 만큼 매운 면|삼양식품에서 2012년에 나왔어요|국물 없이 볶아 먹어요|검은 봉지에 불 뿜는 닭 캐릭터|전 세계 매운맛 챌린지의 주인공', '짜파구리|두 가지 면을 섞어 끓여요|농심 제품 두 개의 조합|아빠들이 끓여 준 예능 레시피|짜장 면과 해물 우동 면의 만남|영화 기생충 속 한우 조합 면', '컵누들|다이어트 할 때 찾는 컵면|오뚜기에서 나왔어요|작고 가벼운 컵|밀가루 대신 당면을 썼어요|칼로리 낮은 당면 컵, 매콤한맛이 인기'],
+    보통: ['참깨라면|고소하고 얼큰한 컵면|오뚜기에서 나왔어요|기름진 고소함이 특징|계란 블록이 들어 있어요|고소한 씨앗 기름 스프가 따로 있어요', '사리곰탕면|맵지 않은 순한 국물 면|농심에서 나왔어요|뽀얀 국물이 특징이에요|소뼈를 고아 낸 국물 맛|설렁탕처럼 뽀얀 사골 국물 면', '왕뚜껑|편의점 단골 컵면|팔도에서 나왔어요|큰 사발 모양 컵면|덮개를 접시로 쓰기 좋아요|임금님처럼 큰 덮개가 이름', '김치사발면|작은 컵면이에요|농심에서 나왔어요|새콤한 맛이 나는 국물|빨간 발효 채소 맛|한국 대표 반찬 맛 작은 컵면', '오징어짬뽕|얼큰한 해물 국물 봉지 면|농심에서 나왔어요|굵은 면에 빨간 국물|중식 해물 국수 맛|다리 열 개 바다 동물 이름이 붙었어요', '스낵면|빨리 끓여 먹기 좋은 봉지 면|오뚜기에서 나왔어요|면이 얇아 금방 익어요|과자처럼 부숴 먹기도 해요|이름에 간식을 뜻하는 영어가 있어요', '진짬뽕|2015년에 인기 끈 봉지 면|오뚜기에서 나왔어요|굵은 면에 해물 국물|불맛 나는 유성 스프|중식 빨간 해물 국수 맛 프리미엄 면', '짜왕|2015년에 나온 프리미엄 봉지 면|농심에서 나왔어요|굵은 면에 검은 소스|굵은 면 짜장 라면|짜장 면 중의 임금님이라는 이름', '꼬꼬면|하얀 국물 봉지 면|팔도에서 나왔어요|예능 프로그램에서 탄생했어요|개그맨 이경규의 레시피|닭 육수 하얀 국물, 닭 울음소리가 이름', '튀김우동|따끈한 국물 컵면|농심에서 나왔어요|가쓰오 국물 맛이에요|바삭한 건더기가 듬뿍 올라가요|기름에 튀긴 건더기 올린 일본식 굵은 면', '도시락|네모난 용기의 컵면|팔도에서 나왔어요|기차 여행 필수품이었어요|러시아에서 국민 컵면이에요|점심 싸 갈 때 쓰는 통 이름', '생생우동|쫄깃한 굵은 면|농심에서 나왔어요|튀기지 않은 면이에요|일본식 국물 봉지 면|갓 뽑은 면처럼 싱싱하다는 이름', '새우탕|얼큰한 국물 컵면|농심에서 나왔어요|바다 맛이 진한 국물|작은 갑각류 건더기가 들어 있어요|바다 갑각류 맛 얼큰한 컵면', '짜짜로니|검은 소스 봉지 면|삼양식품에서 나왔어요|짜파게티보다 먼저 나왔어요|원조 인스턴트 짜장 면|삼양의 원조 짜장 라면', '오동통면|얼큰한 해물 국물 봉지 면|농심에서 나왔어요|너구리와 닮은 형제 제품|다시마가 한 장 들어 있어요|통통한 면과 다시마', '치즈불닭볶음면|매콤하면서 고소한 면|삼양식품에서 나왔어요|국물 없이 볶아 먹어요|노란 포장의 매운 면|피자 토핑처럼 쭉 늘어나는 맛을 더했어요', '감자면|쫄깃한 면 봉지 제품|농심에서 나왔어요|면에 전분을 넣어 쫄깃해요|땅속 채소로 만들어요|동그란 땅속 채소 전분으로 만든 면', '둥지냉면|여름에 찾는 봉지 면|농심에서 나왔어요|시원한 육수를 부어 먹어요|면이 새집처럼 말려 있어요|새가 사는 집 모양 면, 차가운 국수'],
+    어려움: ['나가사끼짬뽕|하얀 국물 열풍 때 나온 면|삼양식품에서 나왔어요|맑고 하얀 해물 국물|얼큰한데 빨갛지 않아요|일본 항구 도시 이름이 붙었어요', '신라면 블랙|프리미엄 봉지 면|농심에서 나왔어요|사골 국물 스프가 더해졌어요|검은 포장의 고급 버전|국민 매운 면의 검은색 프리미엄판', '신라면 건면|칼로리를 줄인 봉지 면|농심에서 2019년에 나왔어요|기름에 튀기지 않았어요|면이 얇고 담백해요|매울 辛 대표 면의 마른 면 버전', '앵그리 너구리|더 맵게 나온 봉지 면|농심에서 나왔어요|굵은 면과 다시마|통통한 면 해물 우동의 매운 버전|화난 숲속 동물이 그려졌어요', '까르보불닭볶음면|고소하면서 매운 면|삼양식품에서 나왔어요|분홍색 포장이에요|크림 파스타 맛이 섞였어요|이탈리아 크림 파스타 맛 매운 볶는 면', '육개장 사발면|편의점 컵면 판매 상위권|농심에서 나왔어요|작은 컵에 가는 면|얼큰한 소고기 국물 맛|고사리 넣은 빨간 국 이름의 작은 컵면', '진진짜라|검은 소스 봉지 면|오뚜기에서 나왔어요|굵은 면에 짜장 소스|2015년 짜장 면 경쟁 때 나왔어요|진하고 진한 짜장을 줄인 이름', '라면왕 김통깨|고소한 국물 봉지 면|참깨가 국물에 듬뿍 들어 있어요|깨가 통째로 동동 떠요|김 조각과 깨가 함께 들어 있어요|면의 임금님, 김과 깨가 통째로', '틈새라면|아주 매운 봉지 면|명동 분식집에서 시작된 이름|팔도에서 봉지 제품으로 나왔어요|빨간 국물에 계란과 떡|빨계떡', '짜장범벅|작은 컵면|오뚜기에서 나왔어요|검은 소스에 비벼 먹어요|물을 버리고 소스를 섞어요|뒤섞인 상태를 뜻하는 말이 붙은 컵', '핵불닭볶음면|도전 정신이 필요한 면|삼양식품에서 나왔어요|국물 없이 볶아 먹어요|원조보다 두 배 매운 버전|원자 폭탄을 뜻하는 글자가 붙었어요', '신라면 툼바|2024년에 나온 화제의 면|농심에서 나왔어요|국물 없이 소스에 버무려요|꾸덕한 크림소스에 버무린 매운 면|투움바 파스타처럼 꾸덕한 매운 면', '배홍동비빔면|차갑게 비벼 먹는 여름 면|농심에서 2021년에 나왔어요|유재석이 광고했어요|과일 즙과 매운 고추로 맛을 냈어요|배와 홍고추, 동치미로 맛을 낸 여름 면', '무파마|시원한 국물 봉지 면|농심에서 나왔어요|채소 세 가지로 국물 맛을 냈어요|얼큰하고 시원한 소고기 국물|무와 파와 마늘이 들어간 탕면', '사천짜파게티|매콤한 검은 소스 면|농심에서 나왔어요|고추기름의 얼얼한 맛|일요일 요리사 면의 매운 버전|매운 요리로 유명한 중국 지방 이름', '라면볶이|분식집 인기 메뉴|떡 대신 면을 넣었어요|빨간 고추장 양념|국물 없이 졸여 먹어요|분식집 빨간 소스로 졸인 인스턴트 면', '수타면|쫄깃한 면발 봉지 제품|삼양식품에서 나왔어요|중국집 주방장의 기술이 떠올라요|반죽을 내려치며 뽑는 면처럼|손으로 쳐서 뽑은 것처럼 쫄깃한 면', '멸치칼국수|비 오는 날 생각나는 따끈한 면|농심에서 나왔어요|넓적한 면이에요|작은 바다 생선으로 낸 국물|작은 생선 육수에 넓적한 손칼 면'],
   },
   아이스크림: {
-    쉬움: [
-      '메로나|빙그레|1992년에 나왔어요|해외에서도 인기|네모난 바|초록색 멜론 바',
-      '붕어싸만코|빙그레|팥과 떡이 들어 있어요|과자 속에 아이스크림|민물고기 모양|물고기 모양',
-      '월드콘|롯데|콘 아이스크림 판매 1위|땅콩과 초코|세계라는 영어가 이름에|뿔 모양 콘 아이스크림',
-      '부라보콘|해태|1970년에 나왔어요|콘 아이스크림|응원 구호 같은 이름|하트가 그려진 콘',
-      '비비빅|빙그레|바 아이스크림|어르신들이 좋아해요|같은 글자가 두 번|팥 아이스바',
-      '죠스바|롯데|딸기 맛 빨간 속|먹으면 입이 빨개져요|영화 속 무서운 물고기|상어 모양 바',
-      '스크류바|롯데|딸기 맛|빙글빙글|나사라는 영어|배배 꼬인 바',
-      '수박바|롯데|빨간색과 초록색|여름 과일|초록 부분만 따로 팔기도 했어요|씨까지 초코',
-      '돼지바|롯데|딸기 시럽이 들어 있어요|바삭한 크런치|꿀꿀|딸기 시럽과 초코 크런치',
-      '빵빠레|롯데|컵 아이스크림|바닐라와 초코|축하할 때 나는 소리|트럼펫 소리 같은 이름',
-    ],
-    보통: [
-      '누가바|해태|초콜릿 코팅|땅콩 맛|쫀득한 사탕 이름|땅콩 초코 코팅 바',
-      '바밤바|해태|바 아이스크림|가을 열매 맛|같은 글자가 반복돼요|밤 맛 아이스바',
-      '빠삐코|롯데|튜브형|초콜릿 맛|쭉쭉|쭉쭉 짜 먹는 초코',
-      '쌍쌍바|해태|초콜릿 바|막대가 두 개|같은 글자가 두 번|둘로 나눠 먹는 바',
-      '뽕따|빙그레|소다 맛|파란색|입으로 뜯어요|뜯어서 쭉 빨아 먹는 소다 맛',
-      '탱크보이|해태|튜브형|과일 맛|군대 장비 이름|배 맛 짜 먹는 아이스크림',
-      '설레임|롯데|밀크셰이크|짜 먹는 파우치|두근거린다는 말과 비슷|흔들어 짜 먹는 밀크셰이크',
-      '폴라포|빙그레|슬러시|보라색|짜 먹어요|포도 맛 짜 먹는 슬러시',
-      '구구콘|롯데|콘 아이스크림|땅콩 듬뿍|숫자 9가 두 번|땅콩이 잔뜩 붙은 콘',
-      '엑셀런트|빙그레|네모난 모양|고급 바닐라|훌륭하다는 영어|네모난 고급 아이스크림',
-    ],
-    어려움: [
-      '거북알|추억의 아이스크림|동그래요|쫀득한 겉|느린 동물 이름이 들어가요|둥근 알 모양 아이스크림',
-      '체리마루|추억의 아이스크림|콘|빨간 과일 맛|일본어 같은 이름|빨간 과일 맛 추억의 콘',
-      '캔디바|추억의 아이스크림|하늘색|소다 맛|사탕이라는 영어|하늘색 소다 맛 바',
-      '아맛나|추억의 아이스크림|팥이 들어 있어요|우유 맛|감탄사 같은 이름|팥이 든 우유 바',
-      '옥동자|롯데|찹쌀떡처럼 쫀득|개그맨 얼굴|귀한 아기라는 뜻|귀여운 아기 얼굴 아이스크림',
-      '와일드바디|추억의 아이스크림|초코|막대|야생과 몸이라는 영어|초코 막대 아이스크림',
-      '찰떡아이스|롯데|한입 크기|찹쌀이 들어가요|쫀득한 겉|쫄깃한 겉 속에 차가운 속',
-      '투게더|빙그레|1974년에 나왔어요|통 아이스크림|함께라는 영어|가족이 함께 먹는 통 아이스크림',
-      '슈퍼콘|빙그레|콘 아이스크림|2019년에 나왔어요|최고라는 영어|크고 바삭한 콘',
-      '더위사냥|빙그레|튜브형|커피 맛|여름의 적을 잡아요|반으로 나눠 먹는 커피 맛',
-    ],
+    쉬움: ['메로나|여름 편의점 인기 바|빙그레에서 1992년에 나왔어요|초록색 아이스바|부드러운 우유 맛과 과일 맛|초록색 멜론 바', '붕어싸만코|모나카 껍질 속 아이스크림|빙그레에서 나왔어요|속에 팥이 들어 있어요|겨울 길거리 빵과 똑같은 모양|물고기 모양 아이스크림', '월드콘|판매 1위를 다투는 콘|롯데에서 나왔어요|큼직한 콘 아이스크림|초콜릿과 땅콩이 올라가요|세계를 뜻하는 영어가 붙은 콘', '부라보콘|오래된 국민 콘|해태에서 1970년에 나왔어요|하트가 그려진 포장|12시에 만나요 광고 노래|환호할 때 외치는 말이 이름', '비비빅|어르신들이 좋아하는 아이스바|빙그레에서 나왔어요|단팥 맛이 진해요|알갱이가 씹혀요|빙그레의 대표 팥 아이스바', '죠스바|혀가 빨개지는 막대 간식|롯데에서 나왔어요|겉은 푸르고 속은 빨개요|상어 모양 바|식인 상어 영화 제목이 이름', '스크류바|알록달록 아이스바|롯데에서 나왔어요|딸기 맛이에요|배배 꼬인 모양|나사처럼 꼬였다는 뜻의 이름', '수박바|여름 과일을 닮은 바|롯데에서 나왔어요|빨간 부분과 초록 부분|초록 부분이 더 많은 거꾸로 버전도|씨까지 초코', '돼지바|바삭한 겉면 아이스바|롯데에서 나왔어요|겉에 초코 크런치|속에 딸기 시럽|꿀꿀 우는 동물 이름', '빵빠레|부드러운 소프트 아이스크림 맛|롯데에서 나왔어요|바닐라와 초코 맛이 있어요|축하할 때 울리는 나팔 소리|트럼펫 팡파르 같은 이름', '빵또아|출출할 때 든든한 아이스크림|냉동실에서 꺼내 바로 먹어요|부드러운 빵이 겉을 감싸요|냉동 빵과 아이스크림의 조합|동그란 빵 사이에 끼운 아이스크림', '엄마는 외계인|아이스크림 가게 인기 맛|배스킨라빈스에서 팔아요|여러 초콜릿이 섞여 있어요|바삭한 초코볼이 들어 있어요|가족과 우주인이 들어간 이름'],
+    보통: ['누가바|추억의 막대 아이스크림|해태에서 나왔어요|겉에 땅콩 초코 코팅|땅콩 엿 과자 맛|견과 넣은 쫀득한 서양 사탕 이름', '바밤바|고소한 맛 아이스바|해태에서 나왔어요|가을 견과 맛이에요|알갱이가 씹혀요|구워 먹는 가을 열매 맛 아이스바', '빠삐코|짜 먹는 아이스크림|롯데에서 나왔어요|초콜릿 맛이에요|쭉쭉 짜 먹는 광고 노래|갈색 튜브의 짜 먹는 초코', '쌍쌍바|친구와 나눠 먹는 아이스크림|해태에서 나왔어요|초콜릿 코팅 바|막대가 두 개예요|두 쪽으로 쪼개 먹는 커플 바', '뽕따|더운 날 시원한 아이스|빙그레에서 나왔어요|하늘색 소다 맛|끝을 뜯어 빨아 먹어요|뜯어서 쭉 빨아 먹는 소다 맛', '탱크보이|짜 먹는 아이스크림|해태에서 나왔어요|슬러시처럼 사각사각|배 맛이에요|전차를 뜻하는 영어가 들어 있어요', '설레임|짜 먹는 아이스크림|롯데에서 나왔어요|흔들어서 녹여 먹어요|밀크셰이크 같은 맛|두근거리는 마음을 뜻하는 이름', '폴라포|짜 먹는 아이스|해태에서 나왔어요|사각사각 슬러시|포도 맛이 대표예요|북극을 뜻하는 영어 같은 이름', '구구콘|콘 아이스크림|롯데에서 나왔어요|위에 땅콩이 잔뜩|통통한 콘 모양|땅콩이 잔뜩 붙은 콘, 바닐라 맛', '엑셀런트|고급스러운 아이스크림|빙그레에서 나왔어요|네모난 조각이 개별 포장|진한 우유 맛 바닐라|훌륭하다는 뜻의 영어 이름', '민트 초콜릿 칩|호불호가 갈리는 맛|배스킨라빈스 인기 맛|하늘색 아이스크림|초코 조각이 박혀 있어요|치약 맛 논쟁의 주인공', '슈팅스타|아이들이 좋아하는 맛|배스킨라빈스에서 팔아요|알록달록 캔디가 들었어요|입안에서 톡톡 터져요|별똥별을 뜻하는 영어 이름', '요맘때|상큼한 아이스크림|빙그레에서 나왔어요|떠먹는 컵|얼린 요거트 맛|바로 이 시기쯤이라는 뜻의 이름', '쿠앤크|달콤한 바닐라 계열 맛|흰색 바탕에 검은 점|검은 과자 조각이 박혀 있어요|오레오 같은 쿠키 조각|쿠키와 크림을 줄인 이름', '체리쥬빌레|상큼한 과일 아이스크림|배스킨라빈스에서 팔아요|분홍색 아이스크림|빨간 과일 조각이 들었어요|작고 빨간 과일과 축제라는 뜻', '아몬드 봉봉|고소한 아이스크림 맛|배스킨라빈스 스테디셀러|바닐라 바탕에 초코 리본|견과류가 들어 있어요|구운 견과와 초코 리본, 사탕 같은 이름', '보석바|추억의 아이스바|해태에서 나왔어요|사각사각 씹히는 얼음|반투명하게 반짝이는 바|반짝이는 귀한 돌 이름의 아이스바', '조안나|냉동실에 하나씩 있던 통 아이스크림|온 가족이 떠먹어요|바닐라 맛 대용량 통|투게더의 라이벌|여자 이름 같은 통 아이스크림'],
+    어려움: ['거북알|추억의 아이스크림|말랑한 고무 껍질에 담겨 있어요|짜서 먹어요|둥근 알 모양|등껍질 동물의 알 이름', '체리마루|추억의 아이스크림|콘 모양이에요|빨간 과일 맛|작고 빨간 과일이 이름에|빨간 과일 맛 추억의 콘', '캔디바|추억의 아이스바|시원한 탄산 맛|하늘색이에요|소다 맛 바|사탕을 뜻하는 영어가 붙은 소다 바', '아맛나|추억의 아이스바|팥이 들어 있어요|우유 맛 바|겉은 우유, 속은 팥|아, 맛있다! 감탄사 같은 이름', '옥동자|2000년대 인기 아이스크림|초코 코팅된 동그란 모양|아기 얼굴이 그려진 포장|개그맨 정종철 별명과 같은 이름|귀한 아들을 뜻하는 이름', '와일드바디|막대 아이스크림|빙그레에서 나왔어요|초코 코팅이에요|길쭉한 바|야생과 몸을 뜻하는 영어 이름', '찰떡아이스|쫄깃한 식감의 차가운 간식|롯데에서 나왔어요|겉은 떡, 속은 차가운 디저트|초코 가루가 묻어 있어요|쫀득한 떡 속에 얼린 디저트', '투게더|냉동실 단골 통 디저트|빙그레에서 1974년에 나왔어요|바닐라 맛 대용량 통|가족이 함께 떠먹어요|함께를 뜻하는 영어 이름', '슈퍼콘|큰 콘|빙그레에서 나왔어요|바삭한 과자 콘|일반 콘보다 큼직해요|아주 대단하다는 영어가 붙은 콘', '더위사냥|여름 추억의 아이스|빙그레에서 나왔어요|커피 맛이에요|반으로 쪼개 나눠 먹어요|여름 열기를 잡으러 간다는 이름', '바람과 함께 사라지다|아이스크림 가게 메뉴판 속 긴 이름|배스킨라빈스에서 팔아요|고전 영화 제목을 딴 이름|비비안 리가 주연한 영화|스칼렛 오하라가 나오는 1939년 영화', '이상한 나라의 솜사탕|달콤하고 알록달록한 맛|배스킨라빈스에서 팔아요|놀이공원 간식 맛|동화 속 앨리스가 떠올라요|토끼 굴에 빠진 소녀 동화와 구름 간식', '사랑에 빠진 딸기|로맨틱한 이름의 맛|배스킨라빈스에서 팔아요|분홍색 아이스크림|빨간 봄 과일 맛|연인처럼 홀딱 반한 빨간 과일', '레인보우 샤베트|상큼한 맛|배스킨라빈스에서 팔아요|알록달록 여러 색|비 갠 뒤 하늘의 일곱 색|일곱 빛깔 상큼한 셔벗', '끌레도르|고급 아이스크림 브랜드|빙그레에서 나왔어요|작은 컵이나 바로 나와요|프랑스어 이름|황금 열쇠라는 뜻의 프랑스어', '나뚜루|고급 아이스크림 브랜드|롯데에서 나왔어요|녹차 맛이 유명해요|매장도 있었어요|자연이라는 뜻의 이름', '호두마루|고소한 아이스크림|빙그레에서 나왔어요|바닐라 바탕 아이스크림|견과류가 씹혀요|뇌처럼 생긴 견과가 박힌 바닐라', '티코|한입 크기 아이스크림|상자에 여러 개 들어 있어요|이쑤시개로 콕 찍어 먹어요|초콜릿을 입혔어요|옛날 작은 경차와 같은 이름'],
   },
   치킨: {
-    쉬움: [
-      '후라이드치킨|기본 메뉴|튀겼어요|양념 반 OO 반|튀겼다는 영어|양념 없이 바삭한 기본 맛',
-      '양념치킨|한국에서 탄생|물엿과 고추장|반반의 한쪽|버무렸어요|빨갛고 달콤한 소스',
-      '간장치킨|짭짤해요|검은 소스|콩으로 만든 소스|교촌이 유명해요|짭짤하고 달콤한 갈색 소스',
-      '파닭|채소가 듬뿍|겨자 소스|가늘게 채 썬 채소|초록 채소를 올려요|파를 듬뿍 올린 치킨',
-      '반반치킨|고민될 때|두 가지 맛|양념과 후라이드|절반과 절반|두 가지 맛을 한 번에',
-      '순살치킨|먹기 편해요|아이들이 좋아해요|살만 있어요|뼈를 발라냈어요|뼈 없이 살만',
-      '닭강정|시장 간식|컵에 담아 팔아요|물엿에 버무렸어요|속초가 유명해요|시장에서 파는 달콤한 닭튀김',
-      '치킨너겟|패스트푸드|소스에 찍어요|한입 크기|금덩이라는 영어|한입 크기 닭고기 튀김',
-      '마늘치킨|향이 강해요|하얀 양념|알싸해요|뱀파이어가 싫어해요|알싸한 향의 채소를 넣은 치킨',
-      '깐풍치킨|중국 요리 이름|매콤달콤|튀겨서 볶아요|고추와 마늘 소스|중화풍 매콤한 소스',
-    ],
-    보통: [
-      '허니콤보|교촌|날개와 다리만|꿀|조합이라는 영어|꿀 소스 날개와 다리',
-      '레드콤보|교촌|매워요|날개와 다리만|빨간색이라는 영어|매운 소스 날개와 다리',
-      '뿌링클|bhc|치즈 가루|요거트 소스에 찍어요|뿌려 먹어요|치즈 시즈닝 가루',
-      '맛초킹|bhc|간장 베이스|고추가 들어가요|왕이라는 영어|단짠 소스 치킨',
-      '황금올리브치킨|대표 메뉴|바삭한 튀김|식용유 이름|노란 금색|비비큐 대표 메뉴',
-      '고추바사삭|굽네|오븐 치킨|매콤해요|바삭바삭|매운 채소 맛 바삭한 튀김옷',
-      '갈비천왕|굽네|오븐 구이|달콤 짭짤|하늘의 왕|고기 구이 양념 맛의 왕',
-      '볼케이노|굽네|매운 소스|밥을 비벼 먹기도 해요|불을 뿜는 산|화산처럼 매운 맛',
-      '스노윙치킨|하얀 가루|달콤한 치즈|날개라는 영어|겨울 날씨 이름|눈처럼 하얀 치즈 가루',
-      '슈프림양념치킨|양념치킨|달콤 매콤|최고급 느낌|피자 이름에도 붙어요|최고라는 뜻의 영어가 붙은 빨간 소스',
-    ],
-    어려움: [
-      '자메이카 통다리구이|구운 치킨|다리만 통째로|이국적인 향신료|레게 음악의 나라|카리브해 나라 이름',
-      '오리엔탈파닭|샐러드 같은 치킨|새콤달콤 간장 소스|동양풍이라는 영어|초록 채소를 듬뿍|동양풍 소스에 채소를 듬뿍',
-      '블랙알리오|검은 소스|달콤 짭짤|파스타 알리오 올리오와 비슷한 이름|마늘|검은 마늘 소스',
-      '골드킹|황금빛 치킨|영어 두 단어 이름|보석처럼 귀한 금속|가장 높은 사람|황금 왕',
-      '치즐링|치즈 가루|짭짤해요|바삭해요|치즈와 ~링|치즈가 들어간 치킨',
-      '시크릿양념치킨|양념치킨|빨간 소스|아무도 몰라요|비밀이라는 영어|비밀 레시피 빨간 소스',
-      '숯불양념구이|구운 치킨|불향|나무를 태운 불|양념|불향 나는 구운 치킨',
-      '땡초치킨|아주 매워요|경상도 사투리|작은 고추|청양고추|아주 매운 고추',
-      '교촌오리지날|1991년에 시작|경북 구미|간장 맛|처음 그대로라는 영어|원조 간장 맛',
-      '핫후라이드치킨|매워요|튀겼어요|뜨겁다는 영어|기본 메뉴의 매운 버전|매콤한 튀김옷',
-    ],
+    쉬움: ['후라이드치킨|닭집 메뉴판 맨 첫 줄에 있어요|소스 없이 튀김옷만 입혔어요|겉은 바삭, 속은 촉촉한 기본 맛|양념 반, 이것 반으로 많이 시켜요|양념 없이 바삭한 기본 맛', '양념치킨|빨간색이 먼저 떠오르는 닭 요리예요|달콤하고 살짝 매콤해요|물엿과 고추장 소스를 버무렸어요|한국에서 탄생한 닭튀김 스타일이에요|빨갛고 달콤한 소스', '간장치킨|빨간 소스 대신 다른 색 소스예요|짭짤하면서 달콤해요|윤기 나는 갈색으로 코팅돼요|교촌이 이 맛으로 유명해졌어요|조림 반찬에 쓰는 검은 조미료 맛이에요', '파닭|초록색 채소가 듬뿍 올라가요|채소가 아삭아삭 씹혀요|가늘게 채 썬 채소에 소스를 뿌려요|라면에도 송송 썰어 넣는 채소예요|대파를 산더미처럼 올린 닭', '반반치킨|메뉴 고르기 어려울 때 딱이에요|한 번에 두 가지 맛을 즐겨요|한 판을 둘로 나눠 담아요|짬짜면처럼 고민을 해결해 줘요|후라이드 절반, 양념 절반', '순살치킨|아이들이 특히 좋아하는 메뉴예요|발라 먹을 필요가 없어요|뼈 걱정 없이 한입에 쏙|뼈 있는 것보다 조금 비싸기도 해요|뼈를 다 발라내고 살만 튀겼어요', '닭강정|시장에서 컵에 담아 팔아요|한입 크기 닭을 튀겼어요|물엿 소스가 끈적하게 버무려져요|식어도 맛있어서 포장 손님이 많아요|속초 시장 명물로 유명한 달콤한 닭튀김', '치킨너겟|패스트푸드점 사이드 메뉴예요|아이들 간식으로 인기예요|다진 닭고기를 모양 잡아 튀겼어요|케첩이나 머스터드 소스에 찍어 먹어요|한입 크기 닭고기 튀김', '마늘치킨|향이 강한 재료가 들어가요|한국인이 정말 많이 먹는 재료예요|다진 알갱이가 소스에 듬뿍|알싸한 향, 뱀파이어가 싫어해요|단군 신화에서 곰이 쑥과 함께 먹었어요', '깐풍치킨|중국집 메뉴에서 영감을 받았어요|맵고 새콤달콤해요|마른 고추와 채소를 볶아 소스를 만들어요|중화풍 매콤한 소스|중국집 인기 닭 요리를 닭집 스타일로', '옛날통닭|부모님 세대의 추억 음식이에요|누런 종이봉투에 담아 줬어요|한 마리를 자르지 않고 통째로 튀겨요|시장 가마솥에서 튀겨 팔았어요|요즘 브랜드 말고 그 시절 시장 닭튀김', '치킨텐더|패스트푸드점에서 자주 보여요|손가락처럼 길쭉해요|부드러운 가슴 안쪽 살을 써요|허니머스터드 소스와 잘 어울려요|길쭉한 안심 살 튀김'],
+    보통: ['허니콤보|간장 소스로 유명한 브랜드 메뉴예요|달콤한 맛이 특징이에요|꿀을 넣은 소스를 발랐어요|날개와 다리 부위만 골라 담았어요|교촌의 달콤한 날개, 다리 세트', '레드콤보|닭집 인기 세트 메뉴예요|매운맛을 좋아하면 골라요|날개와 다리 부위만 모았어요|교촌의 매운 메뉴예요|빨간 고추 소스 날개, 다리 세트', '뿌링클|2014년 나와 큰 인기를 끌었어요|소스 대신 가루를 뿌려요|치즈와 양파 맛 시즈닝이에요|하얀 디핑 소스에 찍어 먹어요|치즈 가루 뿌린 bhc 대표 메뉴', '맛초킹|bhc 메뉴예요|달콤 짭짤한 단짠 맛이에요|간장 베이스 소스예요|매운 고추가 송송 올라가요|단짠 소스 위에 고추 슬라이스', '황금올리브치킨|한 브랜드를 대표하는 기본 메뉴예요|소스 없는 바삭한 맛이에요|튀김 기름에 자부심이 있어요|지중해 열매 기름으로 튀겨요|비비큐 대표 메뉴', '고추바사삭|굽는 걸로 유명한 브랜드 메뉴예요|살짝 매콤한 맛이에요|튀김옷에 매운 채소 가루를 넣었어요|소리부터 바삭거리는 이름이에요|굽네의 매콤 바삭한 대표 인기 메뉴', '갈비천왕|굽는 걸로 유명한 브랜드 메뉴예요|달콤 짭짤해요|명절 고기 요리 양념 맛이 나요|이름 끝에 왕이 들어가요|굽네의 고기 구이 양념 맛 메뉴', '볼케이노|굽는 걸로 유명한 브랜드 메뉴예요|아주 매워요|빨간 매운 소스가 듬뿍|용암이 흐르는 산이 떠올라요|화산을 뜻하는 영어 이름', '스노윙치킨|이름이 겨울 같은 메뉴예요|튀긴 닭 위에 가루를 뿌려요|달콤한 치즈 가루예요|눈처럼 하얀 치즈 가루|영어로 눈과 날개를 합친 이름이에요', '슈프림양념치킨|빨간 소스 계열 메뉴예요|달콤한 소스를 듬뿍 버무렸어요|이름에 영어 단어가 붙어요|피자 메뉴에서도 보는 영어 단어예요|최고라는 뜻의 영어가 붙은 빨간 소스', '커리퀸|이국적인 향신료 맛이에요|인도 음식이 떠올라요|노란 향신료 가루를 입혔어요|카레 맛 닭 요리예요|이름 끝에 여왕이 들어가요', '살살치킨|뼈 걱정 없는 메뉴예요|한입에 쏙 들어가요|부드러운 식감을 강조해요|교촌의 순살 메뉴|입에서 사르르 녹는다는 느낌의 이름', '쇼킹핫|매운맛 메뉴예요|네네치킨 메뉴예요|먹으면 깜짝 놀랄 만큼 매워요|놀라움과 뜨거움을 뜻하는 영어 이름|화끈하게 매운 네네치킨 메뉴', '핫윙|맥주 안주로 인기예요|닭 부위 중 한 곳만 써요|매콤한 소스를 발랐어요|미국 버펄로식 매운 날개 요리|매콤하게 튀긴 닭날개', '전기구이통닭|아파트 장날에 자주 보여요|트럭에서 팔아요|기름에 튀기지 않아요|기름이 쏙 빠져 담백해요|트럭 안에서 빙글빙글 돌며 구워요', '윙봉|닭 한 마리 중 특정 부위만 모았어요|뼈 발라 먹는 재미가 있어요|맥주 안주로 인기예요|날개 끝과 날개 위쪽 살|날개와 봉만 모은 부위', '크리스피치킨|미국식 닭튀김이에요|튀김옷이 두툼해요|켄터키 할아버지 브랜드가 유명해요|한입 물면 와사삭 소리가 나요|바삭하다는 뜻의 영어가 붙은 닭튀김', '오븐구이치킨|다이어트 중에도 덜 미안해요|기름에 튀기지 않았어요|뜨거운 열로 속까지 익혀요|굽네가 이 조리법으로 유명해요|빵 굽는 기계 안에서 익힌 닭'],
+    어려움: ['자메이카 통다리구이|닭 한 부위를 통째로 써요|불에 구워 기름기를 뺐어요|이국적인 향신료 양념이에요|카리브해 섬나라 이름이 붙었어요|레게 음악, 우사인 볼트의 나라 이름', '오리엔탈파닭|채소가 듬뿍 올라가요|새콤한 간장 드레싱 맛이에요|초록 채소를 가늘게 채 썰었어요|동양풍이라는 뜻의 영어가 붙었어요|샐러드 드레싱 이름과 대파 올린 닭', '블랙알리오|어두운 색 소스예요|향이 강한 재료가 들어가요|숙성한 마늘 맛이에요|검은 마늘 소스|영어로 검정, 이탈리아어로 마늘', '골드킹|닭집 메뉴 이름에 왕이 들어가요|이름이 영어로 돼 있어요|반짝이는 귀한 금속 색이에요|황금 왕|금과 왕을 영어로 합친 이름', '치즐링|고소한 맛 메뉴예요|고소하고 짭짤해요|우유로 만든 재료 맛이 진해요|치즈가 들어간 치킨|치즈가 지글지글 녹는 느낌의 이름', '시크릿양념치킨|빨간 소스 계열 메뉴예요|달콤 매콤해요|만드는 법을 알려주지 않는대요|비밀 레시피 빨간 소스|비밀이라는 뜻의 영어가 붙어요', '숯불양념구이|튀기지 않은 메뉴예요|불향이 진하게 나요|매콤달콤한 소스에 버무렸어요|지코바치킨의 대표 메뉴|숯 위에서 구운 빨간 소스 닭', '땡초치킨|아주 매운 메뉴예요|경상도 사투리가 들어간 이름이에요|작고 매운 고추가 송송|아주 매운 고추를 넣은 닭|청양고추를 부르는 다른 말', '교촌오리지날|간장 소스예요|마늘 향이 살짝 나요|1991년 구미에서 시작한 브랜드예요|원조 간장 맛|간장 닭 원조 브랜드의 기본 메뉴', '핫후라이드치킨|기본 메뉴의 매운 버전이에요|소스는 없어요|튀김옷 자체가 매콤해요|매콤한 튀김옷|매운 기본 닭튀김, 영어로 뜨겁다', '간지치킨|간장 소스 계열이에요|짭조름하고 달콤해요|브랜드 이름에 숫자 60이 들어가요|육십계의 간장 소스 대표 메뉴|멋있다는 뜻의 유행어와 발음이 같아요', '고추마요|하얀 소스가 올라가요|매콤하면서 고소해요|푸라닭 메뉴예요|매운 채소와 하얀 소스 조합|푸라닭의 매콤 고소한 하얀 소스 치킨', '맵슐랭|매운맛 메뉴예요|자담치킨 메뉴예요|자담치킨의 매운 대표 메뉴|이름이 유명 맛집 안내서를 닮았어요|미쉐린 가이드와 맵다를 합친 이름', '알싸한마늘치킨|향이 강한 메뉴예요|톡 쏘는 매운 향이 나요|다진 알갱이가 듬뿍 올라가요|노랑통닭 대표 메뉴|뱀파이어가 싫어하는 재료가 듬뿍', '해바라기후라이드|기본 맛 메뉴예요|튀김 기름이 특별해요|노란 꽃 씨앗 기름으로 튀겨요|bhc의 기본 메뉴|고흐 그림 속 노란 꽃 이름', '허니오리지날|달콤한 메뉴예요|통닭 한 마리 구성이에요|꿀 소스를 발랐어요|교촌 메뉴예요|교촌의 꿀 소스 통닭', '닭똥집튀김|술안주로 인기예요|쫄깃쫄깃 씹혀요|닭의 소화 기관 부위예요|모래주머니를 바삭하게|모래집이라고도 불러요'],
   },
   '노래 제목': {
-    쉬움: [
-      '강남스타일|2012년|싸이|유튜브 10억 뷰 첫 영상|서울 동네 이름|말춤',
-      '벚꽃 엔딩|2012년|버스커 버스커|봄 연금이라는 별명|봄꽃|봄이 오면 다시 들리는 노래',
-      '좋은 날|2010년|아이유|오빠가 좋은 걸 어떡해|고백하는 노래|3단 고음',
-      '거짓말|2007년|이별 노래|지드래곤 작곡|진실의 반대말|빅뱅',
-      '소원을 말해봐|2009년|걸그룹|램프의 요정|세 가지 소원|소녀시대 마린룩',
-      '소주 한 잔|2003년|발라드|술 마시고 전화해요|초록 병 술|임창정의 술 노래',
-      '내 나이가 어때서|트로트|오승근|어르신 노래방 단골|사랑에 나이가 있나요|사랑하기 딱 좋은 나인데',
-      '아로하|쿨 원곡|조정석|드라마 OST|하와이 인사|슬기로운 의사생활',
-      '응급실|2005년|izi|드라마 쾌걸춘향 OST|병원|노래방 단골 이별 노래',
-      '사랑을 했다|2018년|보이그룹|초등학생 떼창|YG 보이그룹|아이들이 떼창한 아이콘 노래',
-    ],
-    보통: [
-      '밤양갱|2024년|비비|장기하 작곡|팥으로 만든 간식|달디달고 달디단',
-      '첫눈처럼 너에게 가겠다|2016년|에일리|겨울 노래|공유·김고은 드라마|드라마 도깨비 OST',
-      '너의 의미|산울림 원곡|김창완|2014년 리메이크|뜻|산울림 노래를 아이유가 다시 불렀어요',
-      '걱정말아요 그대|들국화|전인권|이적이 다시 불렀어요|위로의 노래|응답하라 1988',
-      '붉은 노을|1988년|이문세|해 질 녘|빨간 저녁 하늘|빅뱅이 다시 부른 이문세 노래',
-      '애상|혼성 그룹|여름 댄스곡|이별 노래|슬퍼하는 마음이라는 한자어|쿨의 여름 노래',
-      '아파트|2024년|술자리 게임 이름|블랙핑크 멤버|브루노 마스|로제와 브루노 마스',
-      '취중진담|1996년|전람회|김동률|술김에 털어놓는 진심|술에 취해 고백',
-      '여수 밤바다|2012년|전라남도 항구 도시|밤|바다|버스커 버스커',
-      '마지막처럼|2017년|걸그룹|YG|As If It’s Your Last|블랙핑크',
-    ],
-    어려움: [
-      '서른 즈음에|1994년|발라드|나이|또 하루 멀어져 간다|김광석',
-      '너에게 난 나에게 넌|통기타|영화 클래식 OST|서로에게|날 저무는 하늘에 별이 삼키듯|자전거 탄 풍경',
-      '어떻게 사랑이 그래요|발라드|어린 왕자라는 별명의 가수|사랑에게 묻는 질문|어떻게 ~ 그래요|이승환',
-      '내 사랑 내 곁에|1991년|발라드|요절한 가수|사랑이 곁에|김현식',
-      '사랑은 늘 도망가|2021년|트로트 가수|드라마 신사와 아가씨 OST|사랑이 달아나요|임영웅',
-      '이제 나만 믿어요|2020년|트로트|미스터트롯 우승자|나를 믿어요|임영웅 트롯',
-      '다시 만난 세계|2007년|걸그룹|Into the New World|대학 시위에서 떼창|소녀시대 데뷔곡',
-      '빨간 맛|2017년|걸그룹|여름 노래|색깔 + 맛|레드벨벳 여름 노래',
-      '나는 나비|2006년|록 밴드|날개 달린 곤충|윤도현|윤도현 밴드',
-      '그대에게|1988년|대학가요제 대상|신해철|운동회 응원가 단골|무한궤도 대학가요제',
-    ],
+    쉬움: ['강남스타일|2012년 전 세계를 들썩이게 했어요|싸이의 노래예요|유튜브 조회수 10억을 처음 넘었어요|말을 타는 듯한 춤이 유명해요|서울 부촌 동네 이름이 들어가요', '벚꽃 엔딩|봄마다 차트에 돌아와요|2012년에 나왔어요|버스커 버스커의 노래예요|봄바람 휘날리며 연인과 걷는 노래|봄 연금이라고 불려요', '좋은 날|2010년 겨울에 나왔어요|아이유의 노래예요|고백하지 못한 마음을 노래해요|3단 고음으로 유명해요|아이유를 국민 여동생으로 만든 3단 고음 곡', '거짓말|2007년 큰 히트를 쳤어요|다섯 명 남자 그룹 노래예요|지드래곤이 만든 노래예요|빅뱅을 스타로 만든 곡이에요|참말의 반대말이 제목', '소원을 말해봐|2009년에 나왔어요|소녀시대 노래예요|하얀 마린룩에 긴 다리 춤|요술램프 지니가 떠올라요|램프 요정에게 바라는 걸 털어놔', '소주 한 잔|2003년 발표곡이에요|임창정의 노래예요|헤어진 사람에게 전화하는 밤|임창정의 술 노래|초록 병 술 딱 한 컵', '내 나이가 어때서|트로트 곡이에요|오승근의 노래예요|노래교실 단골곡이에요|사랑하기에 늦은 시기는 없다고 해요|사랑하기 딱 좋은 나인데', '아로하|2020년 드라마 OST예요|원곡은 쿨의 노래예요|조정석이 다시 불렀어요|슬기로운 의사생활|하와이 인사말이 제목', '응급실|노래방 단골 이별 노래예요|izi의 노래예요|2005년 드라마 쾌걸춘향 OST|이 바보야 진짜 아니야라는 가사|병원에서 위급할 때 가는 곳', '사랑을 했다|2018년에 나왔어요|남자 아이돌 그룹 노래예요|아이콘의 노래예요|이별 뒤 지난 연애를 떠올려요|유치원생까지 떼창한 아이콘 곡', '곰 세 마리|모두가 아는 동요예요|한 가족이 나와요|아빠는 뚱뚱해, 엄마는 날씬해|애기는 너무 귀여워|아빠 곰 엄마 곰 애기 곰', '어머나|트로트 곡이에요|2004년 발표곡이에요|장윤정의 히트 트로트|다른 가수들이 거절한 곡이었대요|깜짝 놀랐을 때 내뱉는 감탄사', '남행열차|노래방 단골 신나는 곡이에요|김수희의 노래예요|야구장 응원가로도 불려요|비 내리는 호남선|남쪽으로 가는 기차', '봄날|2017년 발표곡이에요|남자 아이돌 노래예요|방탄소년단의 노래예요|눈 내리는 겨울에 그리움을 노래해요|벚꽃 피는 계절의 하루'],
+    보통: ['밤양갱|2024년 큰 히트곡이에요|비비의 노래예요|장기하가 만들었어요|달디달고 달디단|밤으로 만든 달콤한 팥 과자', '첫눈처럼 너에게 가겠다|2017년 드라마 OST예요|에일리가 불렀어요|공유, 김고은 주연 드라마|도깨비 OST|처음 내리는 눈같이 너를 찾아온대요', '너의 의미|원곡은 1980년대 노래예요|산울림의 곡이에요|김창완이 만들었어요|2014년 아이유가 리메이크했어요|그대는 내게 어떤 뜻인지 묻는 노래', '걱정말아요 그대|위로가 되는 노래예요|전인권의 노래예요|이적이 리메이크했어요|응답하라 1988 OST|지난 일은 다 의미가 있다고 다독여요', '붉은 노을|원곡은 1988년 노래예요|이문세의 노래예요|이영훈이 만들었어요|빅뱅이 2008년 다시 불렀어요|해 질 녘 하늘빛 색깔', '애상|신나는 댄스곡인데 가사는 슬퍼요|혼성 그룹 노래예요|쿨의 노래예요|이재훈과 유리가 함께한 여름 곡|슬퍼하고 마음 아파함을 뜻하는 한자어', '아파트|2024년 전 세계 히트곡이에요|술자리 게임에서 시작했어요|로제와 브루노 마스|윤수일 노래와 제목이 같아요|우리가 사는 높은 공동주택', '취중진담|1996년 노래예요|전람회의 노래예요|김동률이 불렀어요|술에 취해 고백|술기운 빌려 진심을 털어놓는 노래', '여수 밤바다|2012년 발표곡이에요|밤 분위기 노래예요|장범준이 불렀어요|버스커 버스커|전라남도 항구 도시의 밤 풍경', '마지막처럼|2017년 발표곡이에요|여자 그룹 노래예요|오늘이 끝인 듯 사랑하자는 노래|블랙핑크 노래예요|끝인 듯 사랑하자는 블랙핑크 곡', '아모르 파티|신나는 트로트예요|2013년 발표곡이에요|김연자의 노래예요|인생은 지금부터라고 외쳐요|니체가 말한 운명애 라틴어', '신호등|2021년 히트곡이에요|이무진의 노래예요|싱어게인 출신 가수예요|노란불 앞에서 망설이는 스무 살|길을 건널 때 보는 빨강 초록 노랑 불빛', '좋니|2017년 발표곡이에요|윤종신의 노래예요|월간 윤종신 곡이에요|헤어진 사람에게 행복하냐 묻는 노래|그 사람 곁에서 넌 행복한지 물어요', '사건의 지평선|2022년 역주행 노래예요|윤하의 노래예요|우주 과학 용어가 제목이에요|윤하의 블랙홀 이별 노래|블랙홀에서 빛도 못 빠져나오는 경계', '광화문 연가|1988년 노래예요|이문세의 노래예요|이영훈이 만든 곡이에요|덕수궁 돌담길을 걷는 노래|세종대왕 동상 있는 서울 광장 이름', '이등병의 편지|입대하는 날 많이 들어요|김광석이 불렀어요|집 떠나와 열차 타고 훈련소로|갓 입대한 가장 낮은 계급|훈련병 다음 계급이 보내는 글', '난 알아요|1992년 데뷔곡이에요|한국 대중음악 역사를 바꿨어요|랩과 회오리춤이 유명해요|서태지와 아이들 데뷔곡|이 밤이 흐르고 흐르면 누군가 떠난다는 가사', '캔디|1996년 노래예요|H.O.T.의 노래예요|털모자와 벙어리장갑 패션|만화 들장미 소녀 이름과 같아요|달콤한 사탕을 영어로', '어머님께|1999년 노래예요|god의 데뷔곡이에요|가난했던 어린 시절 이야기|짜장면이 싫다고 하셨어|엄마에게 바치는 노래', '하루하루|2008년 노래예요|빅뱅의 노래예요|이별 후 괴로움을 노래해요|매일매일 너를 잊지 못해|날마다, 매일이라는 뜻', '가시|2005년 노래예요|버즈의 노래예요|민경훈의 고음|노래방 남자 고음 도전곡|장미 줄기의 뾰족한 것', '백세인생|트로트 곡이에요|이애란의 노래예요|2015년 인터넷 짤로 역주행|못 간다고 전해라|백 살까지 사는 삶', '테스형|2020년 노래예요|나훈아의 노래예요|추석 특집 공연에서 화제였어요|그리스 철학자를 부르는 노래|너 자신을 알라던 철학자를 형이라 불러요', '내가 제일 잘 나가|2011년 노래예요|2NE1의 노래예요|자신감 넘치는 노래예요|씨엘의 당당한 무대|누구보다 나 스스로 최고라는 노래', '여행을 떠나요|1985년 노래예요|조용필의 노래예요|관광버스 단골|푸른 언덕에 배낭을 메고|짐 싸서 어디론가 출발하자는 노래', '위아래|2014년 노래예요|EXID의 노래예요|걸그룹 노래예요|직캠 하나로 역주행했어요|상하를 순우리말로', '꿍따리 샤바라|신나는 댄스곡이에요|1996년 노래예요|남자 듀오 노래예요|클론의 노래예요|강원래, 구준엽의 데뷔곡', '보고싶다|2002년 노래예요|김범수의 노래예요|고음 발라드 노래방 도전곡이에요|드라마 천국의 계단 OST|그리움이 사무칠 때 하는 말'],
+    어려움: ['서른 즈음에|1994년 노래예요|김광석의 노래예요|또 하루 멀어져 간다|청춘이 저물어 가는 쓸쓸함|삼십 대 문턱에서 부르는 노래', '너에게 난 나에게 넌|2000년대 초 포크 곡이에요|자전거 탄 풍경|영화 클래식 OST|손예진 주연 영화 속 노래|서로 상대가 어떤 존재인지 노래해요', '어떻게 사랑이 그래요|발라드 곡이에요|이승환의 노래예요|헤어짐을 납득하지 못해요|이승환의 애절한 이별 발라드|그렇게 쉽게 끝날 수 있냐고 따져요', '내 사랑 내 곁에|1991년 노래예요|김현식의 노래예요|그의 마지막 앨범 곡|세상을 떠난 뒤 큰 인기를 얻은 유작|옆에 있어 달라고 애원하는 노래', '사랑은 늘 도망가|2021년 노래예요|임영웅의 노래예요|주말 드라마 OST|신사와 아가씨 OST|애정은 언제나 달아난다는 노래', '이제 나만 믿어요|2020년 트로트 곡|임영웅의 노래|트로트 경연 결승 무대 곡|미스터트롯 우승자의 결승 신곡|앞으로는 날 의지하라는 다짐', '다시 만난 세계|2007년 노래예요|소녀시대의 노래예요|그 그룹의 데뷔곡|대학 시위 현장에서 불렸어요|영어 제목은 Into the New World', '빨간 맛|2017년 여름 노래예요|레드벨벳의 노래예요|여름 과일 가득한 뮤직비디오|레드벨벳 여름 대표곡|딸기, 수박 같은 붉은색의 맛', '나는 나비|2006년 노래예요|록 밴드 노래예요|윤도현 밴드의 대표곡|애벌레가 날개를 펴는 노래|꽃 위를 팔랑이는 곤충', '그대에게|1988년 노래예요|대학가요제 대상곡|응원가로도 많이 연주돼요|무한궤도의 노래|신해철이 이끈 밴드의 곡', '기억의 습작|1994년 노래예요|전람회의 노래예요|김동률과 서동욱의 듀오|이어폰 나눠 끼고 듣던 첫사랑 노래|영화 건축학개론에 나와요', '하여가|1993년 노래예요|서태지와 아이들|록에 국악기를 섞었어요|태평소 연주가 유명해요|이방원의 시조와 이름이 같아요', '단발머리|1980년 무렵 노래예요|조용필의 노래예요|그 소녀를 그리워해요|꽃다발을 전해 주던 그 소녀|짧게 자른 여학생 헤어스타일', '비처럼 음악처럼|1986년 노래예요|김현식의 노래예요|비 오는 날 라디오 단골곡|김현식의 대표 발라드|하늘에서 떨어지는 물과 노래', '옛사랑|1990년대 초 노래예요|이문세의 노래예요|이영훈이 만든 곡이에요|남들도 모르게 서성이다 울었지|흰 눈 내리는 날 떠오른 지난 연인', '사랑했지만|1991년 노래예요|김광석의 노래예요|고백하지 못한 마음의 노래|그대 창문 앞을 서성이는 노래|어제는 하루 종일 비가 내렸어', '흐린 기억 속의 그대|1992년 댄스곡이에요|현진영의 노래예요|한국 힙합 댄스의 시초로 불려요|현진영 와와|뿌옇게 남은 추억 안의 당신', '체념|2003년 노래예요|빅마마의 노래예요|여성 보컬 그룹의 고음|이영현이 부른 노래방 도전곡|모든 걸 단념하고 받아들이는 마음', '이별택시|2000년대 발라드예요|김연우의 노래예요|헤어진 밤 집에 가는 길|어디로 가냐고 묻는 기사님|헤어지고 혼자 탄 노란 차', '어쩌다 마주친 그대|1982년 노래예요|송골매의 노래예요|구창모가 불렀어요|우연히 만난 그 사람|길에서 우연히 본 사람에게 반했어요', '사랑밖엔 난 몰라|트로트 발라드예요|심수봉의 노래예요|그대 없이는 못 산다는 고백|그대가 전부라는 노래|오직 그 사람만 안다는 고백', '바램|트로트 발라드예요|노사연의 노래예요|부모님 세대가 특히 좋아해요|늙어 가는 게 아니라 익어 가는 것|소망을 뜻하는 바람의 흔한 틀린 표기', '오르트구름|2021년 노래예요|윤하의 노래예요|우주를 소재로 한 앨범 수록곡|태양계 끝 얼음 천체|혜성이 생겨나는 태양계 바깥 무리', '하늘을 달리다|2003년 노래예요|이적의 노래예요|벅찬 기분을 노래한 록 곡|두근거렸지 누군가 나의 뒤에서|구름 위를 뛰는 듯한 기분', '해변의 여인|1997년 노래예요|쿨의 노래예요|여름 바닷가 노래|바닷가에서 만난 그녀에게 반해요|모래사장의 그녀', '가시나무|원곡은 1988년 노래예요|시인과 촌장이 원곡|조성모가 다시 불렀어요|내 속엔 내가 너무도 많아|뾰족한 침이 돋은 덤불', '킬리만자로의 표범|1985년 노래예요|조용필의 노래예요|긴 내레이션으로 시작해요|산기슭을 어슬렁거리는 하이에나|아프리카 최고봉의 얼룩 맹수', '너무 아픈 사랑은 사랑이 아니었음을|1990년대 노래예요|김광석의 노래예요|서른 즈음에와 같은 가수|고통만 준 연애는 진심이 못 된다는 노래|괴로운 연애는 진짜 연애가 못 된다는 깨달음'],
   },
   속담: {
-    쉬움: [
-      '가는 말이 고와야 오는 말이 곱다|대화|주고받는 것|예쁜 말|가고 오는 것|말을 곱게 해야 해요',
-      '낮말은 새가 듣고 밤말은 쥐가 듣는다|비밀|동물 두 마리|하루의 두 때|누군가 듣고 있어요|말조심',
-      '원숭이도 나무에서 떨어진다|실수|동물|높은 곳|바나나를 좋아하는 동물|잘하는 사람도 실수해요',
-      '소 잃고 외양간 고친다|늦은 대처|농장|가축|집 수리|일이 터진 뒤에 대비',
-      '발 없는 말이 천 리 간다|소문|말이 두 가지 뜻|아주 먼 거리|다리가 없어요|소문은 금방 퍼져요',
-      '세 살 버릇 여든까지 간다|습관|나이가 두 번 나와요|어린 시절|평생|어릴 때 습관',
-      '티끌 모아 태산|저축|아주 작은 것|큰 산|네 글자 + 두 글자|작은 것도 모이면 커요',
-      '고래 싸움에 새우 등 터진다|싸움|바다 동물 두 마리|큰 것과 작은 것|애꿎은 피해|센 사람끼리 다투면 약한 사람이 다쳐요',
-      '백지장도 맞들면 낫다|협동|종이|함께 들기|가벼운 것도|함께하면 쉬워요',
-      '우물 안 개구리|좁은 시야|양서류|물 긷는 곳|세상 물정 몰라요|넓은 세상을 몰라요',
-    ],
-    보통: [
-      '등잔 밑이 어둡다|가까운 곳|옛날 조명|아래쪽|못 보고 지나쳐요|가까운 것을 더 모른다',
-      '개구리 올챙이 적 생각 못 한다|과거를 잊어요|양서류|어릴 적 모습|성공한 뒤|잘되고 나서 옛날을 잊어요',
-      '금강산도 식후경|배고픔|산 이름|구경보다 먼저|네 글자 + 세 글자|일단 밥부터',
-      '누워서 떡 먹기|쉬운 일|편한 자세|쌀로 만든 간식|식은 죽 먹기와 비슷|아주 쉬운 일',
-      '돌다리도 두들겨 보고 건너라|신중함|다리|두드리기|확인 또 확인|확실해도 조심',
-      '바늘 도둑이 소도둑 된다|나쁜 습관|도둑|작은 물건과 큰 가축|바느질 도구|작은 잘못이 커져요',
-      '빈 수레가 요란하다|허세|수레|시끄러움|속이 비었어요|아는 게 없는 사람이 떠들어요',
-      '사공이 많으면 배가 산으로 간다|참견|뱃사람|물 위가 아닌 곳|엉뚱한 방향|참견하는 사람이 넘치면 일을 그르쳐요',
-      '꿩 먹고 알 먹는다|이득|새|알|일석이조|한 번에 두 가지 이득',
-      '도토리 키 재기|비교|나무 열매|다람쥐 먹이|키|고만고만한 사람끼리 비교',
-    ],
-    어려움: [
-      '가재는 게 편|편 들기|갑각류 둘|집게발|비슷한 것끼리|비슷한 사람끼리 편을 들어요',
-      '도랑 치고 가재 잡는다|두 가지 이득|물길 청소|갑각류|한 번에 두 마리 토끼|일석이조',
-      '언 발에 오줌 누기|임시방편|겨울|발|잠깐 따뜻해요|잠깐만 효과 있는 임시방편',
-      '되로 주고 말로 받는다|돌려받기|옛날 부피 단위|작게 주고 크게|복수|조금 건넸다가 몇 배로 돌려받아요',
-      '열 길 물속은 알아도 한 길 사람 속은 모른다|사람 마음|깊이|물|숫자 열과 하나|남의 마음은 알기 어려워요',
-      '굼벵이도 구르는 재주가 있다|재능|애벌레|구르기|느린 벌레|누구나 잘하는 게 하나는 있어요',
-      '마른하늘에 날벼락|뜻밖의 일|날씨|번개|맑은 날|뜻밖의 재난',
-      '서당 개 삼 년이면 풍월을 읊는다|배움|옛날 학교|강아지|시를 읊어요|오래 보면 저절로 배워요',
-      '아니 땐 굴뚝에 연기 날까|원인과 결과|굴뚝|불을 때다|소문엔 이유가 있다|원인 없는 결과는 없어요',
-      '달면 삼키고 쓰면 뱉는다|이기적|맛|단맛과 쓴맛|삼키기와 뱉기|자기에게 유리할 때만 챙겨요',
-    ],
+    쉬움: ['가는 말이 고와야 오는 말이 곱다|대화할 때 지켜야 할 예절|상대를 대하는 태도에 관한 말|내가 먼저 친절해야 해요|예쁘게 말하면 예쁜 답이 돌아와요|말을 곱게 해야 해요', '낮말은 새가 듣고 밤말은 쥐가 듣는다|말조심하라는 뜻이에요|아무도 없는 것 같아도 조심|비밀은 언제든 새어 나가요|하늘의 새와 집 안 쥐 이야기|낮엔 날개 달린 동물, 밤엔 작은 동물이 엿들어요', '원숭이도 나무에서 떨어진다|누구나 실수할 수 있어요|전문가도 가끔 틀려요|잘하는 사람도 실수해요|동물원 재주꾼 동물 이야기|가지 타기 선수 동물도 미끄러져요', '소 잃고 외양간 고친다|때를 놓친 대비|일이 터진 뒤에 대비|사고 난 뒤 부랴부랴 안전 점검|가축을 도둑맞은 뒤에야|가축이 사라진 뒤 우리를 수리해요', '발 없는 말이 천 리 간다|소문에 관한 말|말은 빨리 퍼져요|한 사람에게 한 이야기가 온 동네에|단톡방 이야기가 금세 퍼졌어요|다리도 안 달렸는데 먼 곳까지 가요', '세 살 버릇 여든까지 간다|습관에 관한 말|어릴 때 습관|한번 든 습관은 평생 가요|아기 때 습관이 할아버지 될 때도|유아기 습관이 팔십 살 노인 때도 그대로', '티끌 모아 태산|저축할 때 자주 듣는 말|작은 것도 모이면 커요|동전 저금통이 가득 찼어요|먼지 같은 것이 쌓여 큰 산이 돼요|아주 작은 먼지가 모여 중국 명산처럼', '고래 싸움에 새우 등 터진다|힘센 쪽끼리의 다툼|센 사람끼리 다투면 약한 사람이 다쳐요|부장님들 갈등에 신입이 고생해요|바닷속 큰 동물과 작은 동물|덩치 큰 바다 동물 다툼에 작은 갑각류가 다쳐요', '백지장도 맞들면 낫다|협동에 관한 말|함께하면 쉬워요|가벼운 일도 같이 하면 더 쉬워요|이사할 때 같이 들어 줘요|흰 종이 한 장을 함께 드니 편해요', '우물 안 개구리|시야가 좁은 사람|넓은 세상을 몰라요|자기 동네가 전부인 줄 알아요|하늘이 동그란 줄만 알아요|깊은 물 구멍 속 초록 동물', '하늘의 별 따기|아주 어려운 일|가능성이 거의 없어요|명절 기차표 예매처럼 힘들어요|아이돌 콘서트 티켓팅|밤에 반짝이는 걸 손으로 따요', '그림의 떡|갖고 싶어도 못 가져요|보기만 하고 가질 수 없어요|쇼윈도의 비싼 명품|화면 속 음식은 먹을 수 없어요|액자 속에 그려진 맛있는 간식', '시작이 반이다|망설이는 사람에게 하는 말|첫걸음이 가장 어려워요|운동화 신고 나가면 운동 절반은 끝|일단 해 보면 절반은 한 셈|첫 출발만으로 50퍼센트 완료', '식은 죽 먹기|아주 쉬운 일|힘 하나 안 들이고 해치워요|누워서 떡 먹는 것과 같은 뜻|뜨겁지 않은 쌀 음식|후후 불 필요 없는 미지근한 죽', '꿩 대신 닭|원하는 게 없을 때|원하는 게 없으면 비슷한 걸로|품절이라 다른 맛을 골랐어요|산새 말고 마당 새로|사냥하던 새가 없으니 마당 새로'],
+    보통: ['등잔 밑이 어둡다|찾던 걸 뒤늦게 발견해요|가까운 것을 더 모른다|안경 쓰고 안경 찾기|범인이 바로 옆자리 사람|옛날 기름 불 바로 아래가 그늘져요', '개구리 올챙이 적 생각 못 한다|성공한 사람에게 하는 말|잘되고 나서 옛날을 잊어요|신입 시절을 잊은 부장님|어릴 적 꼬리 달린 시절|꼬리 헤엄치던 시절을 잊은 초록 동물', '금강산도 식후경|여행 중 자주 하는 말|일단 밥부터|아무리 좋은 구경도 배고프면 그만|북한의 명산이 나와요|밥 먹은 뒤에 구경하자', '누워서 떡 먹기|아주 쉬운 일|식은 죽과 같은 뜻|눈 감고도 할 수 있어요|침대에서 간식 먹는 것처럼|자리에 드러눕고 쫀득한 쌀 간식을', '돌다리도 두들겨 보고 건너라|신중하라는 말|확실해도 조심|계약서를 한 번 더 읽어요|안전한 길도 한 번 더 확인|튼튼한 돌 징검길을 두드려 확인', '바늘 도둑이 소도둑 된다|나쁜 습관에 관한 말|작은 잘못이 커져요|처음엔 사소한 거짓말이었어요|작은 물건 훔치다 큰 물건까지|바느질 도구 훔치던 이가 가축까지 훔쳐요', '빈 수레가 요란하다|떠드는 사람에 관한 말|아는 게 없는 사람이 떠들어요|실력 없는 사람이 자랑이 많아요|텅 빈 짐차가 덜컹거리며 시끄러워요|짐 없이 굴러가는 바퀴 달린 짐차 소리', '사공이 많으면 배가 산으로 간다|회의가 길어질 때 하는 말|참견하는 사람이 넘치면 일을 그르쳐요|모두 대장이 되겠대요|노 젓는 이가 너무 여럿|물 위를 가야 할 것이 언덕 위에 올라가요', '꿩 먹고 알 먹는다|운이 좋을 때 하는 말|한 번에 두 가지 이득|일석이조와 비슷해요|산새를 잡았더니 둥지까지 챙겨요|산새 고기도, 그 새 알도 챙겨요', '도토리 키 재기|비교에 관한 말|고만고만한 사람끼리 비교|실력이 비슷비슷해요|다람쥐가 좋아하는 열매|작은 갈색 열매끼리 누가 큰지 겨뤄요', '호랑이도 제 말 하면 온다|깜짝 놀랄 때 하는 말|이야기하던 사람이 딱 나타났어요|험담 중에 당사자가 문을 열어요|산속 무서운 맹수도|줄무늬 맹수 얘기를 꺼내자 등장해요', '쇠뿔도 단김에 빼라|행동력에 관한 말|마음먹었을 때 바로 해치워요|결심한 날 바로 운동 등록|달궈졌을 때 바로 처리해요|소 머리의 뾰족한 것을 열기 있을 때 뽑아요', '낫 놓고 기역 자도 모른다|배움에 관한 말|글자를 전혀 몰라요|눈앞에 답이 있는데 못 알아봐요|농기구 모양이 한글 첫 자음 같아요|풀 베는 도구를 앞에 두고도 글자를 몰라요', '원님 덕에 나팔 분다|남 덕을 보는 상황|남 덕분에 대접받아요|사장님 따라가서 비싼 밥 얻어먹어요|옛 고을 수령 행차에 끼었어요|높은 사람 행차 따라 악기를 불어요', '남의 떡이 더 커 보인다|비교하는 마음에 관한 말|내 것보다 다른 사람 것이 좋아 보여요|짝꿍 도시락은 더 맛있어 보여요|옆 사람 메뉴가 늘 더 맛있어 보여요|남이 가진 쌀 간식은 더 크게 느껴져요', '미운 놈 떡 하나 더 준다|인간관계 지혜에 관한 말|싫은 사람일수록 잘해 줘요|얄밉게 구는 동료에게 커피를 사요|미워도 더 챙겨 주면 관계가 풀려요|밉상에게 쌀 간식을 더 얹어 줘요', '벼는 익을수록 고개를 숙인다|태도에 관한 말|훌륭한 사람은 겸손해요|실력자는 오히려 자랑하지 않아요|가을 논에서 볼 수 있는 풍경|알곡이 여물면 이삭이 아래로 처져요', '믿는 도끼에 발등 찍힌다|배신에 관한 말|믿었던 사람에게 배신당해요|가장 친한 친구가 비밀을 퍼뜨렸어요|늘 쓰던 연장에 다쳤어요|나무 패는 연장으로 발을 다쳐요', '천 리 길도 한 걸음부터|큰 목표 앞에서 하는 말|큰일도 첫발을 떼야 이뤄요|마라톤도 첫 발짝에서 시작|아주 먼 거리도 시작은 작아요|4백 킬로미터 여정도 첫 발짝에서 시작', '공든 탑이 무너지랴|노력에 관한 말|정성 들인 일은 헛되지 않아요|꾸준히 공부한 만큼 결과가 나와요|정성껏 쌓은 것은 쉽게 안 쓰러져요|돌을 하나하나 정성껏 쌓은 높은 건축물', '말 한마디에 천 냥 빚도 갚는다|말솜씨에 관한 말|말을 잘하면 어려운 일도 풀려요|사과 한 문장으로 화가 풀렸어요|옛날 돈 큰 액수의 빚|따뜻한 말 몇 개로 큰 빚을 탕감', '개천에서 용 난다|성공 이야기에 쓰는 말|어려운 형편을 딛고 큰 인물이 나와요|시골 학교 출신이 대기업 대표가 됐어요|작은 시냇물에 전설의 동물이|작은 도랑물에 하늘을 나는 상상 동물이 태어나요', '지렁이도 밟으면 꿈틀한다|참는 데도 한계가 있어요|아무리 약해도 건드리면 화내요|늘 참던 막내가 드디어 화냈어요|비 온 뒤 땅 위에 나오는 동물|흙 속 길쭉한 동물조차 밟히면 움찔', '빛 좋은 개살구|겉모습에 관한 말|겉만 번지르르해요|포장만 화려한 선물|보기엔 맛있어 보이는 과일|색은 예쁜데 시고 떫은 야생 열매', '수박 겉 핥기|공부 태도에 관한 말|속은 모르고 대충 훑어봐요|시험 전날 목차만 읽었어요|여름 과일이 나와요|초록 줄무늬 과일 껍질만 혀로', '가랑비에 옷 젖는 줄 모른다|조금씩 쌓이는 것에 관한 말|조금씩 쌓인 손해를 못 느껴요|커피값이 모여 큰돈이 됐어요|우산 없이 걸어도 괜찮을 줄 알았어요|보슬보슬 내린 비로 흠뻑'],
+    어려움: ['가재는 게 편|편 가르기에 관한 말|비슷한 사람끼리 편을 들어요|같은 학교 출신끼리 감싸요|냇가에 사는 작은 갑각류|집게발 동물끼리 한패', '도랑 치고 가재 잡는다|이득에 관한 말|일석이조|청소하다 비상금을 찾았어요|물길 청소하다 생긴 덤|개울 물길을 치우다 집게발 동물까지', '언 발에 오줌 누기|해결책에 관한 말|잠깐만 효과 있는 임시방편|카드 돌려막기|추운 겨울 이야기|얼어붙은 발을 소변으로 녹여요', '되로 주고 말로 받는다|보답에 관한 말|조금 건넸다가 몇 배로 돌려받아요|놀린 만큼 크게 되돌려 당해요|옛날 곡식 재는 그릇이 나와요|작은 됫박으로 건네고 큰 말통으로 돌려받아요', '열 길 물속은 알아도 한 길 사람 속은 모른다|속마음에 관한 말|남의 속마음은 헤아리기 어려워요|오래 본 친구도 진심은 몰라요|깊은 강바닥은 재도|깊은 강바닥은 재도 마음 깊이는 못 재요', '굼벵이도 구르는 재주가 있다|장점에 관한 말|누구나 잘하는 게 하나는 있어요|못하는 줄 알던 친구가 노래를 잘해요|느릿느릿한 애벌레가 나와요|느린 매미 애벌레도 데굴데굴 잘 굴러요', '마른하늘에 날벼락|갑작스러운 일|뜻밖의 재난|멀쩡하던 날 갑자기 해고 통보|구름 한 점 없는 날|맑은 날 갑자기 내리치는 번개', '서당 개 삼 년이면 풍월을 읊는다|배움에 관한 말|오래 보면 저절로 배워요|식당 알바 몇 년에 요리사가 됐어요|옛날 마을 글방이 나와요|글방 강아지도 몇 해 지나 시를 읊어요', '아니 땐 굴뚝에 연기 날까|소문에 관한 말|원인 없는 결과는 없어요|소문이 났다면 뭔가 있었겠죠|불을 피워야 생기는 것|불 안 피운 아궁이 위로 회색 김이 피어오를까', '달면 삼키고 쓰면 뱉는다|이기적인 태도|자기에게 유리할 때만 챙겨요|필요할 때만 연락하는 친구|맛에 비유한 말이에요|달콤하면 꿀꺽, 쓴맛이면 퉤', '감나무 밑에 누워서 홍시 떨어지기를 기다린다|게으름에 관한 말|노력 없이 좋은 결과만 바라요|공부 안 하고 성적만 바라요|가을 열매가 나와요|주황색 말랑한 열매가 입에 쏙 들어오길', '고생 끝에 낙이 온다|희망을 주는 말|힘든 일 뒤엔 즐거움이 와요|밤샘 준비 뒤 합격 소식|고진감래와 같은 뜻|쓴 것이 다하면 단 것이 와요', '구슬이 서 말이라도 꿰어야 보배|활용에 관한 말|좋은 것도 다듬어 써야 값어치가 있어요|좋은 아이디어도 실행해야 의미|작고 동그란 장신구 재료가 나와요|알알이 실로 엮으면 목걸이가 돼요', '같은 값이면 다홍치마|선택에 관한 말|기왕 고를 거면 더 좋은 것|가격 같으면 디자인 예쁜 걸로|옛 여인의 옷이 나와요|붉은빛 한복 아래옷', '꼬리가 길면 밟힌다|나쁜 짓에 관한 말|나쁜 짓을 오래 하면 들켜요|몰래 횡령하다 결국 감사에 걸렸어요|동물 몸 뒤쪽에 달린 것|엉덩이 뒤에 늘어진 것이 길수록 밟혀요', '떡 줄 사람은 생각도 안 하는데 김칫국부터 마신다|착각에 관한 말|혼자 앞서서 기대해요|고백 받기 전에 커플 이름 지어요|잔칫상 상대는 줄 마음이 없어요|쌀 간식 받기도 전에 국물 먼저 꿀꺽', '핑계 없는 무덤 없다|변명에 관한 말|누구나 변명거리는 있어요|지각한 사람마다 사연이 있어요|죄인도 이유가 있대요|묘지마다 다 변명이 있다는 뜻', '하룻강아지 범 무서운 줄 모른다|철없는 행동에 관한 말|철없이 겁 없이 덤벼요|신입이 사장님에게 반말해요|갓 태어난 어린 개|태어난 지 하루 된 새끼 개가 호랑이에게 덤벼요', '번갯불에 콩 볶아 먹겠다|성격에 관한 말|아주 급하게 서둘러요|엘리베이터 닫힘 버튼 연타|번쩍하는 하늘 불빛이 나와요|번개 한 번 칠 동안 콩을 익혀 먹으려 해요', '똥 묻은 개가 겨 묻은 개 나무란다|남 탓에 관한 말|제 허물은 모르고 남 탓|지각 대장이 남 지각을 혼내요|더러운 동물 둘이 나와요|더러운 강아지가 덜 더러운 강아지를 혼내요', '목마른 사람이 우물 판다|적극성에 관한 말|아쉬운 쪽이 먼저 나서요|급한 쪽이 먼저 연락해요|갈증이 난 상황|갈증 난 이가 직접 땅을 파서 물을 구해요', '사촌이 땅을 사면 배가 아프다|질투에 관한 말|남 잘되는 걸 시기해요|친구 승진 소식에 괜히 심술 나요|친척이 부동산을 샀대요|가까운 친척의 땅 소식에 속이 쓰려요', '소 귀에 경 읽기|답답할 때 하는 말|아무리 말해도 못 알아들어요|잔소리해도 그대로인 동생|농장 큰 동물이 나와요|황소에게 불경을 들려줘요', '귀에 걸면 귀걸이 코에 걸면 코걸이|해석에 관한 말|갖다 붙이기 나름|같은 규칙을 제 편할 대로 해석해요|장신구가 나와요|얼굴 어디에 다느냐에 따라 이름이 바뀌어요', '뛰는 놈 위에 나는 놈 있다|겸손하라는 말|잘난 사람보다 더 잘난 사람이 있어요|전교 1등이 전국 대회에서 졌어요|달리는 사람과 비교돼요|달리기 잘해 봤자 하늘을 날면 못 이겨요', '계란으로 바위 치기|승산 없는 도전|이길 수 없는 싸움|동네 가게가 대기업과 경쟁|부엌 재료와 큰 돌|달걀을 큰 돌에 던져 봐야 깨질 뿐', '서울 가서 김 서방 찾기|막막한 상황|이름만 알고 넓은 곳에서 누굴 수소문|주소 없이 친구 집 수소문|아주 흔한 성씨가 나와요|대도시에서 흔한 성씨 아저씨를 수소문', '빈대 잡으려다 초가삼간 태운다|손해에 관한 말|작은 문제 고치다 큰 손해|벌레 약 뿌리다 집에 불|피를 빠는 작은 벌레|납작 벌레 없애다 볏짚 지붕 집을 다 불태워요'],
   },
   동물: {
-    쉬움: [
-      '호랑이|한국 설화 단골|고양이과|줄무늬|어흥|산의 왕 줄무늬 맹수',
-      '코끼리|가장 큰 육지 동물|회색|상아|큰 귀|긴 코',
-      '기린|아프리카 초원|얼룩무늬|나뭇잎을 먹어요|혀가 길어요|목이 가장 긴 동물',
-      '원숭이|나무 타기|영장류|긴 꼬리|흉내쟁이|바나나를 좋아해요',
-      '강아지|반려동물|꼬리를 흔들어요|산책|어린 개|멍멍',
-      '고양이|반려동물|집사|그루밍|츄르|야옹',
-      '토끼|당근|달나라에서 떡방아|깡충깡충|거북이와 경주|깡충깡충 긴 귀',
-      '사자|아프리카|무리 생활|고양이과|수컷 갈기|갈기가 있는 백수의 왕',
-      '펭귄|추운 곳|뒤뚱뒤뚱|물고기를 먹어요|턱시도|남극에 사는 날지 못하는 새',
-      '거북이|등딱지|오래 살아요|바다와 육지|느림보|토끼와 경주한 느림보',
-    ],
-    보통: [
-      '고슴도치|작은 포유류|밤에 활동|몸을 동그랗게|가시|몸에 가시가 돋아 있어요',
-      '다람쥐|줄무늬|복슬복슬한 꼬리|나무 타기|겨울 대비 저장|도토리를 볼에 저장',
-      '캥거루|호주|깡충깡충|꼬리로 균형|권투|배 주머니로 새끼를 키워요',
-      '하마|아프리카|물속 생활|덩치가 커요|하품|입이 아주 큰 물가 동물',
-      '코뿔소|아프리카|두꺼운 피부|초식|돌진|코에 뿔이 있어요',
-      '판다|중국|푸바오|흑백|대나무|대나무를 먹는 흑백 곰',
-      '얼룩말|아프리카|말과 친척|초원|횡단보도처럼|흑백 줄무늬 말',
-      '오랑우탄|보르네오|영장류|긴 팔|주황 털|털이 붉은 숲의 사람',
-      '북극곰|추운 곳|빙하|물범을 사냥|하얀 털|하얀 곰',
-      '두더지|땅속|눈이 작아요|삽 같은 앞발|오락실 망치 게임|땅굴을 파요',
-    ],
-    어려움: [
-      '아르마딜로|남미|딱딱한 등|야행성|공처럼|갑옷 입고 몸을 공처럼 말아요',
-      '오리너구리|호주|포유류인데 알을 낳아요|부리|물갈퀴|부리가 있는데 알을 낳는 포유류',
-      '나무늘보|남미|나무에 매달려요|하루 대부분 잠|느림|세상에서 가장 느린 동물',
-      '미어캣|아프리카|무리 생활|보초|두 발로 서요|두 발로 서서 망을 봐요',
-      '카멜레온|파충류|긴 혀|눈이 따로 움직여요|변신|몸 색깔이 바뀌어요',
-      '알파카|남미|침을 뱉어요|털|라마와 비슷|털이 복슬복슬한 남미 동물',
-      '스컹크|북미|흑백|꼬리|냄새|지독한 방귀',
-      '바다코끼리|북극|수염|엄니|뚱뚱해요|긴 엄니가 있는 북극 해양 동물',
-      '날다람쥐|밤에 활동|피막|나무|하늘을 날아요|나무 사이를 활공해요',
-      '개미핥기|남미|긴 주둥이|이빨이 없어요|긴 혀|긴 혀로 작은 곤충을 먹어요',
-    ],
+    쉬움: ['호랑이|아시아 숲에 사는 커다란 맹수예요|혼자 다니며 밤에 사냥해요|곶감을 무서워했다는 옛이야기 주인공|서울 올림픽 마스코트 호돌이의 모델|산의 왕, 주황 털에 검은 줄무늬', '코끼리|무리를 지어 사는 커다란 초식 동물|땅 위에서 가장 무거운 동물이에요|커다란 귀를 부채처럼 펄럭여요|상아라고 부르는 긴 엄니가 있어요|긴 코로 물을 뿜고 물건을 집어요', '기린|아프리카 초원에 사는 초식 동물|몸에 갈색 그물 무늬가 있어요|높은 나뭇잎을 긴 혀로 뜯어 먹어요|키가 5미터를 넘기도 하는 키다리|목이 가장 긴 동물', '원숭이|나무 위에서 무리 지어 살아요|손발로 나뭇가지를 잘 잡아요|십이지 중 아홉 번째 동물|서유기 손오공의 정체|바나나를 좋아하는 장난꾸러기', '강아지|사람과 오래 함께한 반려동물|꼬리를 흔들며 반겨 줘요|산책 가자는 말에 신이 나요|개의 새끼를 부르는 말|멍멍 짖어요', '고양이|집에서 많이 키우는 반려동물|높은 곳에 올라가길 좋아해요|혀로 털을 핥아 몸을 씻어요|상자만 보면 쏙 들어가요|야옹 하고 울어요', '토끼|풀과 채소를 먹는 작은 동물|앞니가 평생 자라요|달에서 떡방아를 찧는다는 동물|거북이와 경주하다 낮잠을 잤어요|깡충깡충 뛰는 긴 귀', '사자|아프리카 초원의 맹수예요|무리를 지어 사는 고양이과 동물|사냥은 주로 암컷이 해요|디즈니 영화 속 심바의 정체|수컷은 갈기가 있는 백수의 왕', '펭귄|추운 곳에 사는 새예요|날지 못하지만 헤엄을 잘 쳐요|뒤뚱뒤뚱 걸어요|뽀로로의 정체|남극에 사는 턱시도 입은 새', '거북이|아주 오래 사는 동물이에요|물과 땅을 오가는 파충류|위험하면 머리를 쏙 집어넣어요|등에 단단한 등딱지를 지고 다녀요|토끼와 경주해서 이긴 느림보', '돼지|농장에서 키우는 가축이에요|진흙 목욕을 좋아해요|꿈에 나오면 복이 온대요|삼형제가 벽돌집을 지은 동화 주인공|꿀꿀, 코가 납작한 분홍빛 동물', '오리|물가에 사는 새예요|발에 물갈퀴가 있어요|넓적한 부리로 물속을 뒤져요|디즈니 캐릭터 도널드의 정체|꽥꽥 울어요', '여우|개과에 속하는 산짐승이에요|뾰족한 귀와 복슬복슬한 꼬리|동화에서 꾀 많은 동물로 나와요|어린 왕자에게 길들여 달라고 했어요|꼬리 아홉 개 구미호의 정체', '고래|바다에 사는 아주 큰 동물이에요|물고기가 아니라 새끼에게 젖을 먹여요|머리 위 숨구멍으로 물을 뿜어요|울산 장생포를 상징하는 동물|바다에서 가장 큰 포유류'],
+    보통: ['고슴도치|밤에 활동하는 작은 동물이에요|벌레를 즐겨 먹어요|겁이 나면 몸을 동그랗게 말아요|게임 캐릭터 소닉의 모델|몸에 가시가 돋아 있어요', '다람쥐|숲에 사는 작고 재빠른 동물|나무를 아주 잘 타요|등에 줄무늬가 있어요|먹이를 땅에 묻어 두고 잊기도 해요|도토리를 볼에 저장해요', '캥거루|호주를 대표하는 동물이에요|튼튼한 꼬리로 몸을 받쳐요|뒷다리로 껑충껑충 뛰어요|권투하듯 앞발로 싸워요|배 주머니로 새끼를 키워요', '하마|아프리카 강에 사는 동물이에요|낮에는 물속에서 쉬어요|몸무게가 몇 톤이나 나가요|한자로 \'강의 말\'이라는 뜻이에요|입이 아주 큰 물가 동물', '코뿔소|아프리카와 아시아에 사는 초식 동물|피부가 두껍고 단단해요|덩치는 크지만 눈이 나빠요|뿔 때문에 밀렵 당하는 멸종 위기 동물|코에 뿔이 있어요', '판다|중국을 대표하는 동물이에요|곰과에 속해요|눈 주위가 까매요|에버랜드 푸바오로 유명해요|대나무를 먹는 흑백 곰', '얼룩말|아프리카 초원에 사는 초식 동물|무리 지어 다니며 사자를 경계해요|말과 가까운 친척이에요|무늬가 저마다 달라 지문 같아요|흑백 줄무늬 말', '오랑우탄|사람과 가까운 유인원이에요|보르네오와 수마트라 숲에 살아요|거의 평생을 나무 위에서 지내요|팔이 다리보다 훨씬 길어요|털이 붉은 숲의 사람', '북극곰|추운 곳에 사는 커다란 맹수|얼음 위에서 바다표범을 사냥해요|헤엄을 아주 잘 쳐요|털 아래 피부는 검은색이에요|눈과 얼음 위의 하얀 곰', '두더지|땅속에 사는 작은 동물|눈이 거의 보이지 않아요|삽처럼 넓은 앞발을 가졌어요|오락실 망치 게임의 주인공|땅굴을 파며 지렁이를 먹어요', '늑대|산과 들판에 사는 개과 맹수|우두머리를 따라 무리 지어 사냥해요|빨간 모자 동화의 악당|보름달 아래 울부짖어요|개의 조상으로 알려진 짐승', '독수리|하늘을 나는 커다란 새|날카로운 발톱과 굽은 부리|날개를 크게 펴고 하늘을 맴돌아요|높은 곳에서 먹이를 노려요|하늘의 사냥꾼 큰 맹금류', '상어|바다에 사는 물고기예요|뼈가 물렁뼈로 되어 있어요|이빨이 빠지면 계속 새로 나요|영화 죠스의 주인공|등지느러미가 무서운 바다 사냥꾼', '문어|바다에 사는 연체동물|뼈가 없어 좁은 틈도 빠져나가요|몸 색깔을 바꿔 숨어요|위험하면 먹물을 뿜어요|다리가 여덟 개예요', '낙타|사막에서 사람과 짐을 날라요|모래바람을 막는 긴 속눈썹|물 없이도 오래 버텨요|사막의 배라고 불려요|등에 혹이 있어요', '고릴라|아프리카 숲에 사는 유인원|우두머리 수컷은 등이 은색이에요|주먹 쥔 손등을 짚고 걸어요|영화 킹콩의 모델|가슴을 두드리는 가장 큰 유인원', '부엉이|밤에 활동하는 새예요|고개를 뒤까지 돌릴 수 있어요|소리 없이 날아 쥐를 잡아요|지혜를 상징하는 새|머리에 귀깃이 달린 밤의 새', '앵무새|화려한 깃털을 가진 새|따뜻한 열대 숲에 살아요|굽은 부리로 씨앗을 깨 먹어요|반려 새로 인기가 많아요|사람 말을 따라 해요', '홍학|물가에 무리 지어 사는 새|목과 다리가 아주 길어요|부리를 거꾸로 넣어 먹이를 걸러요|먹이 때문에 깃털이 분홍빛이 돼요|한 다리로 서 있는 분홍 새', '치타|아프리카 초원의 맹수|날씬한 몸에 작은 머리|눈 밑에 눈물 자국 같은 검은 줄|몸에 검은 점박이 무늬|땅에서 가장 빠른 동물', '악어|물가에 사는 파충류|공룡 시대부터 살아온 동물|눈과 콧구멍만 물 밖에 내놓아요|먹이를 먹으며 거짓 눈물을 흘린대요|물가에 숨은 큰 입의 사냥꾼', '박쥐|밤에 활동하는 동물이에요|동굴 속에 무리 지어 살아요|초음파로 길을 찾아요|날 수 있는 유일한 포유류|거꾸로 매달려 자요', '돌고래|무리 지어 다니는 바다 동물|아가미가 아니라 폐로 숨을 쉬어요|초음파로 서로 대화해요|수족관 쇼에서 높이 점프해요|웃는 얼굴의 영리한 바다 포유류', '타조|아프리카 초원에 사는 새|다리가 길고 아주 빨리 달려요|세상에서 가장 큰 알을 낳아요|날개가 있지만 날지 못해요|세상에서 가장 큰 새', '두꺼비|물과 땅을 오가는 양서류|등이 울퉁불퉁해요|개구리보다 느릿느릿 걸어요|복을 불러온다고 여겨진 동물|헌 집 줄게 새 집 다오', '불가사리|바다 밑바닥에 사는 동물|팔이 잘려도 다시 자라요|조개를 벌려 먹는 양식장 골칫거리|스폰지밥 친구 뚱이의 정체|별 모양 바다 동물', '청개구리|연못가에 사는 작은 양서류|몸 색이 초록빛이에요|발가락 빨판으로 나뭇잎에 붙어요|비 오는 날 엄마 무덤 걱정에 울어요|엄마 말을 반대로 하던 동화 주인공'],
+    어려움: ['아르마딜로|아메리카 대륙에 사는 포유류|개미와 곤충을 잡아먹어요|굴을 잘 파요|몸이 딱딱한 띠 모양 껍데기로 덮였어요|갑옷 입고 몸을 공처럼 말아요', '오리너구리|호주에 사는 신기한 동물|물속에서 먹이를 찾는 야행성 동물|수컷 뒷발에 독가시가 있어요|넓적한 꼬리와 물갈퀴 발|부리가 있는데 알을 낳는 포유류', '나무늘보|중남미 열대 숲에 살아요|하루 대부분을 잠으로 보내요|일주일에 한 번쯤 땅에 내려와 볼일을 봐요|긴 발톱으로 가지에 거꾸로 매달려요|세상에서 가장 느린 동물', '미어캣|아프리카 남부 건조 지대에 살아요|몽구스과의 작은 동물|굴을 파고 가족 무리로 살아요|라이온 킹 티몬의 정체|두 발로 서서 망을 봐요', '카멜레온|따뜻한 곳에 사는 파충류|두 눈을 따로따로 굴려요|혀를 쭉 뻗어 곤충을 잡아요|꼬리로 나뭇가지를 감아 잡아요|몸 색깔이 바뀌어요', '알파카|남미 안데스 고산 지대에 살아요|낙타과에 속해요|기분이 나쁘면 침을 뱉어요|털로 따뜻한 옷감을 만들어요|털이 복슬복슬한 라마의 친척', '스컹크|아메리카에 사는 작은 동물|검은 털에 흰 줄무늬|밤에 벌레를 찾아다녀요|위험하면 꼬리를 번쩍 들어요|지독한 냄새를 뿜어요', '바다코끼리|북쪽 얼음 지대에 살아요|몸무게가 1톤을 넘기도 하는 해양 포유류|뻣뻣한 수염으로 조개를 찾아요|엄니로 얼음 위에 몸을 끌어 올려요|긴 엄니가 있는 북극 해양 동물', '날다람쥐|숲에 사는 작은 야행성 동물|큰 눈으로 밤에 활동해요|앞다리와 뒷다리 사이에 막이 있어요|꼬리로 방향을 잡아요|나무 사이를 활공해요', '개미핥기|중남미에 사는 포유류|이빨이 하나도 없어요|앞발 발톱으로 흙더미를 부숴요|길쭉한 대롱 같은 주둥이|긴 혀로 작은 곤충을 먹어요', '코알라|호주를 대표하는 동물|배 주머니로 새끼를 키워요|하루 20시간 가까이 자요|나무에 꼭 매달려 지내요|유칼립투스 잎만 먹는 호주 동물', '하이에나|아프리카 초원의 동물|무리를 지어 살아요|턱 힘이 세서 뼈까지 씹어요|라이온 킹 악당 스카의 부하들|웃음소리 같은 울음의 사바나 청소부', '레서판다|히말라야와 중국 남서부 숲에 살아요|나무 위에서 대나무 잎을 먹어요|고양이만 한 몸집에 붉은 털|위협을 느끼면 두 발로 서서 팔을 벌려요|줄무늬 꼬리, 너구리를 닮았어요', '펠리컨|물가에 사는 큰 새|무리 지어 물고기를 몰아요|날개를 펴면 아주 커요|물고기를 물과 함께 퍼 올려요|부리 아래 커다란 주머니', '두루미|겨울에 한국을 찾는 철새|철원 평야에서 볼 수 있어요|장수를 상징하는 새|정수리가 붉은 흰 새|학이라고도 불러요', '딱따구리|숲에 사는 새예요|머리 충격을 견디는 특별한 몸|긴 혀로 나무 속 벌레를 꺼내요|만화 우디 우드페커의 정체|부리로 나무를 쪼아 구멍을 내요', '해달|북태평양 바닷가에 사는 동물|털이 가장 빽빽한 동물|잘 때 떠내려가지 않게 손을 잡아요|겨드랑이 주머니에 돌을 넣어 다녀요|물에 누워 배 위에서 조개를 깨 먹어요', '수달|강가에 사는 동물이에요|밤에 물고기를 잡아요|헤엄칠 때 귀와 콧구멍을 닫아요|한국의 천연기념물이에요|강에 사는 족제비과 동물', '카피바라|남미 물가에 사는 동물|무리 지어 살며 성격이 순해요|다른 동물이 등에 올라타도 태연해요|온천을 즐기는 모습으로 유명해요|세상에서 가장 큰 설치류', '고라니|한국 산과 들에 사는 야생 동물|밤에 도로에 자주 뛰어들어요|수컷도 뿔이 없어요|입 밖으로 송곳니가 튀어나와요|송곳니가 난 한국 야생 사슴', '쿼카|호주에 사는 작은 동물|배 주머니로 새끼를 키워요|로트네스트 섬이 유명해요|함께 셀카 찍기 좋은 동물|늘 웃는 얼굴의 호주 동물', '사막여우|덥고 건조한 곳에 사는 작은 동물|밤에 활동해요|발바닥 털로 뜨거운 모래를 견뎌요|몸에 비해 아주 큰 귀로 열을 식혀요|페넥이라 불리는 북아프리카 개과 동물', '순록|추운 북쪽에 사는 사슴|암컷도 뿔이 있어요|큰 무리를 지어 먼 길을 이동해요|루돌프의 정체|산타의 썰매를 끌어요', '코브라|아시아와 아프리카에 사는 뱀|강한 독을 가졌어요|피리 소리에 맞춰 춤추는 뱀 공연|독을 멀리 뿜는 종류도 있어요|목을 넓게 펴는 독사', '가오리|바다 밑바닥에 사는 물고기|몸이 아주 납작해요|꼬리에 독가시가 있는 종류도 있어요|날개처럼 지느러미를 펄럭이며 헤엄쳐요|넓적한 마름모 몸에 긴 꼬리', '이구아나|열대 지방에 사는 파충류|주로 풀과 잎을 먹어요|반려 파충류로 인기가 많아요|등에 뾰족한 가시가 줄지어 있어요|초록색 큰 도마뱀', '사마귀|풀숲에 사는 곤충|머리를 자유롭게 돌려요|짝짓기 뒤 수컷을 먹기도 해요|앞다리를 모아 기도하는 모습|앞다리가 낫처럼 생긴 곤충', '반딧불이|여름밤에 볼 수 있는 곤충|맑은 물가 근처에 살아요|무주에서 이 곤충 축제가 열려요|형설지공의 \'형\'|꽁무니에서 빛이 나요'],
   },
   '나라-수도': {
-    쉬움: [
-      '대한민국/서울|아시아|K-팝|한강|태극기|우리나라',
-      '일본/도쿄|아시아|섬나라|초밥|후지산|가장 가까운 이웃 나라',
-      '중국/베이징|아시아|인구가 아주 많아요|만리장성|판다|2008년 올림픽',
-      '미국/워싱턴|북아메리카|50개 주|자유의 여신상|백악관|초대 대통령 이름이 수도',
-      '영국/런던|유럽|섬나라|빅벤|왕실|2012년 올림픽',
-      '프랑스/파리|유럽|와인|에펠탑|바게트|2024년 올림픽',
-      '독일/베를린|유럽|맥주|소시지|분단됐다가 통일|장벽이 있던 도시',
-      '이탈리아/로마|유럽|장화 모양|피자|콜로세움|모든 길은 이곳으로 통해요',
-      '러시아/모스크바|유럽과 아시아|가장 넓은 나라|보드카|크렘린|붉은 광장',
-      '태국/방콕|동남아시아|똠양꿍|무에타이|코끼리|팟타이',
-    ],
-    보통: [
-      '베트남/하노이|동남아시아|쌀국수|아오자이|박항서 감독|하롱베이',
-      '필리핀/마닐라|동남아시아|7천 개가 넘는 섬|영어를 많이 써요|보라카이|세부',
-      '스페인/마드리드|유럽|투우|파에야|플라멩코|레알',
-      '캐나다/오타와|북아메리카|메이플 시럽|단풍잎 국기|나이아가라 폭포|토론토가 아니에요',
-      '호주/캔버라|오세아니아|캥거루|코알라|오페라 하우스|시드니가 아니에요',
-      '이집트/카이로|아프리카|피라미드|나일강|스핑크스|파라오',
-      '멕시코/멕시코시티|북아메리카|타코|데킬라|솜브레로|나라 이름과 수도 이름이 비슷',
-      '인도/뉴델리|남아시아|카레|갠지스강|타지마할|인구 1위',
-      '그리스/아테네|유럽|올림픽의 고향|제우스와 올림포스 신들|산토리니|파르테논 신전',
-      '포르투갈/리스본|유럽|에그타르트|호날두|대항해시대|스페인 옆 나라',
-    ],
-    어려움: [
-      '브라질/브라질리아|남아메리카|삼바|축구 강국|아마존|나라 이름과 수도 이름이 비슷',
-      '아르헨티나/부에노스아이레스|남아메리카|탱고|소고기|메시|2022년 월드컵 우승',
-      '몽골/울란바토르|아시아|초원|게르|칭기즈칸|말 타는 유목민',
-      '우즈베키스탄/타슈켄트|중앙아시아|실크로드|사마르칸트|이름이 ~스탄으로 끝나요|플로프(볶음밥)',
-      '뉴질랜드/웰링턴|오세아니아|키위|마오리|양이 많아요|반지의 제왕 촬영지',
-      '스위스/베른|유럽|알프스|시계|초콜릿|중립국',
-      '튀르키예/앙카라|유럽과 아시아|케밥|카파도키아|형제의 나라|이스탄불이 아니에요',
-      '캄보디아/프놈펜|동남아시아|메콩강|크메르|태국 옆 나라|앙코르와트',
-      '말레이시아/쿠알라룸푸르|동남아시아|싱가포르 이웃|나시 르막|페트로나스 트윈 타워|쌍둥이 빌딩',
-      '핀란드/헬싱키|북유럽|사우나|자일리톨|무민|산타클로스 마을',
-    ],
+    쉬움: ['대한민국/서울|동아시아 반도에 있는 나라|수도 한가운데로 한강이 흘러요|남산타워와 경복궁|케이팝과 김치|세종대왕이 한글을 만든 나라', '일본/도쿄|동아시아의 섬나라|지진과 온천이 많아요|스시와 라멘|수도에 스카이트리와 시부야가 있어요|후지산과 벚꽃의 나라', '중국/베이징|인구가 아주 많은 아시아 나라|한자가 태어난 나라|판다의 고향|수도에 자금성과 천안문 광장|만리장성이 있는 나라', '미국/워싱턴|북아메리카의 큰 나라|50개 주로 이루어져 있어요|할리우드와 디즈니랜드|뉴욕에 자유의 여신상|수도에 대통령이 사는 백악관', '영국/런던|유럽 서쪽의 섬나라|축구 프리미어리그의 나라|해리 포터와 셜록 홈스|왕실과 근위병 교대식|빅벤과 빨간 2층 버스', '프랑스/파리|서유럽의 나라|와인과 치즈가 유명해요|바게트와 크루아상|루브르 박물관의 모나리자|에펠탑과 개선문', '독일/베를린|중부 유럽의 나라|아우토반과 자동차 강국|맥주 축제 옥토버페스트|수도에 브란덴부르크 문|장벽이 무너지며 통일한 나라', '이탈리아/로마|남유럽 장화 모양 반도의 나라|피자와 파스타|물의 도시 베네치아|수도 안에 바티칸이 있어요|콜로세움과 트레비 분수', '러시아/모스크바|세계에서 가장 넓은 나라|시베리아 횡단 열차|마트료시카 인형|차이콥스키와 발레|수도에 붉은 광장과 크렘린', '태국/방콕|동남아의 나라|불교 사원이 아주 많아요|똠얌꿍과 팟타이|격투기 무에타이|코끼리를 아끼는 미소의 나라', '베트남/하노이|동남아의 나라|S자 모양으로 길쭉한 국토|오토바이가 아주 많아요|쌀국수와 반미|하롱베이와 아오자이', '스페인/마드리드|남유럽 이베리아 반도의 나라|파에야와 하몽|투우와 플라멩코|바르셀로나 사그라다 파밀리아|수도 축구팀 레알과 엘 클라시코', '이집트/카이로|아프리카 북동쪽의 나라|나일강이 흘러요|고대 문명과 파라오|미라와 투탕카멘|피라미드와 스핑크스', '인도/뉴델리|남아시아의 나라|인구가 세계에서 가장 많아요|갠지스강과 요가|카레와 난|타지마할이 있는 나라', '필리핀/마닐라|동남아의 섬나라|7천 개가 넘는 섬으로 이뤄졌어요|영어를 공용어로 써요|망고와 지프니|보라카이와 세부 섬'],
+    보통: ['캐나다/오타와|북아메리카 북쪽의 나라|세계에서 두 번째로 넓은 나라|아이스하키를 사랑해요|나이아가라 폭포와 메이플 시럽|국기에 빨간 단풍잎', '호주/캔버라|남반구의 섬 대륙 나라|크리스마스가 여름이에요|캥거루와 코알라|시드니 오페라 하우스|수도는 시드니도 멜버른도 아니에요', '멕시코/멕시코시티|북아메리카 남쪽의 나라|마야와 아즈텍 문명|타코와 부리토|솜브레로와 마리아치|수도 이름이 나라 이름과 거의 같아요', '그리스/아테네|지중해의 나라|하얀 집과 파란 지붕 산토리니|제우스와 올림포스 신들|올림픽의 발상지|수도에 파르테논 신전', '포르투갈/리스본|유럽 서쪽 끝의 나라|대항해시대를 연 나라|말린 대구 요리 바칼랴우|에그타르트의 고향|호날두의 나라', '브라질/브라질리아|남아메리카에서 가장 넓은 나라|포르투갈어를 써요|아마존 열대우림|리우 삼바 축제|월드컵 최다 우승국', '아르헨티나/부에노스아이레스|남아메리카 남쪽의 나라|소고기 바비큐 아사도|이과수 폭포와 파타고니아|탱고의 고향|메시와 마라도나', '튀르키예/앙카라|유럽과 아시아에 걸친 나라|열기구 명소 카파도키아|케밥과 쫀득한 아이스크림|수도보다 이스탄불이 더 유명해요|예전엔 터키라고 불렀어요', '스위스/베른|알프스 산맥의 나라|영세 중립국|퐁뒤와 융프라우|시계와 초콜릿|빨간 바탕에 흰 십자가 국기', '네덜란드/암스테르담|서유럽의 나라|국토 상당 부분이 바다보다 낮아요|자전거를 아주 많이 타요|고흐와 안네의 일기|풍차와 튤립', '벨기에/브뤼셀|서유럽의 작은 나라|유럽연합 본부가 있어요|감자튀김의 원조라고 해요|오줌싸개 소년 동상|와플과 초콜릿', '오스트리아/빈|중부 유럽 알프스의 나라|영화 사운드 오브 뮤직의 배경|클림트의 그림 키스|모차르트의 고향|수도는 비엔나커피와 왈츠의 도시', '스웨덴/스톡홀름|북유럽 스칸디나비아의 나라|그룹 아바의 고향|말괄량이 삐삐 작가의 나라|가구 회사 이케아|노벨상 시상식 대부분이 열리는 나라', '노르웨이/오슬로|북유럽의 나라|깎아지른 피오르 해안|연어 양식으로 유명해요|뭉크의 그림 절규|수도에서 노벨 평화상 시상식', '핀란드/헬싱키|북유럽의 나라|호수가 아주 많아요|무민과 앵그리버드의 고향|사우나의 원조|산타 마을 로바니에미', '덴마크/코펜하겐|북유럽의 나라|행복지수가 높기로 유명해요|동화 작가 안데르센의 고향|장난감 블록 레고|수도 항구의 인어공주 동상', '뉴질랜드/웰링턴|남태평양의 섬나라|양이 사람보다 많아요|마오리족 전통 춤 하카|반지의 제왕 촬영지|키위 새와 키위 과일', '몽골/울란바토르|동아시아 내륙의 나라|끝없는 초원과 유목민|이동식 전통 집 게르|씨름, 말타기, 활쏘기 나담 축제|칭기즈칸의 나라', '말레이시아/쿠알라룸푸르|동남아의 나라|이슬람교를 믿는 사람이 많아요|나시르막과 두리안|휴양지 코타키나발루와 페낭|쌍둥이 빌딩 페트로나스 타워', '캄보디아/프놈펜|동남아의 나라|메콩강과 큰 호수 톤레사프|크메르 제국의 후예|국기에 사원이 그려져 있어요|앙코르와트', '체코/프라하|중부 유럽의 나라|필스너 맥주의 고향|보헤미안 유리 공예|작가 카프카가 살던 수도|수도의 카를교와 천문 시계', '헝가리/부다페스트|중부 유럽의 나라|파프리카를 즐겨 써요|뜨끈한 스튜 굴라시|온천이 아주 많아요|도나우강 국회의사당 야경', '폴란드/바르샤바|중부 유럽의 나라|아우슈비츠 수용소가 있어요|만두 요리 피에로기|퀴리 부인의 고향|피아노의 시인 쇼팽의 고향', '아일랜드/더블린|유럽 서쪽의 섬나라|초록색과 세잎클로버가 상징|감자 대기근의 아픈 역사|성 패트릭 데이 축제|기네스 흑맥주의 고향', '사우디아라비아/리야드|중동의 큰 나라|국토 대부분이 사막이에요|석유 매장량이 손꼽혀요|2034 월드컵 개최 예정국|이슬람 성지 메카가 있어요', '쿠바/아바나|카리브해의 섬나라|오래된 미국 차가 거리를 달려요|살사 음악과 시가|혁명가 체 게바라|카스트로가 이끈 사회주의 섬나라', '페루/리마|남아메리카 태평양 연안의 나라|안데스 산맥과 알파카|해산물 요리 세비체|나스카 지상화|마추픽추와 잉카 문명'],
+    어려움: ['우즈베키스탄/타슈켄트|중앙아시아의 나라|바다에 가려면 두 나라를 지나야 해요|고려인이 많이 살아요|볶음밥 요리 플롭|실크로드 도시 사마르칸트', '카자흐스탄/아스타나|중앙아시아의 나라|세계에서 가장 넓은 내륙국|우주 기지 바이코누르|사과의 원산지로 알려져 있어요|옛 수도는 알마티', '이란/테헤란|중동의 나라|석유와 천연가스가 많아요|아랍어 대신 페르시아어를 써요|페르시아 양탄자|고대 페르시아 제국의 후예', '칠레/산티아고|남아메리카의 나라|남북으로 아주 길쭉한 국토|와인 수출국|모아이 석상의 이스터섬|한국과 처음 FTA를 맺은 나라', '콜롬비아/보고타|남아메리카 북쪽의 나라|카리브해와 태평양을 모두 접해요|소설 백년의 고독 작가의 나라|에메랄드 산지|커피 원두로 유명해요', '케냐/나이로비|동아프리카의 나라|적도가 지나가요|붉은 옷의 마사이족|마라톤 강국|사파리 국립공원 마사이마라', '모로코/라바트|북아프리카의 나라|해협 건너편이 스페인이에요|파란 마을 쉐프샤우엔|사하라 사막과 마라케시 시장|영화 카사블랑카의 배경', '에티오피아/아디스아바바|동아프리카의 나라|식민 지배를 거의 받지 않았어요|6·25 전쟁에 군대를 보냈어요|맨발의 마라토너 아베베|커피의 고향', '나이지리아/아부자|서아프리카의 나라|영어를 공용어로 써요|영화 산업 날리우드|석유가 많이 나요|아프리카 인구 1위', '이라크/바그다드|중동의 나라|티그리스강과 유프라테스강|함무라비 법전|아라비안나이트의 무대|메소포타미아 문명', '파키스탄/이슬라마바드|남아시아의 나라|인도와 국경을 맞대요|크리켓을 사랑해요|세계 2위 봉우리 K2|노벨 평화상 말랄라의 나라', '네팔/카트만두|남아시아 내륙의 나라|국기가 사각형이 아니에요|부처님이 태어난 룸비니|셰르파와 산악 등반|에베레스트와 히말라야', '미얀마/네피도|동남아의 나라|불교 승려가 아주 많아요|황금 불탑 쉐다곤 파고다|아웅산 수지|옛 이름 버마, 옛 수도 양곤', '라오스/비엔티안|동남아의 내륙국|메콩강이 흘러요|스님 탁발 행렬의 루앙프라방|배낭여행지 방비엥|꽃보다 청춘 촬영지', '우크라이나/키이우|동유럽의 나라|유럽의 곡창 지대|파란색과 노란색 국기|체르노빌 원전 사고|해바라기 국화와 보르시', '루마니아/부쿠레슈티|동유럽의 나라|라틴어에서 나온 말을 써요|카르파티아 산맥|체조 요정 코마네치|드라큘라 성의 나라', '불가리아/소피아|발칸반도의 나라|키릴 문자를 써요|고개를 저으면 \'예\'라는 뜻|장미 오일이 유명해요|요구르트 광고로 유명한 나라', '크로아티아/자그레브|발칸반도의 나라|아드리아해 해안|넥타이의 원조|2018 월드컵 준우승|두브로브니크와 꽃보다 누나', '아이슬란드/레이캬비크|북대서양의 섬나라|화산과 빙하가 함께 있어요|온천 블루 라군|오로라를 보러 가요|꽃보다 청춘 촬영지', '요르단/암만|중동의 나라|사해에서 몸이 둥둥 떠요|붉은 사막 와디럼|영화 인디아나 존스 촬영지|페트라 유적', '아랍에미리트/아부다비|중동 걸프 연안의 나라|일곱 토후국의 연합|석유 부자 나라|수도에 루브르 박물관 분관|부르즈 할리파가 있는 두바이', '카타르/도하|중동의 작은 나라|사우디와 붙은 반도 국가|천연가스 부자|방송사 알자지라 본사|2022 월드컵 개최국', '에콰도르/키토|남아메리카의 나라|바나나 수출 세계 1위|다윈의 갈라파고스 제도|수도가 해발 2800미터 고산 도시|나라 이름이 적도라는 뜻', '우루과이/몬테비데오|남아메리카의 작은 나라|아르헨티나와 브라질 사이|소고기를 아주 많이 먹어요|축구 선수 수아레스의 나라|첫 월드컵 개최국이자 우승국', '자메이카/킹스턴|카리브해의 섬나라|블루마운틴 커피|영화 쿨러닝의 봅슬레이 팀|레게 가수 밥 말리|번개 우사인 볼트', '가나/아크라|서아프리카의 나라|영어를 공용어로 써요|축구 대표팀 블랙 스타스|카카오 생산 대국|한국 초콜릿 상표와 같은 이름', '세르비아/베오그라드|발칸반도의 나라|바다가 없는 내륙국|키릴 문자와 라틴 문자를 함께 써요|발명가 테슬라의 혈통|테니스 황제 조코비치의 나라'],
   },
   '한국 음식': {
-    쉬움: [
-      '김치찌개|찌개|돼지고기|빨간 국물|집밥 단골|묵은지로 끓인 얼큰한 국물',
-      '된장찌개|찌개|두부와 애호박|구수해요|갈색 국물|구수한 콩 발효 국물 요리',
-      '비빔밥|전주|고추장|나물|돌솥|여러 나물을 넣고 비벼요',
-      '불고기|외국인이 좋아해요|소고기|달콤 짭짤|불에 구운 고기라는 뜻|달콤한 간장 양념 소 구이',
-      '떡볶이|분식|고추장|쫄깃해요|어묵과 함께|빨간 국물 분식',
-      '김밥|돌돌 말아요|단무지|참기름|자르면 동그라미|소풍 도시락',
-      '삼겹살|돼지고기|쌈|소주|세 겹|돼지고기 구이',
-      '냉면|평양과 함흥|면|가위로 잘라요|겨자와 식초|여름에 먹는 차가운 면',
-      '순대|분식|소금 찍어 먹어요|떡볶이 단짝|간과 허파를 곁들여요|떡볶이 옆에 있는 당면 소',
-      '갈비탕|국물|소고기|뼈|당면|뼈 붙은 고기를 맑게 끓인 국물',
-    ],
-    보통: [
-      '부대찌개|의정부|라면 사리|햄|소시지|햄과 소시지가 들어간 국물 요리',
-      '감자탕|해장|들깨|시래기|얼큰해요|돼지 등뼈 요리',
-      '제육볶음|돼지고기|고추장|백반집 단골|볶음|매콤하게 볶은 돼지고기, 백반집 단골',
-      '잡채|잔칫상|당면|시금치|여러 채소|당면을 볶은 잔치 음식',
-      '순두부찌개|찌개|빨간 국물|계란 톡|부드러운 두부|몽글몽글한 콩 요리 국물',
-      '닭갈비|춘천|철판|볶음밥|닭고기|춘천 명물',
-      '족발|야식|돼지|쫄깃해요|새우젓|돼지 발 요리',
-      '보쌈|야식|김치|배추|쌈|수육을 배추에 싸 먹어요',
-      '해물파전|부침개|막걸리|비 오는 날|해산물|비 오는 날 막걸리와 함께',
-      '칼국수|밀가루|면|바지락|손으로 썬 면|칼로 썬 면',
-    ],
-    어려움: [
-      '콩나물국밥|전주|해장|수란|아삭한 나물|전주 해장 음식',
-      '아귀찜|마산|매운 찜|콩나물|입이 큰 생선|못생긴 생선 매운 찜',
-      '육회비빔밥|진주|날고기|배|비빔밥|날 소고기를 올려 섞어 먹는 밥',
-      '김치볶음밥|볶음밥|계란 프라이|스팸|빨간 밥|빨간 발효 채소를 넣어 볶은 밥',
-      '오징어볶음|매콤해요|해산물|덮밥|다리가 열 개|다리 열 개 해산물을 매콤하게',
-      '갈치조림|제주|생선|무|은빛|은빛 긴 생선을 간장 양념에 졸여요',
-      '닭볶음탕|닭|감자|빨간 국물|예전 이름은 닭도리탕|닭과 감자를 매콤하게',
-      '소고기무국|맑은 국|소고기|무|제사상|흰 뿌리채소와 소 살코기로 끓인 맑은 국',
-      '동태찌개|생선|얼린 명태|무|얼큰해요|얼린 생선으로 끓인 얼큰한 국물',
-      '쌈밥|상추|쌈장|채소|싸 먹기|채소에 싸 먹는 밥',
-    ],
+    쉬움: ['김치찌개|한국인이 즐겨 먹는 국물 요리|돼지고기나 참치를 넣어요|두부를 숭덩숭덩 썰어 넣어요|시어진 배추로 끓이면 더 맛있어요|묵은지로 끓인 얼큰한 국물', '된장찌개|집밥 단골 국물 요리|애호박과 두부를 넣어요|뚝배기에 보글보글 끓여요|고깃집 식사 메뉴|구수한 콩 발효 양념을 풀어요', '비빔밥|한 그릇에 담은 밥 요리|고추장과 참기름을 넣어요|계란 프라이를 올리기도 해요|전주가 유명해요|여러 나물을 넣고 비벼요', '불고기|외국인도 좋아하는 한국 요리|소 살코기를 얇게 썰어요|배와 간장으로 재워요|햄버거 메뉴 이름에도 있어요|달콤한 간장 양념 소 구이', '떡볶이|분식집 대표 메뉴|어묵과 함께 먹어요|학교 앞에서 사 먹던 간식|고추장 양념에 졸여요|빨간 양념의 가래떡 분식', '김밥|간편하게 먹는 한 끼|단무지와 시금치가 들어가요|둥글게 말아서 썰어요|소풍 도시락 단골|김 위에 밥을 펴서 말아요', '삼겹살|회식 단골 메뉴|소주와 함께 먹어요|상추와 쌈장에 싸 먹어요|3월 3일이 이 음식의 날|돼지 뱃살을 구워요', '냉면|여름에 인기 있는 음식|고깃집 후식으로도 먹어요|가위로 면을 잘라 먹어요|물과 비빔 두 가지가 있어요|차가운 육수에 메밀 면', '순대|분식집에서 파는 음식|간과 허파를 곁들여요|소금이나 막장에 찍어 먹어요|돼지 창자에 속을 채워요|당면이 들어간 떡볶이 짝꿍', '갈비탕|따끈한 국물 요리|결혼식 식사로 자주 나와요|당면과 대추가 들어가요|오래 끓여 맑고 진한 국물|뼈 붙은 소고기를 맑게 끓였어요', '삼계탕|여름 보양식|뚝배기에 통째로 나와요|찹쌀, 대추, 마늘을 넣어요|복날에 먹어요|영계 속에 인삼을 넣어요', '미역국|맑은 국물 요리|바다에서 나는 재료로 끓여요|아기를 낳은 엄마가 먹어요|시험 날에는 피한대요|생일 아침에 먹는 국', '떡국|명절 음식이에요|가래떡을 어슷하게 썰어요|맑은 육수에 계란 지단을 올려요|먹으면 한 살 더 먹는대요|설날 아침 대표 음식', '호떡|겨울 길거리 간식|철판에 눌러 납작하게 구워요|부산에서는 씨앗을 넣어 팔아요|베어 물면 뜨거운 설탕물이 흘러요|흑설탕과 꿀이 든 납작한 간식', '붕어빵|겨울 길거리 간식|틀에 반죽을 부어 구워요|머리부터 먹을까 꼬리부터 먹을까|슈크림 맛도 있어요|물고기 모양 팥빵'],
+    보통: ['부대찌개|얼큰한 국물 요리|라면 사리를 넣어 먹어요|의정부가 유명해요|미군 기지에서 유래했어요|햄과 소시지가 들어간 국물 요리', '감자탕|해장으로 많이 먹어요|깻잎과 들깨가루를 넣어요|뼈 사이 살을 발라 먹어요|마지막에 밥을 볶아 먹어요|돼지 등뼈로 끓여요', '제육볶음|백반집 단골 메뉴|상추에 싸 먹어도 맛있어요|고추장 양념을 해요|양파와 함께 철판에 볶아요|매콤하게 볶은 돼지고기', '잡채|잔치나 명절에 먹어요|시금치, 당근, 버섯이 들어가요|간장과 참기름으로 맛을 내요|밥에 얹으면 덮밥이 돼요|당면을 볶은 잔치 음식', '순두부찌개|얼큰한 국물 요리|뚝배기에 날달걀을 깨 넣어요|해물이나 고기를 넣어요|강릉 초당이 유명해요|몽글몽글한 콩 요리 국물', '닭갈비|매콤한 볶음 요리|커다란 철판에서 볶아요|고구마, 양배추, 떡이 들어가요|마지막에 밥을 볶아 먹어요|춘천 명물', '족발|야식으로 인기가 많아요|새우젓에 찍어 먹어요|간장 양념에 푹 삶아요|서울 장충동이 유명해요|돼지 발 요리', '보쌈|야식으로 인기가 많아요|김장하는 날 먹어요|무김치를 곁들여요|삶은 돼지고기 요리|수육을 배추에 싸 먹어요', '해물파전|막걸리 안주예요|바삭하게 부쳐요|비 오는 날 생각나요|부산 동래가 유명해요|쪽파에 오징어와 새우를 올려 부쳐요', '칼국수|따뜻한 면 요리|바지락을 넣어 끓여요|김치와 잘 어울려요|반죽을 밀대로 얇게 밀어요|칼로 썬 면', '설렁탕|뽀얀 국물 요리|소면이 들어가요|깍두기와 함께 먹어요|소금과 파로 간을 해요|소뼈를 오래 고아 밥을 말아요', '곰탕|맑은 고기 국물 요리|소고기를 오래 고아요|밥을 말아 먹어요|설렁탕과 비슷하지만 더 맑아요|나주가 유명한 맑은 고기 국물', '순댓국|뜨끈한 국밥이에요|들깨가루와 새우젓을 넣어요|돼지 머릿고기가 들어가요|천안 병천이 유명해요|돼지 부속과 당면 소를 넣은 국밥', '추어탕|보양식 국물 요리|남원이 유명해요|산초가루를 뿌려 먹어요|시래기를 넣어요|미꾸라지를 갈아 넣은 보양 국', '수제비|비 오는 날 생각나요|감자와 애호박을 넣어요|멸치 육수로 끓여요|칼국수와 같은 밀가루 반죽|반죽을 손으로 뜯어 넣은 국', '물회|여름 별미|포항과 속초가 유명해요|새콤달콤한 초고추장 국물|소면을 말아 먹어요|얼음 국물에 말아 먹는 생선회', '콩국수|여름 별미 면 요리|소금이냐 설탕이냐 논쟁이 있어요|오이를 채 썰어 올려요|걸쭉하고 고소한 국물|콩을 갈아 만든 하얀 국물의 면', '잔치국수|따뜻한 면 요리|멸치 육수를 써요|지단과 김가루 고명|가는 소면을 써요|결혼식 날 먹는 멸치 육수 소면', '떡갈비|고기 요리|도시락 반찬으로 인기|다진 고기를 뭉쳐요|담양과 광주 송정이 유명해요|납작하게 빚어 구운 다진 고기', '찜닭|간장 양념 요리|당면이 들어가요|감자와 당근이 들어가요|커다란 접시에 담아 여럿이 먹어요|안동 명물, 당면 넣은 간장 닭 요리', '막국수|시원한 면 요리|여름에 많이 먹어요|동치미 국물에 말아요|강원도 향토 음식|춘천 명물 메밀 면', '닭발|술안주예요|아주 매워요|주먹밥을 곁들여요|뼈 있는 것과 없는 것이 있어요|매운 양념에 볶은 발가락 안주', '송편|명절 음식이에요|솔잎을 깔고 쪄요|깨, 콩, 밤으로 소를 넣어요|예쁘게 빚으면 예쁜 딸을 낳는대요|추석에 빚는 반달 모양 떡', '인절미|떡의 한 종류예요|찹쌀을 쳐서 만들어요|빙수 고명으로 인기|쫄깃하고 고소해요|콩고물 묻힌 쫄깃한 떡', '빈대떡|전의 한 종류예요|막걸리와 잘 어울려요|광장시장 명물|돼지고기와 숙주를 넣어요|녹두를 갈아 부친 전', '계란말이|밥반찬이에요|도시락 단골 반찬|다진 파와 당근을 넣어요|김을 넣기도 해요|돌돌 말아 부친 달걀', '골뱅이무침|술안주예요|통조림 재료를 써요|을지로 호프집 대표 안주|파채와 새콤달콤 양념|소면과 함께 먹는 매콤한 안주'],
+    어려움: ['콩나물국밥|따뜻한 국물에 밥을 말아요|뚝배기에 펄펄 끓여 나와요|수란을 곁들여요|아삭한 콩 싹이 듬뿍|전주 명물 해장 음식', '아귀찜|매콤한 찜 요리|콩나물이 잔뜩 들어가요|마산이 유명해요|입이 아주 큰 바다 생선|못생긴 생선 매운 찜', '육회비빔밥|한 그릇 밥 요리|진주가 유명해요|배를 채 썰어 함께 넣어요|날 소고기가 올라가요|날 소고기를 올려 섞어 먹는 밥', '김치볶음밥|간단한 밥 요리|프라이팬에 볶아요|계란 프라이를 얹어요|햄이나 참치를 넣어요|빨간 발효 채소를 넣어 볶은 밥', '오징어볶음|매콤한 반찬|고추장 양념을 해요|양파와 양배추가 들어가요|덮밥으로도 먹어요|다리 열 개 해산물을 매콤하게', '갈치조림|생선 요리|제주가 유명해요|무를 깔고 졸여요|은빛 길쭉한 생선|은빛 긴 생선을 무와 함께 매콤하게 졸여요', '닭볶음탕|매콤한 국물 요리|감자와 당근이 들어가요|고추장과 고춧가루 양념|닭과 감자를 매콤하게 끓여요|예전엔 닭도리탕이라고 불렀어요', '소고기무국|맑은 국이에요|제사상에도 올라가요|참기름에 볶다가 물을 부어요|흰 뿌리채소를 나박 썰어요|흰 뿌리채소와 소 살코기로 끓인 맑은 국', '동태찌개|얼큰한 국물 요리|겨울에 많이 먹는 생선 요리|곤이와 이리가 들어가요|명태를 얼린 것으로 끓여요|얼린 생선으로 끓인 얼큰한 국물', '쌈밥|한식 정식 메뉴|여러 가지 채소가 나와요|쌈장을 곁들여요|우렁 된장과 잘 어울려요|채소에 싸 먹는 밥', '꼬막비빔밥|밥 요리|남도 음식이에요|전남 벌교가 유명해요|쫄깃한 조개가 들어가요|쫄깃한 조개를 양념해 올린 밥', '간장게장|밥반찬이에요|짭짤한 소스에 담가요|딱지에 밥을 비벼 먹어요|꽃게로 만들어요|꽃게를 짭짤한 소스에 담근 밥도둑', '홍어삼합|전라도 잔치 음식|세 가지를 한입에 먹어요|막걸리와 함께 먹어요|코를 찌르는 암모니아 냄새|삭힌 생선, 수육, 묵은지를 한입에', '과메기|겨울 별미|김, 미역, 쪽파에 싸 먹어요|옛날엔 청어로 만들었어요|꽁치를 바닷바람에 말려요|겨울 포항 구룡포 명물', '평양냉면|여름 면 요리|메밀 면을 써요|식초와 겨자를 안 넣는 사람도 많아요|을밀대와 우래옥이 유명해요|슴슴한 육수의 이북식 메밀 면', '탕평채|궁중 요리예요|여러 색의 재료가 들어가요|영조와 관련된 이름이에요|청포묵이 주재료예요|청포묵에 고기와 채소를 무친 궁중 요리', '구절판|궁중 요리예요|밀전병에 싸 먹어요|여덟 가지 재료를 둘러 담아요|팔각형 그릇에 담아요|아홉 칸 그릇에 담은 궁중 요리', '신선로|궁중 요리예요|여러 재료를 둘러 담은 전골|열구자탕이라고도 불러요|그릇 이름이 요리 이름이 됐어요|가운데 숯불을 넣는 궁중 전골 냄비', '청국장|콩 발효 음식이에요|며칠만 짧게 띄워 만들어요|일본 낫토와 비슷해요|구수하지만 냄새가 강해요|냄새가 강한 콩 발효 국물 요리', '비지찌개|소박한 국물 요리|김치나 돼지고기를 넣어요|고소하고 걸쭉해요|하얗고 포슬포슬한 콩 건더기|두부를 만들고 남은 건더기로 끓여요', '코다리찜|매콤한 찜 요리|꾸덕꾸덕한 생선살|반쯤 말린 생선이에요|명태로 만들어요|반쯤 말린 명태를 매콤하게', '오삼불고기|매콤한 볶음 요리|두 가지 주재료가 들어가요|고추장 양념으로 철판에 볶아요|바다 해산물과 돼지 뱃살|다리 열 개 해산물과 돼지 뱃살 볶음', '연포탕|맑은 탕 요리|무와 박을 넣어 끓여요|전남 무안과 목포가 유명해요|꿈틀거리는 해산물을 넣어요|산낙지를 넣은 맑은 탕', '도토리묵|반찬이나 안주예요|양념장에 무쳐 먹어요|등산 뒤 막걸리 안주|탱글탱글한 갈색 묵|다람쥐가 좋아하는 열매로 쑨 묵', '고등어조림|생선 요리|무나 묵은지를 깔아요|오메가3가 풍부한 생선|등 푸른 생선이에요|등 푸른 생선과 무를 졸여요', '북엇국|맑은 국이에요|해장국으로 인기|계란을 풀어 넣어요|황태로 끓이기도 해요|말린 명태로 끓인 해장국'],
   },
   직업: {
-    쉬움: [
-      '선생님|학교|칠판|숙제|스승|학교에서 가르쳐요',
-      '의사|병원|흰 가운|청진기|진료|병원에서 진료해요',
-      '경찰관|제복|112|순찰차|수갑|범인을 잡아요',
-      '소방관|119|빨간 차|사다리|화재|불을 꺼요',
-      '간호사|병원|주사|나이팅게일|환자 곁|병원에서 환자를 돌봐요',
-      '요리사|주방|하얀 모자|칼|셰프|음식을 만들어요',
-      '가수|무대|마이크|앨범|노래|노래를 불러요',
-      '운동선수|체육|훈련|국가대표|올림픽|경기에 나가요',
-      '변호사|법|의뢰인|변론|재판|법정에서 변론해요',
-      '회사원|출근|사원증|월급|직장|직장인',
-    ],
-    보통: [
-      '약사|약국|처방전|흰 가운|복약 지도|약국에서 약을 지어요',
-      '건축가|설계도|건물|도면|집 짓기|건물을 설계해요',
-      '비행기 조종사|공항|조종실|기장|하늘|하늘을 나는 기장',
-      '승무원|비행기|유니폼|기내식|안전 안내|기내 서비스',
-      '미용사|미용실|가위|파마|헤어|머리를 잘라요',
-      '사진작가|카메라|셔터|스튜디오|촬영|카메라로 작품을 만들어요',
-      '기자|신문|취재|특종|마이크|뉴스를 취재해요',
-      '판사|법원|법복|망치|판결|판결을 내려요',
-      '프로그래머|컴퓨터|개발자|버그|코딩|코드를 짜요',
-      '아나운서|방송국|뉴스|정확한 발음|앵커|뉴스를 진행해요',
-    ],
-    어려움: [
-      '바리스타|카페|에스프레소|라테아트|원두|커피를 내려요',
-      '큐레이터|미술관|전시|작품|기획|미술관 전시를 기획해요',
-      '소믈리에|레스토랑|포도주|테이스팅|와인|와인 전문가',
-      '플로리스트|꽃집|부케|꽃다발|꽃|꽃을 다뤄요',
-      '성우|목소리|더빙|애니메이션|녹음실|목소리 연기',
-      '웹툰 작가|연재|마감|태블릿|만화|인터넷 만화를 그려요',
-      '택배 기사|상자|트럭|배송|문 앞|물건을 배달해요',
-      '수의사|동물 병원|반려동물|진료|동물|아픈 반려동물을 치료해요',
-      '통역사|외국어|회의|동시|말 옮기기|외국어를 말로 옮겨요',
-      '스턴트맨|영화|액션|대역|위험|위험한 장면 대역',
-    ],
+    쉬움: ['선생님|학교에 가면 매일 만나요|칠판 앞에 서 있어요|출석부를 들고 이름을 불러요|숙제를 내주고 채점도 해요|학교에서 학생들을 가르쳐요', '의사|하얀 가운을 입어요|청진기를 목에 걸고 다녀요|어디가 아프냐고 물어봐요|진료 후 처방전을 써 줘요|병원에서 환자를 진료해요', '경찰관|제복을 입고 동네를 순찰해요|파출소나 지구대에서 일해요|112에 신고하면 달려와요|허리에 수갑을 차고 다녀요|도둑과 범인을 잡아요', '소방관|출동 벨이 울리면 바로 뛰어나가요|방화복을 입고 일해요|빨간 차를 타고 사이렌을 울려요|119에 신고하면 와요|불을 끄고 사람을 구해요', '간호사|병원에서 일해요|혈압과 체온을 재요|주사를 놓아 줘요|나이팅게일이 대표 인물이에요|병동에서 환자를 돌봐요', '요리사|하얀 모자를 쓰고 일해요|칼과 도마를 늘 다뤄요|식당 주방에서 일해요|셰프라고도 불러요|맛있는 음식을 만들어요', '가수|무대에 서는 사람이에요|마이크를 꼭 쥐고 있어요|음반을 내고 콘서트를 열어요|음악 방송에서 1위를 노려요|노래를 불러요', '운동선수|매일 땀 흘리며 훈련해요|몸이 곧 재산이에요|국가대표가 꿈이에요|올림픽에서 메달을 따요|경기에 나가 기록에 도전해요', '변호사|정장 차림에 서류 가방을 들어요|로스쿨을 나와 시험을 쳐요|의뢰인 편에 서서 일해요|가슴에 해바라기 배지를 달아요|법정에서 변론해요', '회사원|아침마다 출근해요|월급날을 손꼽아 기다려요|출입증을 목에 걸고 다녀요|상사 눈치를 보며 야근도 해요|넥타이 매고 출근하는 직장인', '배우|카메라 앞에 서는 사람이에요|대본을 통째로 외워요|다른 사람의 삶을 살아 봐요|시상식에서 연기상을 받아요|드라마와 영화에서 연기해요', '군인|머리를 짧게 깎아요|얼룩무늬 옷을 입고 훈련해요|계급장을 달고 경례해요|휴가 나오는 날만 기다려요|나라를 지키는 제복 입은 사람', '화가|손에 물감이 묻어 있어요|이젤 앞에 앉아 있어요|팔레트에 색을 섞어요|고흐와 피카소가 대표적이에요|붓으로 그림을 그려요', '농부|날씨에 늘 마음을 졸여요|해 뜨면 일하러 나가요|봄에 씨 뿌리고 가을에 거둬요|트랙터와 경운기를 몰아요|논밭에서 곡식을 길러요', '치과의사|하얀 가운을 입어요|입을 크게 벌리라고 해요|윙 하는 드릴 소리가 무서워요|스케일링과 임플란트를 해요|충치를 치료해요'],
+    보통: ['약사|하얀 가운을 입고 카운터에 서요|처방전을 받아 들어요|하루 세 번 식후 30분이라고 알려 줘요|감기약과 소화제를 팔아요|약국에서 약을 지어요', '건축가|공간을 상상하는 일을 해요|큰 종이에 반듯한 선을 그어요|도면과 모형을 만들어요|가우디가 유명해요|건물을 설계해요', '비행기 조종사|제복과 모자를 갖춰 입어요|공항에서 일을 시작해요|맨 앞 칵핏에 앉아요|기내 방송으로 승객에게 인사해요|하늘을 나는 기장이에요', '승무원|단정한 유니폼을 입어요|캐리어를 끌고 공항을 걸어요|비상구 위치를 안내해요|기내식과 음료를 나눠 줘요|하늘 위 기내에서 손님을 챙겨요', '미용사|손님 뒤에 서서 일해요|거울 너머로 손님과 대화해요|가위와 빗을 늘 들고 있어요|파마와 염색도 해 줘요|헤어숍에서 머리를 잘라요', '사진작가|빛을 늘 살펴요|순간을 붙잡는 일을 해요|스튜디오에서 조명을 맞춰요|셔터를 수없이 눌러요|카메라로 작품을 만들어요', '기자|늘 수첩과 녹음기를 챙겨요|사건이 터지면 현장으로 달려가요|마감 시간에 쫓겨요|기사 끝에 이름이 붙어요|뉴스를 취재해요', '판사|법을 다루는 일을 해요|법원에서 일해요|검은 법복을 입어요|형량을 정해요|판결을 내려요', '프로그래머|모니터를 하루 종일 봐요|키보드를 두드리며 일해요|버그와 싸워요|개발자라고도 불러요|코드를 짜요', '아나운서|또박또박 말해요|표준어 발음이 정확해요|방송국 소속이에요|카메라를 보며 원고를 읽어요|뉴스를 진행해요', '검사|법을 다루는 일을 해요|로스쿨을 나와 시험을 쳐요|수사 기록을 꼼꼼히 검토해요|법정에서 형벌을 구형해요|범죄를 수사하고 재판에 넘겨요', '세무사|숫자와 서류를 다뤄요|5월이면 가장 바빠요|국세청을 상대해요|절세 방법을 알려 줘요|세금 신고를 대신해 줘요', '회계사|숫자를 다루는 전문직이에요|재무제표를 들여다봐요|빅4 법인에서 많이 일해요|영어 약자로 CPA예요|기업 장부를 감사해요', '은행원|단정한 정장을 입고 일해요|번호표를 부르면 손님을 맞아요|통장과 도장을 받아 들어요|돈을 세는 손이 빨라요|창구에서 예금과 대출 업무를 봐요', '공무원|9시에 출근해 6시에 퇴근해요|시험을 쳐서 들어가요|정년이 보장되는 안정적인 직업|시청이나 구청에서 일해요|나랏일을 하는 철밥통 직업', '영양사|균형 잡힌 식사를 고민해요|칼로리를 계산해요|학교나 회사 식당에서 일해요|한 달 메뉴표를 짜요|급식 식단을 책임져요', '디자이너|감각이 생명인 직업이에요|색과 모양을 늘 고민해요|스케치북을 들고 다녀요|포토샵 같은 프로그램을 써요|옷이나 제품의 모양을 만들어요', '작곡가|머릿속에 늘 소리가 맴돌아요|피아노 앞에 오래 앉아 있어요|오선지에 음표를 그려요|베토벤과 모차르트가 대표적이에요|멜로디를 만들어요', '개그맨|표정과 몸짓이 풍부해요|유행어를 만들어요|콩트와 코너를 짜요|희극인이라고도 불러요|무대에서 사람들을 웃겨요', '유튜버|카메라를 켜고 혼자 말해요|썸네일을 고민해요|조회수에 울고 웃어요|크리에이터라고도 불러요|영상을 올리고 구독을 부탁해요', '제빵사|해 뜨기 전에 출근해요|밀가루를 반죽해요|반죽을 발효시켜요|고소한 냄새가 가게에 퍼져요|새벽부터 오븐에 빵을 구워요', '마술사|손이 아주 빨라요|관객의 눈을 속여요|카드와 지팡이를 써요|이은결, 최현우가 유명해요|모자에서 비둘기를 꺼내요', '정비사|손에 기름때가 묻어 있어요|작업복을 입고 일해요|스패너와 렌치를 들어요|카센터에서 일해요|자동차를 고쳐요', '목수|연장 가방을 메고 다녀요|망치질 소리가 들려요|톱과 대패를 써요|한옥을 짓기도 해요|나무로 집과 가구를 만들어요', '영화감독|현장에서 가장 바빠요|의자에 이름이 적혀 있어요|모니터 뒤에서 지켜봐요|봉준호, 박찬욱이 유명해요|촬영장에서 레디 액션을 외쳐요', '사서|조용한 곳에서 일해요|반납된 책을 받아요|분류 번호를 붙여요|대출 기한을 알려 줘요|도서관에서 책을 관리해요', '집배원|동네를 매일 돌아요|빨간 오토바이를 타요|우체국 소속이에요|등기를 직접 전해 줘요|우편물을 배달해요', '외교관|외국어 실력이 중요해요|해외 근무가 많아요|정부를 대표해 협상해요|대사, 영사 같은 직함이 있어요|해외 대사관에서 나라를 대표해요', '기상캐스터|방송에 나와요|지도 앞에 서서 말해요|우산을 챙기라고 알려 줘요|미세먼지 소식도 전해요|뉴스 끝에 날씨를 전해요', '해녀|바다가 일터예요|고무 잠수복을 입어요|산소통 없이 잠수해요|테왁에 기대 숨비소리를 내요|제주 바다에서 숨 참고 물질해요'],
+    어려움: ['바리스타|카페에서 일해요|원두를 갈아요|우유 거품을 내요|라테 아트를 그려요|커피를 내려요', '큐레이터|작품을 고르는 눈이 있어요|작가와 자주 만나요|관람객에게 작품을 설명해요|박물관이나 갤러리에서 일해요|미술관 전시를 기획해요', '소믈리에|향을 맡는 일을 해요|고급 레스토랑에서 일해요|잔을 돌려 색을 살펴요|음식에 어울리는 병을 골라 줘요|와인 전문가예요', '플로리스트|손님의 특별한 날을 빛내요|가위와 리본을 써요|졸업식, 결혼식 시즌에 바빠요|신부의 부케를 만들어요|꽃을 다뤄요', '성우|얼굴보다 목소리가 알려져요|녹음 부스에서 일해요|애니메이션 캐릭터를 맡아요|외화 더빙을 해요|목소리로 연기해요', '웹툰 작가|마감에 늘 쫓겨요|댓글 반응에 울고 웃어요|태블릿으로 그려요|매주 연재해요|인터넷 만화를 그려요', '택배 기사|하루에 수백 곳을 다녀요|트럭을 몰아요|송장을 확인해요|문 앞에 두고 사진을 찍어요|물건을 집까지 배달해요', '수의사|하얀 가운을 입어요|환자는 말을 못 해요|예방접종을 놓아 줘요|동물병원에서 일해요|아픈 반려동물을 치료해요', '통역사|두 사람 사이에 서요|정상회담에 꼭 있어요|동시에 말을 옮기기도 해요|번역가와 비슷하지만 말로 해요|외국어를 말로 옮겨요', '스턴트맨|얼굴은 잘 안 나와요|몸을 던지는 일을 해요|와이어에 매달려요|액션 영화에 꼭 필요해요|위험한 장면을 대신 해요', '감정평가사|국가 자격증 전문직이에요|현장을 보고 보고서를 써요|땅과 건물을 보러 다녀요|보상금이나 담보 가치를 정해요|부동산 가치를 매겨요', '변리사|공대 출신이 많아요|발명가를 도와요|특허청을 상대해요|상표권도 다뤄요|특허 출원을 대리해요', '법무사|법률 서류 전문가예요|법원 근처에 사무실이 많아요|집을 사면 찾아가요|소유권 이전을 맡겨요|등기 서류를 대신 작성해요', '관세사|무역 회사와 자주 일해요|세관을 상대해요|수입 물품 세금을 계산해요|HS 코드를 따져요|수출입 통관을 대신 처리해요', '노무사|회사와 직원 사이에서 일해요|근로기준법을 잘 알아요|부당해고 사건을 맡아요|임금 체불 상담을 해요|근로 계약과 산재 문제 전문가', '손해사정사|사고가 나면 등장해요|보험과 관련 있어요|피해 규모를 조사해요|얼마를 받을지 따져 줘요|보험 사고 피해 금액을 따져요', '도선사|바다 위에서 일해요|항구 물길을 훤히 알아요|작은 배를 타고 큰 배에 올라가요|영어로 파일럿이라고 해요|큰 배를 항구로 이끌어요', '항해사|바다 위에서 오래 지내요|해양대학교 출신이 많아요|선장을 돕는 고급 선원이에요|1등, 2등, 3등으로 나뉘어요|배의 길을 책임져요', '조향사|코가 아주 예민해요|수백 가지 향료를 다뤄요|시향지를 늘 들고 있어요|프랑스 그라스가 성지예요|향수를 만들어요', '파티시에|손끝이 섬세해요|설탕과 버터를 다뤄요|마카롱과 케이크를 만들어요|프랑스어로 과자 장인을 뜻해요|프랑스식 디저트 장인', '쇼호스트|카메라 앞에서 쉬지 않고 말해요|물건 장점을 줄줄 읊어요|지금 주문하면 사은품을 드려요|마감 임박, 매진 직전을 외쳐요|홈쇼핑 생방송 진행자', '애널리스트|숫자와 보고서를 다뤄요|아침마다 시장을 분석해요|목표 주가를 내놓아요|매수, 매도 의견을 내요|증권사의 기업 분석가', '펀드매니저|남의 돈을 맡아 관리해요|수익률로 평가받아요|주식과 채권을 사고팔아요|자산운용사에서 일해요|투자 자금을 굴려요', '카피라이터|단어 하나에 공을 들여요|광고 회사에서 일해요|한 줄로 마음을 움직여요|침대는 가구가 아닙니다 같은 말|광고 문구를 써요', '바텐더|밤에 주로 일해요|손님 이야기를 들어 줘요|바 카운터 뒤에 서 있어요|셰이커를 흔들어요|칵테일을 만들어요', '프로게이머|손이 빨라야 해요|하루 종일 연습해요|팀에 소속돼 연봉을 받아요|페이커가 대표 선수예요|게임 대회에 나가는 선수', '대장장이|땀을 많이 흘려요|불꽃 튀는 화로 앞에서 일해요|망치를 들고 일해요|벌겋게 달군 쇠를 물에 담가요|쇠를 두드려 연장을 만들어요'],
   },
   스포츠: {
-    쉬움: [
-      '축구|11명|골키퍼|손흥민|공을 발로|월드컵',
-      '야구|9이닝|투수와 타자|방망이|삼진|홈런',
-      '농구|5명|코트|림|3점슛|덩크슛',
-      '배구|6명|네트|김연경|서브|스파이크',
-      '탁구|테이블|네트|핑퐁|작은 라켓|작은 공과 라켓',
-      '테니스|코트|라켓|노란 공|듀스|윔블던',
-      '골프|필드|클럽|18홀|캐디|홀인원',
-      '수영|물|레인|박태환|수경|자유형과 접영',
-      '마라톤|달리기|장거리|페이스|아테네|42.195km',
-      '태권도|도복|띠|발차기|올림픽 종목|한국에서 시작된 무술',
-    ],
-    보통: [
-      '배드민턴|실내|라켓|네트|안세영|셔틀콕',
-      '볼링|레인|핀 10개|거터|무거운 공|스트라이크',
-      '스키|겨울|폴|슬로프|리프트|눈 위를 미끄러져요',
-      '스노보드|겨울|슬로프|점프|하프파이프|판 하나로 눈 위를',
-      '피겨스케이팅|빙판|음악|점프|트리플 악셀|김연아',
-      '양궁|한국 금메달 효자 종목|활|10점|과녁|활과 과녁',
-      '펜싱|칼|마스크|플뢰레·에페·사브르|찌르기|칼로 찌르는 경기',
-      '씨름|한국 전통 운동|천하장사|들배지기|황소 상품|모래판 위 샅바',
-      '유도|도복|띠|한판|메치기|업어치기',
-      '당구|테이블|큐|포켓|쓰리쿠션|큐와 공',
-    ],
-    어려움: [
-      '쇼트트랙|빙판|겨울 올림픽|한국 금메달 효자 종목|111.12m 트랙|빙판 위 짧은 코스 스케이트 경기',
-      '컬링|빙판|스톤|영미!|하우스|빗자루로 얼음을 닦아요',
-      '리듬체조|음악|체조|손연재|곤봉|리본과 후프',
-      '봅슬레이|겨울 올림픽|썰매|4인승|쿨 러닝|썰매를 타고 얼음 트랙을 질주',
-      '아이스하키|빙판|스틱|헬멧|보디체크|빙판 위 퍽',
-      '핸드볼|7명|실내|골대|우생순|손으로 던지는 골대 경기',
-      '클라이밍|홀드|암벽|볼더링|초크|벽을 타고 올라가요',
-      '크리켓|영국|인도에서 인기|배트|위켓|영국에서 인기 있는 배트 경기',
-      '승마|말|마장마술|장애물|헬멧과 부츠|말을 타요',
-      '역도|바벨|장미란|인상|용상|바벨을 들어 올려요',
-    ],
+    쉬움: ['축구|세계에서 가장 인기 많은 스포츠|한 팀에 11명이 뛰어요|골키퍼만 손을 쓸 수 있어요|4년마다 월드컵이 열려요|손흥민, 박지성이 대표 선수예요', '야구|여름밤 치맥과 함께 봐요|9명이 한 팀이에요|9회까지 공수를 바꿔요|투수와 타자가 맞대결해요|방망이로 공을 쳐서 홈런', '농구|실내 코트에서 해요|키 큰 선수가 유리해요|한 팀 5명이 뛰어요|3점슛이 있어요|링에 공을 꽂는 덩크슛', '배구|체육관에서 해요|한 팀 6명이 뛰어요|네트를 사이에 둬요|김연경이 유명해요|높이 뛰어 때리는 스파이크', '탁구|실내에서 해요|테이블 위에서 해요|작고 가벼운 공을 써요|핑퐁이라고도 불러요|탁자 위 네트 너머로 작은 공을 쳐요', '테니스|라켓 운동이에요|노란 공을 써요|점수를 러브, 피프틴으로 불러요|4대 메이저 대회가 있어요|윔블던 잔디 코트', '골프|넓은 잔디 위에서 해요|캐디가 도와줘요|클럽을 골라 쳐요|타수가 적을수록 이겨요|한 번에 홀에 넣으면 홀인원', '수영|여름에 많이 해요|수모와 물안경을 써요|레인을 따라 왕복해요|박태환이 유명해요|자유형과 접영, 배영', '마라톤|아주 오래 달려요|페이스 조절이 중요해요|고대 그리스 전설에서 유래했어요|손기정, 황영조가 금메달을 땄어요|42.195km를 달려요', '태권도|하얀 도복을 입어요|띠 색으로 실력을 나타내요|발차기가 화려해요|올림픽 정식 종목이에요|한국에서 시작된 무술', '권투|일대일로 겨뤄요|라운드마다 1분씩 쉬어요|링 위에서 해요|KO로 끝나기도 해요|글러브를 끼고 주먹으로 겨뤄요', '레슬링|맨몸으로 겨뤄요|체급별로 나뉘어요|그레코로만형과 자유형이 있어요|상대 어깨를 매트에 닿게 해요|매트 위에서 붙잡고 넘어뜨려요', '체조|유연성이 중요해요|매트 위에서 연기해요|착지가 점수를 좌우해요|양학선, 여서정이 유명해요|철봉과 평균대, 뜀틀', '피구|초등학교 체육 시간 단골이에요|두 편으로 나눠요|공을 던지고 피해요|외야에서 다시 살아오기도 해요|공에 맞으면 밖으로 나가요', '줄다리기|여럿이 힘을 합쳐요|운동회 단골 종목이에요|두 팀이 마주 서요|굵은 밧줄을 잡아요|영차영차 당겨요'],
+    보통: ['배드민턴|라켓을 써요|공원에서도 많이 쳐요|네트 너머로 쳐요|안세영이 유명해요|깃털 달린 셔틀콕', '볼링|실내에서 해요|대여 신발을 신어요|레인 끝을 향해 굴려요|핀 10개를 쓰러뜨려요|한 번에 다 쓰러뜨리면 스트라이크', '스키|겨울에 즐겨요|리프트를 타요|폴을 두 개 짚어요|슬로프를 내려와요|두 발에 긴 판을 신고 미끄러져요', '스노보드|겨울에 즐겨요|리프트를 타고 올라가요|폴 없이 타요|하프파이프 경기가 있어요|판 하나에 두 발을 묶고 내려와요', '피겨스케이팅|빙판 위에서 해요|음악에 맞춰 연기해요|점프와 회전이 화려해요|트리플 악셀|김연아가 금메달을 땄어요', '양궁|집중력이 생명이에요|바람을 읽어야 해요|한국이 세계 최강이에요|70미터 떨어진 과녁|활을 쏴서 과녁을 맞혀요', '펜싱|하얀 옷을 입어요|얼굴에 마스크를 써요|찌르면 불이 들어와요|플뢰레, 에페, 사브르|칼로 찌르는 경기', '씨름|우리 전통 운동이에요|명절에 TV로 봤어요|천하장사는 황소 트로피를 받아요|이만기, 강호동이 유명해요|모래판 위에서 샅바를 잡아요', '유도|하얀 도복을 입어요|일본에서 시작됐어요|메치기와 굳히기|한판으로 끝나기도 해요|업어치기', '당구|실내에서 해요|초록 천 테이블|4구와 3쿠션|끝에 초크를 칠해요|큐로 공을 맞혀요', '족구|발로 하는 경기예요|네트를 사이에 둬요|한 번 땅에 튀어도 돼요|축구공을 써요|군대에서 즐기는 발 배구', '스피드스케이팅|빙판 위에서 해요|둘씩 나란히 출발해요|400미터 트랙을 돌아요|인코스, 아웃코스를 바꿔요|이상화가 500미터 금메달', '사격|숨을 참고 집중해요|귀마개를 껴요|공기권총과 소총|진종오가 유명해요|총으로 과녁을 맞혀요', '서핑|바다에서 해요|강원도 양양이 유명해요|파도를 기다려요|보드 위에 일어서요|보드를 타고 파도 위로', '럭비|몸싸움이 격해요|공을 앞으로 던지면 안 돼요|트라이로 점수를 내요|뉴질랜드 올블랙스가 유명해요|타원형 공을 들고 달려요', '미식축구|헬멧과 어깨 보호대를 해요|미국에서 가장 인기 있어요|터치다운으로 점수를 내요|프로 리그는 NFL|결승전은 슈퍼볼', '스쿼시|라켓 운동이에요|실내 코트에서 해요|사방이 벽이에요|상대와 같은 벽을 써요|벽에 공을 튕기는 실내 라켓 경기', '높이뛰기|육상 종목이에요|도움닫기를 해요|등부터 넘는 배면 기술|우상혁이 유명해요|가로 막대를 뛰어넘어요', '멀리뛰기|육상 종목이에요|전력 질주를 해요|발 구름판을 밟아요|착지 자국까지 재요|도움닫기 후 모래판으로', '다이빙|물과 관련 있어요|공중에서 회전해요|물보라가 작을수록 좋아요|스프링보드와 플랫폼|높은 판에서 물로 뛰어들어요', '검도|일본에서 발달했어요|기합 소리가 커요|머리, 손목, 허리를 쳐요|호구를 입어요|대나무 칼, 죽도', '사이클|다리 힘이 중요해요|헬멧을 써요|벨로드롬에서도 해요|투르 드 프랑스|자전거 경주', '소프트볼|야외에서 해요|방망이와 글러브를 써요|베이스 간격이 야구보다 짧아요|투수가 밑으로 던져요|야구보다 큰 공을 써요', '요트|바다에서 해요|바람이 중요해요|돛을 조절해요|아메리카스컵이 유명해요|바람을 받아 달리는 배 경주', '조정|물 위에서 해요|팀워크가 중요해요|뒤를 보고 앉아요|옥스퍼드와 케임브리지 대항전|노를 저어 겨루는 보트 경주'],
+    어려움: ['쇼트트랙|겨울 올림픽 종목이에요|한국의 효자 종목이에요|몸싸움과 추월이 치열해요|한 바퀴 111.12미터|빙판 위 짧은 코스 스케이트 경기', '컬링|겨울 올림픽 종목이에요|영미야 하고 외쳤어요|하우스 중심에 가까이 보내요|무거운 돌을 밀어요|빗자루로 얼음을 닦아요', '리듬체조|여자 선수가 많아요|음악에 맞춰 연기해요|손연재가 유명해요|볼, 곤봉, 줄|리본과 후프', '봅슬레이|겨울 올림픽 종목이에요|여럿이 함께 타요|출발 때 밀고 뛰어 올라타요|영화 쿨 러닝|썰매를 타고 얼음 트랙을 질주', '아이스하키|겨울 종목이에요|몸싸움이 격해요|스틱을 써요|프로 리그는 NHL|빙판 위 퍽', '핸드볼|실내 코트에서 해요|한 팀 7명이 뛰어요|영화 우생순|점프하며 공을 던져 골을 넣어요|손으로 던지는 골대 경기', '클라이밍|손과 발로 해요|초크를 써요|홀드를 잡아요|서채현이 유명해요|벽을 타고 올라가요', '크리켓|하얀 옷을 입고 해요|경기가 며칠 걸리기도 해요|인도와 호주에서 인기|위켓을 지켜요|영국에서 시작된 배트 경기', '승마|귀족 스포츠로 불려요|헬멧과 부츠를 신어요|장애물을 넘어요|마장마술|말을 타요', '역도|힘이 최고예요|체급별로 겨뤄요|인상과 용상|장미란이 유명해요|바벨을 들어 올려요', '트라이애슬론|체력 끝판왕이에요|세 종목을 이어서 해요|수영, 사이클, 달리기|아이언맨 대회가 유명해요|철인 삼종 경기', '세팍타크로|동남아에서 인기 있어요|공을 손으로 만지지 않아요|등나무로 엮은 공을 썼어요|공중 회전 킥이 화려해요|발로 하는 동남아 배구', '카바디|아시안게임 종목이에요|술래잡기와 비슷해요|공격수가 상대 진영에 들어가요|상대를 터치하고 돌아와야 해요|숨을 참고 구호를 외치는 인도 경기', '스켈레톤|겨울 올림픽 종목이에요|혼자 타요|엎드려 타요|머리부터 내려가요|윤성빈이 금메달을 땄어요', '루지|겨울 올림픽 종목이에요|얼음 트랙을 내려와요|한 명이나 두 명이 타요|하늘을 보고 누워서 타요|발부터 내려가는 썰매', '바이애슬론|겨울 올림픽 종목이에요|두 종목을 합쳤어요|심박수를 낮추는 게 관건|크로스컨트리 스키|스키를 타다가 총을 쏴요', '스키점프|겨울 종목이에요|하늘을 날아요|V자로 판을 벌려요|영화 국가대표|경사대를 내려와 멀리 날아요', '수구|물에서 해요|발이 바닥에 안 닿아요|한 팀 7명이 뛰어요|골키퍼도 있어요|물속에서 하는 핸드볼', '아티스틱 스위밍|물에서 해요|음악에 맞춰 연기해요|코에 집게를 껴요|물속 발레|옛 이름은 싱크로', '경보|육상 종목이에요|오래 해요|엉덩이를 씰룩씰룩|무릎을 펴야 해요|한 발은 늘 땅에 닿게 빠르게 걷기', '주짓수|격투기예요|도복을 입어요|넘어져서 싸워요|관절기와 조르기|브라질에서 발달한 그라운드 무술', '게이트볼|공원이나 마당에서 해요|한 팀 5명이 번갈아 쳐요|작은 문 세 개를 통과시켜요|나무 망치 모양 스틱을 써요|어르신들이 즐기는 나무 망치 공 경기', '파크골프|공원에서 해요|가족끼리도 쉽게 즐겨요|나무 채 하나로 해요|일본 홋카이도에서 시작됐어요|작은 공을 홀에 넣는 어르신 인기 운동', '장대높이뛰기|육상 종목이에요|긴 막대를 들고 달려요|막대가 활처럼 휘어요|이신바예바, 듀플랜티스|긴 막대로 몸을 띄워 넘어요', '원반던지기|육상 투척 종목이에요|몸을 빙글 회전해요|고대 그리스 조각상이 유명해요|납작한 원판을 써요|납작한 원판을 멀리 던져요', '포환던지기|육상 투척 종목이에요|힘이 최고예요|원 안에서 해요|목에 붙였다가 밀어내요|무거운 쇠공을 밀어 던져요'],
+  },
+  '영화 제목': {
+    쉬움: ['기생충|가난한 가족이 얽히는 블랙코미디예요|2019년 봉준호 감독 작품|송강호가 반지하 집 가장 역할이에요|아카데미 작품상을 받은 첫 한국 영화|다른 생물 몸에 붙어 양분을 빼앗는 벌레', '부산행|좀비가 나오는 재난 영화예요|2016년 연상호 감독 작품|공유와 마동석이 출연했어요|천만 관객을 넘었어요|서울에서 남쪽 항구 도시로 가는 KTX 안 이야기', '극한직업|웃음이 터지는 형사 코미디예요|2019년 개봉해 천육백만 관객을 모았어요|류승룡, 이하늬, 진선규가 출연했어요|지금까지 이런 맛은 없었다는 대사|마약반 형사들이 위장으로 치킨집을 차려요', '명량|바다 위 전투를 그린 사극이에요|2014년 김한민 감독 작품|최민식이 이순신을 연기했어요|역대 한국 영화 최다 관객 기록|12척의 배로 울돌목에서 싸운 해전', '국제시장|아버지 세대의 일대기를 그린 드라마예요|2014년 윤제균 감독 작품|황정민, 김윤진이 출연했어요|흥남 철수, 파독 광부, 베트남 전쟁이 나와요|부산 꽃분이네 가게가 있는 그 장터', '베테랑|통쾌한 액션 형사물이에요|2015년 류승완 감독 작품|황정민과 유아인이 출연했어요|어이가 없네라는 대사가 유행했어요|노련한 숙련자를 뜻하는 외래어', '도둑들|여러 명이 뭉치는 하이스트 영화예요|2012년 최동훈 감독 작품|김윤석, 김혜수, 전지현이 출연했어요|마카오 카지노의 다이아몬드를 노려요|남의 물건을 훔치는 사람들', '괴물|가족이 딸을 구하러 나서는 영화예요|2006년 봉준호 감독 작품|송강호, 변희봉, 박해일, 배두나 출연|한강에서 정체불명 생명체가 나타나요|이상하게 생긴 무서운 존재를 부르는 말', '7번방의 선물|눈물 나는 휴먼 코미디예요|2013년 개봉해 천만 관객을 넘었어요|류승룡이 딸바보 아빠를 연기했어요|세일러문 가방을 갖고 싶은 딸 예승|교도소 감방에 딸이 몰래 들어와요', '신과함께|저승을 다루는 판타지 영화예요|2017년 김용화 감독 작품|하정우, 차태현, 주지훈이 출연했어요|원작은 주호민의 웹툰이에요|저승 삼차사와 망자가 일곱 재판을 받아요', '서울의 봄|실화를 바탕으로 한 정치 드라마예요|2023년 김성수 감독 작품|황정민과 정우성이 출연했어요|1979년 12·12 군사반란을 그렸어요|황정민이 대머리 전두광 역을 맡았어요', '파묘|오컬트 미스터리예요|2024년 장재현 감독 작품|최민식, 김고은, 유해진, 이도현 출연|무당과 풍수사가 이장을 맡아요|무덤을 파헤친다는 뜻이에요', '범죄도시|조폭 소탕 액션 영화예요|2017년 첫 편이 나왔어요|윤계상이 악역 장첸을 연기했어요|마동석이 괴물 형사 마석도 역|가리봉동 조폭을 잡는 시리즈 첫 편', '택시운전사|실화를 바탕으로 한 드라마예요|2017년 장훈 감독 작품|송강호가 서울 기사 김만섭 역|독일 기자를 태우고 광주로 가요|손님을 태우는 영업용 차를 모는 사람', '암살|일제강점기 독립운동 액션이에요|2015년 최동훈 감독 작품|전지현, 이정재, 하정우가 출연했어요|친일파와 일본 장군을 처단하려 해요|몰래 표적을 죽이는 작전'],
+    보통: ['올드보이|복수를 다룬 스릴러예요|2003년 박찬욱 감독 작품|최민식이 15년 감금된 오대수 역|장도리 복도 액션과 군만두가 유명해요|늙은 소년이라는 뜻의 영어 제목', '살인의 추억|실화를 바탕으로 한 범죄 스릴러예요|2003년 봉준호 감독 작품|송강호, 김상경이 형사로 나와요|밥은 먹고 다니냐라는 대사|화성 연쇄 사건을 다룬 영화', '왕의 남자|조선 시대 사극이에요|2005년 이준익 감독 작품|감우성과 이준기가 광대로 나와요|연산군 앞에서 놀이판을 벌여요|임금이 아끼는 사내', '해운대|재난 블록버스터예요|2009년 윤제균 감독 작품|설경구, 하지원이 출연했어요|거대한 쓰나미가 덮쳐 와요|부산의 유명 해수욕장 이름', '태극기 휘날리며|형제의 이야기를 담은 전쟁 영화예요|2004년 강제규 감독 작품|장동건과 원빈이 형제로 나와요|6·25 전쟁 한가운데의 형제애|우리나라 국기가 바람에 펄럭이며', '실미도|실화를 바탕으로 한 드라마예요|2003년 강우석 감독 작품|설경구, 안성기가 출연했어요|한국 영화 최초로 천만 관객을 넘었어요|684부대가 훈련받던 섬 이름', '광해|조선 시대 궁중 사극이에요|2012년 추창민 감독 작품|이병헌이 1인 2역을 맡았어요|임금과 닮은 광대가 대신 옥좌에 앉아요|폐위된 조선 15대 임금 이름', '변호인|실화 모티브의 법정 드라마예요|2013년 양우석 감독 작품|송강호가 주인공 송우석 역|부림사건을 모티브로 했어요|법정에서 피고인 편에 서서 변론하는 사람', '아저씨|액션 스릴러예요|2010년 이정범 감독 작품|원빈이 전직 특수요원 역|옆집 소녀 김새론을 구하러 나서요|중년 남자를 부르는 말', '과속스캔들|가족 코미디예요|2008년 강형철 감독 작품|차태현, 박보영, 왕석현 출연|젊은 할아버지가 된 라디오 DJ 이야기|너무 빨리 달렸다가 터진 추문', '써니|우정을 그린 코미디 드라마예요|2011년 강형철 감독 작품|심은경, 강소라, 유호정이 출연했어요|1980년대 여고생 칠공주 이야기|화창한 날을 뜻하는 영어 단어', '관상|조선 시대 사극이에요|2013년 한재림 감독 작품|송강호와 이정재가 출연했어요|내가 왕이 될 상인가라는 대사|얼굴 생김새로 운명을 보는 법', '친구|부산 배경 우정과 배신 영화예요|2001년 곽경택 감독 작품|유오성과 장동건이 출연했어요|니가 가라 하와이라는 대사|가깝게 오래 사귄 사람', '웰컴 투 동막골|전쟁 속 휴먼 코미디예요|2005년 박광현 감독 작품|정재영, 신하균, 강혜정이 출연했어요|팝콘 눈이 내리는 장면이 유명해요|강원도 산골 마을에 오신 걸 환영해요', '타짜|도박을 다룬 범죄 영화예요|2006년 최동훈 감독 작품|조승우, 김혜수, 김윤석이 출연했어요|원작은 허영만의 만화예요|화투판의 전문 도박꾼을 부르는 말', '추격자|긴장감 넘치는 스릴러예요|2008년 나홍진 감독 데뷔작|김윤석과 하정우가 출연했어요|전직 형사 출신 포주가 살인마를 쫓아요|뒤를 쫓는 사람', '내부자들|정치 비리를 다룬 범죄 영화예요|2015년 우민호 감독 작품|이병헌, 조승우, 백윤식 출연|모히또 가서 몰디브 한잔이라는 대사|조직 안쪽 사정을 아는 사람들', '곡성|오컬트 스릴러예요|2016년 나홍진 감독 작품|곽도원, 황정민, 쿠니무라 준 출연|뭣이 중헌디라는 대사|전라남도의 한 군 이름이에요', '건축학개론|첫사랑을 그린 멜로예요|2012년 이용주 감독 작품|엄태웅, 한가인, 이제훈, 수지 출연|전람회의 기억의 습작이 흘러요|대학 전공 수업 이름 같은 제목', '엑시트|재난 코미디예요|2019년 이상근 감독 작품|조정석과 윤아가 출연했어요|유독가스를 피해 빌딩을 타고 올라요|비상구를 뜻하는 영어 단어', '헤어질 결심|미스터리 멜로예요|2022년 박찬욱 감독 작품|박해일과 탕웨이가 출연했어요|칸 영화제 감독상을 받았어요|이별하기로 마음먹는 것', '아가씨|1930년대 배경 스릴러예요|2016년 박찬욱 감독 작품|김민희, 김태리, 하정우, 조진웅 출연|원작은 소설 핑거스미스예요|귀한 집 젊은 여성을 부르는 말', '늑대소년|판타지 멜로예요|2012년 조성희 감독 작품|송중기와 박보영이 출연했어요|기다려, 하면 하염없이 기다려요|야생 짐승처럼 자란 남자아이', '수상한 그녀|판타지 코미디예요|2014년 황동혁 감독 작품|심은경이 스무 살로 돌아간 할머니 역|사진관에서 사진을 찍고 젊어져요|어딘가 의심스러운 여자', '범죄와의 전쟁|1980년대 부산 배경 건달 이야기|2012년 윤종빈 감독 작품|최민식과 하정우가 출연했어요|살아있네라는 대사가 유행했어요|노태우 정부가 선포한 조폭 소탕 정책 이름', '한산|바다 위 전투를 그린 사극이에요|2022년 김한민 감독 작품|박해일이 이순신을 연기했어요|학익진 전술이 나와요|명량 다음 이순신 삼부작 두 번째', '밀정|일제강점기 첩보물이에요|2016년 김지운 감독 작품|송강호와 공유가 출연했어요|의열단과 일본 경찰의 쫓고 쫓기는 싸움|몰래 사정을 엿보는 첩자'],
+    어려움: ['쉬리|첩보 액션 블록버스터예요|1999년 강제규 감독 작품|한석규, 최민식, 김윤진 출연|북한 공작원과 남한 요원의 대결|한국 토종 민물고기 이름이에요', '서편제|판소리를 다룬 드라마예요|1993년 임권택 감독 작품|오정해가 소리꾼 송화 역|진도아리랑을 부르며 길을 걷는 장면|판소리 유파 중 하나의 이름', '8월의 크리스마스|잔잔한 멜로예요|1998년 허진호 감독 작품|한석규와 심은하가 출연했어요|사진관 주인이 시한부 인생이에요|한여름과 성탄절이 들어간 제목', '박하사탕|한 남자의 20년을 거슬러 가는 드라마|2000년 이창동 감독 작품|설경구가 김영호 역|나 다시 돌아갈래라는 대사|민트 맛 하얀 캔디', '말아톤|감동 실화 드라마예요|2005년 정윤철 감독 작품|조승우가 자폐 청년 초원 역|초원이 다리는 백만 불짜리 다리|42.195킬로미터를 달리는 경기', '엽기적인 그녀|로맨틱 코미디예요|2001년 곽재용 감독 작품|차태현과 전지현이 출연했어요|원작은 PC통신 연재 글이에요|기이하고 별난 여자친구', '클래식|두 세대의 사랑을 그린 멜로예요|2003년 곽재용 감독 작품|손예진, 조승우, 조인성 출연|비 오는 날 재킷을 쓰고 뛰는 장면|고전 음악을 뜻하는 영어 단어', '투캅스|형사 코미디예요|1993년 강우석 감독 작품|안성기와 박중훈이 출연했어요|비리 고참 형사와 신참 형사의 콤비|경찰관 두 명을 뜻하는 영어 제목', '장군의 아들|주먹 액션 영화예요|1990년 임권택 감독 작품|박상민이 김두한 역|일제강점기 종로 주먹 세계|김좌진의 핏줄 김두한 이야기', '친절한 금자씨|복수 스릴러예요|2005년 박찬욱 감독 작품|이영애가 주인공이에요|너나 잘하세요라는 대사|복수 삼부작의 마지막 편', '달콤한 인생|느와르 액션이에요|2005년 김지운 감독 작품|이병헌이 호텔 지배인 선우 역|나한테 왜 그랬어요라는 대사|꿀처럼 단 삶', '좋은 놈 나쁜 놈 이상한 놈|만주 배경 웨스턴이에요|2008년 김지운 감독 작품|송강호, 이병헌, 정우성 출연|보물 지도를 쫓는 세 남자|착한 녀석, 악한 녀석, 별난 녀석', '마더|미스터리 드라마예요|2009년 봉준호 감독 작품|김혜자와 원빈이 출연했어요|들판에서 춤추는 장면으로 시작해요|어머니를 뜻하는 영어 단어', '황해|추격 스릴러예요|2010년 나홍진 감독 작품|하정우와 김윤석이 출연했어요|연변 택시기사가 살인 청부를 받아요|한반도와 중국 사이 바다 이름', '미녀는 괴로워|로맨틱 코미디예요|2006년 김용화 감독 작품|김아중이 주인공 한나 역|마리아를 부르는 무대 장면이 유명해요|예쁜 여자의 고민', '라디오 스타|음악 드라마예요|2006년 이준익 감독 작품|안성기와 박중훈이 출연했어요|영월 지방 방송국에서 DJ를 맡아요|88년 가수왕 최곤과 매니저의 우정', '내 머리 속의 지우개|눈물 멜로예요|2004년 이재한 감독 작품|정우성과 손예진이 출연했어요|젊은 나이에 알츠하이머에 걸려요|연필 자국을 없애는 문구가 들어간 제목', '범죄의 재구성|통쾌한 사기극 영화예요|2004년 최동훈 감독 데뷔작|박신양, 백윤식, 염정아 출연|한국은행 사기 사건을 그려요|사건을 다시 짜 맞춰 보는 것', '주유소 습격사건|코믹 액션이에요|1999년 김상진 감독 작품|이성재, 유오성, 유지태, 강성진 출연|노마크, 무대포, 딴따라, 페인트 4인조|기름 넣는 곳을 터는 이야기', '동갑내기 과외하기|로맨틱 코미디예요|2003년 개봉한 흥행작이에요|김하늘과 권상우가 출연했어요|여대생이 고등학생을 가르쳐요|나이가 같은 선생과 학생', '조폭 마누라|액션 코미디예요|2001년 개봉한 흥행작이에요|신은경이 주인공이에요|싸움 잘하는 여자 두목의 결혼 작전|건달 두목인 아내', '신세계|조직 범죄 느와르예요|2013년 박훈정 감독 작품|이정재, 최민식, 황정민 출연|드루와라는 대사가 유명해요|새로운 세상이라는 뜻', '국가대표|스포츠 감동 영화예요|2009년 김용화 감독 작품|하정우가 주인공 밥 역|스키점프 팀 실화 모티브|태극마크를 단 선수', '집으로|가족 드라마예요|2002년 이정향 감독 작품|김을분 할머니와 유승호가 출연|시골 외할머니 댁에 맡겨진 손자|우리 가족이 사는 곳을 향해', '은행나무 침대|판타지 멜로예요|1996년 강제규 감독 작품|한석규, 심혜진, 진희경 출연|천 년을 이어 온 사랑과 저주|노란 잎 가로수 목재로 만든 가구', '공공의 적|형사 액션이에요|2002년 강우석 감독 작품|설경구가 형사 강철중 역|이성재가 냉혈한 살인마 역|모두의 원수', '가문의 영광|코미디 시리즈예요|2002년 첫 편이 나왔어요|정준호, 김정은이 출연했어요|조폭 집안의 딸과 결혼하게 돼요|집안의 자랑거리', '남산의 부장들|실화 바탕 정치 드라마예요|2020년 우민호 감독 작품|이병헌, 이성민, 곽도원 출연|1979년 10·26 사건을 그렸어요|중앙정보부 우두머리를 부르던 별칭'],
+  },
+  '드라마 제목': {
+    쉬움: ['오징어 게임|생존 서바이벌 장르의 드라마예요|2021년 넷플릭스 공개작이에요|이정재가 456번 참가자로 나와요|무궁화 꽃이 피었습니다 술래 인형|달고나 뽑기에 목숨을 걸어요', '도깨비|판타지 로맨스 드라마예요|2016년 tvN에서 방영했어요|공유와 김고은이 주연이에요|김은숙 작가 작품이에요|가슴에 검이 꽂힌 채 900년 넘게 산 불멸의 존재', '대장금|조선 시대 사극이에요|2003년 MBC에서 방영했어요|이영애가 주연을 맡았어요|오나라 오나라 아주 오나라 주제가|수라간 궁녀에서 어의녀가 된 주인공', '응답하라 1988|가족과 이웃의 정을 그린 드라마예요|2015년 tvN에서 방영했어요|혜리, 박보검, 류준열이 나와요|쌍문동 골목 다섯 가족 이야기|덕선이 남편 찾기, 시리즈 세 번째 작품', '태양의 후예|군인과 의사의 로맨스 드라마예요|2016년 KBS2에서 방영했어요|송중기와 송혜교가 주연이에요|유시진 대위가 나와요|가상의 나라 우르크에 파병된 특전사', '사랑의 불시착|남북을 넘나드는 로맨스 드라마예요|2019년 tvN에서 방영했어요|현빈과 손예진이 주연이에요|리정혁 중대장이 나와요|패러글라이딩 사고로 북한에 떨어진 재벌 상속녀', '별에서 온 그대|판타지 로맨틱 코미디예요|2013년 SBS 수목드라마예요|김수현과 전지현이 주연이에요|도민준과 천송이, 치맥 열풍|400년 전 지구에 온 외계인 교수', '이상한 변호사 우영우|법정 휴먼 드라마예요|2022년 ENA에서 방영했어요|박은빈이 주연을 맡았어요|고래를 좋아하고 기러기 토마토를 외쳐요|자폐 스펙트럼을 가진 천재 신입 법조인', '더 글로리|학교폭력 복수극이에요|2022년 넷플릭스 공개작이에요|송혜교가 주연을 맡았어요|김은숙 작가가 쓴 작품이에요|문동은이 가해자들에게 복수해요', '시크릿 가든|영혼이 바뀌는 로맨틱 코미디예요|2010년 SBS에서 방영했어요|현빈과 하지원이 주연이에요|이게 최선입니까 명대사|윗몸일으키기 키스와 트레이닝복 사장님', '겨울연가|눈 내리는 풍경의 멜로 드라마예요|2002년 KBS2에서 방영했어요|배용준과 최지우가 주연이에요|일본에 욘사마 열풍을 일으켰어요|남이섬 첫사랑 준상이와 유진', '꽃보다 남자|일본 만화 원작 청춘 로맨스예요|2009년 KBS2에서 방영했어요|이민호와 구혜선이 주연이에요|F4라 불리는 재벌 2세 네 명|가난한 금잔디와 구준표의 사랑', '주몽|삼국 시대 영웅 사극이에요|2006년 MBC에서 방영했어요|송일국이 주연을 맡았어요|소서노와 해모수가 등장해요|활 잘 쏘는 고구려 시조 동명성왕', '허준|조선 시대 의학 사극이에요|1999년 MBC에서 방영했어요|전광렬이 주연을 맡았어요|최고 시청률 60%를 넘었어요|동의보감을 쓴 명의', '미생|직장인 공감 드라마예요|2014년 tvN에서 방영했어요|임시완이 장그래 역을 맡았어요|윤태호 웹툰 원작이에요|바둑 하다 종합상사 계약직이 된 청년'],
+    보통: ['비밀의 숲|검사가 주인공인 수사극이에요|2017년 tvN에서 방영했어요|조승우와 배두나가 주연이에요|감정을 못 느끼는 황시목 검사|나무가 우거진 곳에 감춰진 진실', '슬기로운 의사생활|병원 배경 휴먼 드라마예요|2020년 tvN에서 방영했어요|조정석, 유연석, 정경호가 나와요|99학번 동기 다섯 명이 밴드를 해요|율제병원 의대 동기들의 일상', '나의 아저씨|위로를 주는 휴먼 드라마예요|2018년 tvN에서 방영했어요|이선균과 아이유가 주연이에요|박동훈 부장과 이지안|후계동 사는 중년 남자와 어린 파견직', '호텔 델루나|판타지 로맨스 드라마예요|2019년 tvN에서 방영했어요|아이유와 여진구가 주연이에요|홍자매가 쓴 작품이에요|귀신만 손님으로 받는 숙소의 사장 장만월', '킹덤|공포가 섞인 사극이에요|2019년 넷플릭스 공개작이에요|주지훈이 세자 역을 맡았어요|해외에 갓 열풍을 일으켰어요|역병으로 생긴 괴물과 맞서는 세자 이창', '스카이 캐슬|상류층 입시 풍자 드라마예요|2018년 JTBC에서 방영했어요|염정아, 김서형이 나와요|전적으로 저를 믿으셔야 합니다|명문대 보내려는 입시 코디네이터 김주영', '부부의 세계|불륜과 복수 이야기예요|2020년 JTBC에서 방영했어요|김희애와 박해준이 주연이에요|사랑에 빠진 게 죄는 아니잖아|남편의 외도를 알게 된 의사 지선우', '동백꽃 필 무렵|시골 마을 로맨스 스릴러예요|2019년 KBS2에서 방영했어요|공효진과 강하늘이 주연이에요|연쇄살인마 까불이가 등장해요|옹산에서 술집 까멜리아를 하는 미혼모', '이태원 클라쓰|청춘 창업 복수극이에요|2020년 JTBC에서 방영했어요|박서준과 김다미가 주연이에요|장가 그룹에 맞서는 박새로이|포차 단밤을 차린 밤톨 머리 사장', '눈물의 여왕|재벌가 부부 로맨스예요|2024년 tvN에서 방영했어요|김수현과 김지원이 주연이에요|퀸즈 그룹 상속녀 홍해인|이혼 위기 백현우와 시한부 판정 받은 아내', '선재 업고 튀어|타임슬립 로맨스예요|2024년 tvN에서 방영했어요|변우석과 김혜윤이 주연이에요|아이돌 밴드 이클립스가 나와요|최애를 살리려 과거로 간 팬 임솔', '무빙|초능력 액션 드라마예요|2023년 디즈니플러스 공개작이에요|강풀 웹툰 원작이에요|조인성, 한효주, 류승룡이 나와요|하늘을 나는 아들 김봉석', '펜트하우스|막장 복수극이에요|2020년 SBS에서 방영했어요|김순옥 작가 작품이에요|천서진, 오윤희, 심수련이 나와요|헤라팰리스 100층 꼭대기 집', '재벌집 막내아들|회귀 복수 드라마예요|2022년 JTBC에서 방영했어요|송중기가 주연을 맡았어요|이성민이 진양철 회장 역|순양그룹 회장의 손자로 다시 태어나요', '해를 품은 달|조선 판타지 로맨스 사극이에요|2012년 MBC에서 방영했어요|김수현과 한가인이 주연이에요|시청률 40%를 넘었어요|왕 이훤과 무녀가 된 연우', '커피프린스 1호점|남장 여자 로맨스예요|2007년 MBC에서 방영했어요|공유와 윤은혜가 주연이에요|남자인 줄 알고 사랑에 빠져요|꽃미남만 일하는 카페', '내 이름은 김삼순|로맨틱 코미디 드라마예요|2005년 MBC에서 방영했어요|김선아와 현빈이 주연이에요|파티시에 노처녀 이야기|촌스러운 본명이 콤플렉스인 서른 살', '상속자들|하이틴 로맨스 드라마예요|2013년 SBS에서 방영했어요|이민호와 박신혜가 주연이에요|김은숙 작가 작품이에요|왕관을 쓰려는 자 그 무게를 견뎌라', '모범택시|복수 대행 액션 드라마예요|2021년 SBS에서 방영했어요|이제훈이 김도기 역을 맡았어요|무지개 운수의 비밀 업무|억울한 피해자 대신 복수해주는 기사', '빈센조|블랙 코미디 드라마예요|2021년 tvN에서 방영했어요|송중기가 주연을 맡았어요|금가 프라자 세입자들과 연대해요|이탈리아 마피아 콘실리에리 변호사', '우리들의 블루스|옴니버스 휴먼 드라마예요|2022년 tvN에서 방영했어요|이병헌, 신민아, 한지민이 나와요|노희경 작가 작품이에요|제주 푸릉 마을 주민 열댓 명의 인생', '나의 해방일지|잔잔한 휴먼 드라마예요|2022년 JTBC에서 방영했어요|손석구와 김지원이 주연이에요|날 추앙해요 명대사|경기도 산포 삼남매의 답답한 일상', '그해 우리는|청춘 로맨스 드라마예요|2021년 SBS에서 방영했어요|최우식과 김다미가 주연이에요|고교 시절 찍은 다큐멘터리|10년 만에 다시 카메라 앞에 선 옛 연인', '미스터 션샤인|구한말 배경 사극이에요|2018년 tvN에서 방영했어요|이병헌과 김태리가 주연이에요|김은숙 작가 작품이에요|미국 해병대 장교 유진 초이', '갯마을 차차차|힐링 로맨틱 코미디예요|2021년 tvN에서 방영했어요|김선호와 신민아가 주연이에요|만능 백수 홍반장이 나와요|바닷가 공진에 내려온 치과의사', '거침없이 하이킥|가족 시트콤이에요|2006년 MBC에서 방영했어요|이순재와 나문희가 나와요|야동순재와 호박고구마|발차기 같은 제목의 김병욱 PD 시트콤 첫 편', '추노|조선 시대 액션 사극이에요|2010년 KBS2에서 방영했어요|장혁이 이대길 역을 맡았어요|오지호가 노비가 된 장수 송태하 역|도망친 노비를 쫓는 사냥꾼 이야기'],
+    어려움: ['모래시계|현대사를 다룬 드라마예요|1995년 SBS에서 방영했어요|최민수, 고현정, 이정재가 나와요|나 지금 떨고 있니 명대사|정동진역을 유명하게 만든 드라마', '아들과 딸|가족 드라마예요|1992년 MBC에서 방영했어요|최수종과 김희애가 나와요|남아선호 사상을 다뤘어요|귀남이와 후남이 쌍둥이 남매', '사랑이 뭐길래|홈드라마예요|1991년 MBC에서 방영했어요|김수현 작가 작품이에요|이순재가 대발이 아버지로 나와요|최민수와 하희라 커플', '여명의 눈동자|시대극이에요|1991년 MBC에서 방영했어요|채시라, 최재성, 박상원이 나와요|철조망 사이로 나누는 키스신|일제강점기부터 한국전쟁까지 이어진 대하극', '첫사랑|가족 멜로 드라마예요|1996년 KBS2에서 방영했어요|배용준과 최수종이 나와요|시청률 65.8%, 역대 최고 기록|처음 한 연애를 뜻하는 말', '파리의 연인|로맨틱 코미디예요|2004년 SBS에서 방영했어요|박신양과 김정은이 주연이에요|애기야 가자 명대사|프랑스 수도에서 시작된 재벌과의 사랑', '풀하우스|계약 결혼 로맨틱 코미디예요|2004년 KBS2에서 방영했어요|비와 송혜교가 주연이에요|원작은 원수연 만화예요|바닷가 집을 두고 벌이는 동거 이야기', '발리에서 생긴 일|멜로 드라마예요|2004년 SBS 방영작이에요|조인성, 하지원, 소지섭이 나와요|충격적인 총격 결말로 유명해요|인도네시아 휴양섬이 첫 무대예요', '올인|도박 소재 드라마예요|2003년 SBS에서 방영했어요|이병헌과 송혜교가 주연이에요|실존 갬블러 차민수 이야기|판돈을 전부 거는 포커 용어', '천국의 계단|신파 멜로 드라마예요|2003년 SBS에서 방영했어요|권상우와 최지우가 주연이에요|김태희가 악역 한유리를 맡았어요|하늘나라로 오르는 층계라는 뜻', '가을동화|순수 멜로 드라마예요|2000년 KBS2에서 방영했어요|송승헌, 송혜교, 원빈이 나와요|얼마면 돼 명대사|윤석호 PD 계절 시리즈 첫 작품', '하얀거탑|의학 드라마예요|2007년 MBC에서 방영했어요|김명민이 주연을 맡았어요|권력을 꿈꾸는 외과의사 장준혁|일본 소설 원작 대학병원 권력 다툼', '선덕여왕|삼국 시대 사극이에요|2009년 MBC에서 방영했어요|이요원이 주연을 맡았어요|고현정이 미실 역으로 화제|신라 최초의 여성 군주', '제빵왕 김탁구|성장 드라마예요|2010년 KBS2에서 방영했어요|윤시윤이 주연을 맡았어요|시청률 50%를 넘었어요|빵 하나로 성공하는 주인공 이야기', '뿌리깊은 나무|사극 미스터리예요|2011년 SBS에서 방영했어요|한석규가 세종 역을 맡았어요|장혁, 신세경이 나와요|한글 창제를 둘러싼 연쇄 살인', '아이리스|첩보 액션 드라마예요|2009년 KBS2에서 방영했어요|이병헌과 김태희가 주연이에요|광화문 총격전 장면이 유명해요|남북 비밀 요원들의 이야기', '넝쿨째 굴러온 당신|주말 가족 드라마예요|2012년 KBS2에서 방영했어요|유준상과 김남주가 주연이에요|시월드 열풍을 일으켰어요|입양됐던 남편 방귀남이 친가를 찾아와요', '내조의 여왕|로맨틱 코미디예요|2009년 MBC에서 방영했어요|김남주가 주연을 맡았어요|윤상현, 오지호가 나와요|남편 출세를 위해 아내가 뛰는 이야기', '연애시대|어른들의 멜로 드라마예요|2006년 SBS에서 방영했어요|감우성과 손예진이 주연이에요|일본 소설 원작이에요|이혼하고도 못 잊는 전 부부', '다모|퓨전 사극이에요|2003년 MBC에서 방영했어요|하지원과 이서진이 주연이에요|아프냐 나도 아프다 명대사|조선 포도청 여자 노비 형사', '태조 왕건|대하 사극이에요|2000년 KBS1에서 방영했어요|최수종이 주연을 맡았어요|궁예 역 김영철의 관심법|고려를 세운 임금', '용의 눈물|조선 건국 대하 사극이에요|1996년 KBS1에서 방영했어요|유동근이 이방원 역을 맡았어요|왕자의 난을 다뤘어요|임금을 상징하는 동물이 흘리는 것', '야인시대|액션 드라마예요|2002년 SBS에서 방영했어요|안재모가 김두한 역을 맡았어요|사딸라 명장면|일제강점기 종로 건달들의 세계', '질투|청춘 로맨스예요|1992년 MBC에서 방영했어요|최진실과 최수종이 주연이에요|트렌디 드라마의 시초로 불려요|샘내고 시기하는 마음', '별은 내 가슴에|신데렐라 로맨스예요|1997년 MBC에서 방영했어요|안재욱과 최진실이 주연이에요|안재욱이 부른 포에버가 OST예요|밤하늘 반짝이를 마음속에 품어요', '순풍산부인과|가족 시트콤이에요|1998년 SBS에서 방영했어요|오지명, 박영규가 나와요|미달이와 의찬이|출산을 돕는 병원 원장 가족', '직장의 신|오피스 코미디예요|2013년 KBS2에서 방영했어요|김혜수가 주연을 맡았어요|일본 드라마 파견의 품격 리메이크|자격증 부자 슈퍼 계약직 미스 김', '또 오해영|로맨틱 코미디예요|2016년 tvN에서 방영했어요|서현진과 에릭이 주연이에요|동명이인 때문에 꼬이는 인생|같은 이름의 예쁜 동창과 비교당해요'],
   },
 };
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -3603,20 +3252,73 @@ const quizCatalog = (bank) =>
     items: QUIZ_LEVELS.flatMap((lv, li) =>
       (byLevel[lv] || []).map((line) => {
         const [answer, ...hints] = line.split('|');
-        return { answer, hints: hints.filter(Boolean), level: li + 1 };
+        return { answer, hints, level: li + 1 };
       })
     ).map((it, i) => ({ ...it, no: i + 1 })),
   }));
 const QUIZ = quizCatalog(QUIZ_BANK);
-const QUIZ_REF = new Map(QUIZ.flatMap((c) => c.items.map((it) => [it.answer, { cat: c, ...it }])));
 const quizCat = (name) => QUIZ.find((c) => c.name === name);
+
+/* ===== 11-quiz-sets.js ===== */
+/* ---------- 정답표 세트 ----------
+   카테고리마다 10문제짜리 세트 50개를 정해진 순서로 만들어요. 같은 문제 은행이면 언제 빌드해도 같은 세트가 나와서
+   사회자 정답표(dist/사회자-정답표.html)와 퀴즈 화면의 "12세트 4번"이 늘 맞아요.
+   문제 수가 500개보다 적으면 문제가 여러 세트에 다시 나오고, 보통·어려움 문제가 쉬움보다 자주 나와요(QUIZ_WEIGHT).
+   한 세트 안에서는 같은 문제가 두 번 나오지 않아요. */
+const SET_COUNT = 50;
+const SET_SIZE = 10;
+function seededRandom(key) {
+  let h = 2166136261;
+  for (const ch of key) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// 덜 나온 문제부터 고르되, 가중치가 큰 문제는 그만큼 자주 다시 골라요.
+function makeSets(items, key, weight = () => 1) {
+  const rnd = seededRandom(key),
+    used = new Map(items.map((it) => [it, 0]));
+  return Array.from({ length: SET_COUNT }, () => {
+    const set = items
+      .map((it) => ({ it, k: (used.get(it) + rnd()) / weight(it) }))
+      .sort((a, b) => a.k - b.k)
+      .slice(0, SET_SIZE)
+      .map((x) => x.it);
+    set.forEach((it) => used.set(it, used.get(it) + 1));
+    return set;
+  });
+}
+const QUIZ_SETS = new Map(
+  QUIZ.map((c) => [c.name, makeSets(c.items, c.name, (it) => QUIZ_WEIGHT[it.level - 1])])
+);
 
 /* ===== 12-games.js ===== */
 /* ---------- 게임 ---------- */
 const MODES = { bracket: '토너먼트', quiz: '초성퀴즈', manual: '직접 순위' };
+// 초성퀴즈 게임은 초성퀴즈 탭에, 나머지는 게임 탭에 보여요.
+const gameTab = (mode) => (mode === 'quiz' ? 'quiz' : 'games');
+const TAB_COPY = {
+  games: {
+    title: '게임',
+    add: '＋ 게임 추가',
+    empty: '첫 게임을 등록해보세요',
+    emptySub: '토너먼트나 직접 순위로 진행할 수 있어요.',
+    back: '‹ 게임 목록',
+  },
+  quiz: {
+    title: '초성퀴즈',
+    add: '＋ 초성퀴즈 만들기',
+    empty: '초성퀴즈 대결을 만들어보세요',
+    emptySub: '팀끼리 토너먼트로 붙어요. 경기는 3판 2선승제, 한 판은 5문제를 먼저 맞힌 팀이 이겨요.',
+    back: '‹ 초성퀴즈 목록',
+  },
+};
 const typeBadge = (g) =>
   (g.type === 'team' ? '<span class="badge orange">팀전</span>' : '<span class="badge blue">개인전</span>') +
-  (g.mode === 'quiz' ? `<span class="badge green">${MODES[g.mode]}</span>` : '');
+  (g.mode === 'quiz' ? '<span class="badge green">초성퀴즈</span>' : '');
 function safeUrl(u) {
   u = (u || '').trim();
   if (!u) return '';
@@ -3744,19 +3446,21 @@ function finalRanks(g) {
   return out;
 }
 function vGames() {
-  const g = S.games.find((x) => x.id === ui.gameId);
+  const g = S.games.find((x) => x.id === ui.gameId && gameTab(x.mode) === S.tab);
   if (g) return vGameDetail(g);
   ui.gameId = null;
-  return `<div class="row between" style="margin:4px 4px 18px"><div class="h1">게임</div><button class="btn" data-a="newGame">＋ 게임 추가</button></div>
+  const copy = TAB_COPY[S.tab],
+    list = S.games.filter((x) => gameTab(x.mode) === S.tab);
+  return `<div class="row between" style="margin:4px 4px 18px"><div class="h1">${copy.title}</div><button class="btn" data-a="newGame">${copy.add}</button></div>
  ${
-   S.games.length
-     ? `<div class="grid">${S.games
+   list.length
+     ? `<div class="grid">${list
          .map((g) => {
            const rk = finalRanks(g);
            return `<div class="gcard" role="button" tabindex="0" data-a="openGame" data-id="${g.id}"><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="gname">${esc(g.name)}</div><div class="sub" style="margin:0">🏆 ${(rk[1] || []).length ? esc(entName(g, rk[1][0])) : '우승자 미정'}</div><div class="sub" style="margin:0;font-size:14px">${MODES[g.mode]} · 상품 ${g.prizes.length}개 · 참가 ${g.entrants.length}${g.type === 'team' ? '팀' : '명'}</div></div>`;
          })
          .join('')}</div>`
-     : `<div class="card empty-state"><div class="em">🎯</div><div class="h2" style="color:var(--g900)">첫 게임을 등록해보세요</div><div class="sub">토너먼트, 초성퀴즈, 직접 순위 중에서 골라 진행할 수 있어요.</div><button class="btn" style="margin-top:18px" data-a="newGame">＋ 게임 추가</button></div>`
+     : `<div class="card empty-state"><div class="em">${S.tab === 'quiz' ? '🔤' : '🎯'}</div><div class="h2" style="color:var(--g900)">${copy.empty}</div><div class="sub">${copy.emptySub}</div><button class="btn" style="margin-top:18px" data-a="newGame">${copy.add}</button></div>`
  }`;
 }
 function vGameDetail(g) {
@@ -3769,7 +3473,7 @@ function vGameDetail(g) {
     quiz: '대진표 결과로 자동 채워져요. 필요하면 직접 지정할 수 있어요.',
     manual: '순위를 직접 골라주세요.',
   }[g.mode];
-  let h = `<button class="back" data-a="back">‹ 게임 목록</button>
+  let h = `<button class="back" data-a="back">${TAB_COPY[gameTab(g.mode)].back}</button>
  <div class="card"><div class="row between"><div><div class="row">${typeBadge(g)}${statusBadge(g)}</div><div class="h1" style="margin-top:8px">${esc(g.name)}</div><div class="sub">${MODES[g.mode]} · 참가 ${g.entrants.length}${unit}</div></div>
  <div class="row"><button class="btn sm gray" data-a="editGame">수정</button><button class="btn sm red" data-a="delGame">삭제</button></div></div></div>`;
   h += `<div class="card"><div class="h2">순위 · 상품</div><div class="sub">${subMsg}</div><div style="margin-top:10px">`;
@@ -3800,25 +3504,22 @@ function vGameDetail(g) {
   return h;
 }
 function quizLogCard(g, bd) {
-  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m)),
-    left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
-  const sub = `남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(", ") : "없음 (이제부터는 안 나온 문제로 다시 나와요)"}`;
-  // 문제 한 줄: 정답표 번호 초성 → 정답
-  const line = (a) => {
-    const ref = QUIZ_REF.get(a);
-    return `${ref ? `<span class="muted">${ref.cat.no}-${ref.no}</span> ` : ''}<b>${esc(cho(a))}</b> → ${esc(a)}`;
+  const ms = [...bd.rounds.flat(), bd.third].filter((m) => matchRecord(g, m));
+  const left = QUIZ.filter((c) => !allSets(g).some((s) => s.cat === c.name));
+  const code = (s, a) => {
+    const c = s.codes?.[s.queue.indexOf(a)];
+    return c ? `<span class="muted">${c}</span> ` : '';
   };
-  return `<div class="card"><div class="h2">${MODES[g.mode]} 기록</div><div class="sub">${sub}</div>
+  return `<div class="card"><div class="h2">초성퀴즈 기록</div><div class="sub">남은 카테고리 ${left.length ? left.map((c) => `${c.no}. ${esc(c.name)}`).join(', ') : '없음 (이제부터는 안 나온 문제로 다시 나와요)'}</div>
  ${ms
    .map((m) => {
      const r = matchRecord(g, m),
        w = setWins(r);
      const sets = r.sets
        .map((s, si) => {
-         const sc = setScore(r, s),
-           cat = `${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)} · `;
-         return `<li><b>${si + 1}판 · ${cat}${sc[0]} : ${sc[1]}</b><ol>${asked(s)
-           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${line(a)}</li>`)
+         const sc = setScore(r, s);
+         return `<li><b>${si + 1}판 · ${quizCat(s.cat)?.no ?? ''}. ${esc(s.cat)}${s.setNo ? ` ${s.setNo}세트` : ''} · ${sc[0]} : ${sc[1]}</b><ol>${asked(s)
+           .map((a, i) => `<li class="${i === s.idx && s.phase === 'play' ? 'cur' : ''}">${code(s, a)}<b>${esc(cho(a))}</b> → ${esc(a)}</li>`)
            .join('')}</ol></li>`;
        })
        .join('');
@@ -3856,12 +3557,17 @@ function editorHTML() {
     unit = d.type === 'team' ? '팀' : '명',
     teamsReady = S.teams.length > 0;
   return `<div class="h2">${d.id ? '게임 수정' : '새 게임 추가'}</div>
- <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? `예: ${MODES[d.mode]} 대결` : '예: 단체 줄다리기'}" maxlength="30">
- <div class="label">구분</div><div class="seg"><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button></div>
+ <div class="label">게임 이름</div><input class="field" data-in="d-name" value="${esc(d.name)}" placeholder="${d.mode === 'quiz' ? '예: 초성퀴즈 대결' : '예: 단체 줄다리기'}" maxlength="30">
+ <div class="label">구분</div><div class="seg"><button class="${d.type === 'individual' ? 'on' : ''}" data-a="d-type" data-v="individual">개인전</button><button class="${d.type === 'team' ? 'on' : ''}" data-a="d-type" data-v="team">팀전</button></div>
  ${d.type === 'team' && !teamsReady ? '<div class="notice warn">⚠️ 팀전은 조편성을 먼저 해야 해요</div>' : ''}
- <div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
-   .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
-   .join('')}</div>
+ ${
+   d.mode === 'quiz'
+     ? ''
+     : `<div class="label">진행 방식</div><div class="seg">${Object.entries(MODES)
+         .filter(([k]) => k !== 'quiz')
+         .map(([k, l]) => `<button class="${d.mode === k ? 'on' : ''}" data-a="d-mode" data-v="${k}">${l}</button>`)
+         .join('')}</div>`
+ }
  <div class="sub" style="font-size:14px">${{ bracket: '랜덤 토너먼트 대진표를 만들어요. 결과대로 순위가 정해져요.', quiz: `팀끼리 토너먼트로 붙어요. 경기는 3판 2선승제이고, 한 판은 5문제를 먼저 맞힌 팀이 이겨요. 판마다 카테고리(${Object.keys(QUIZ_BANK).join(', ')})를 무작위로 뽑고, 한 게임에서 나온 카테고리는 다시 안 나와요.`, manual: '게임이 끝나면 순위를 직접 골라요.' }[d.mode]}</div>
  ${usesBracket(d.mode) ? `<label class="toggle-row"><span>3·4위전 하기</span><input type="checkbox" class="sw" data-in="d-third" ${d.thirdPlace ? 'checked' : ''}></label>` : ''}
  <div class="label">상품 <span class="lsub">링크는 선택이에요</span></div>${d.prizes.map((p, i) => `<div class="prize-row"><span class="prk">${i + 1}등</span><div class="pin"><input class="field" data-in="d-prize" data-i="${i}" value="${esc(p)}" placeholder="상품명 (예: 무선 이어폰)" maxlength="30"><input class="field link" data-in="d-link" data-i="${i}" value="${esc(d.links[i] || '')}" placeholder="🔗 상품 링크 (선택)" inputmode="url" maxlength="500"></div><button class="icon-btn" data-a="d-prizeDel" data-i="${i}" aria-label="${i + 1}등 삭제">✕</button></div>`).join('')}
@@ -3886,7 +3592,7 @@ function openEditor(g) {
         id: null,
         name: '',
         type: 'team',
-        mode: 'bracket',
+        mode: S.tab === 'quiz' ? 'quiz' : 'bracket',
         prizes: ['', '', ''],
         links: ['', '', ''],
         thirdPlace: false,
@@ -3945,6 +3651,7 @@ function saveGame() {
     if (+k > g.prizes.length) delete g.overrides[k];
   });
   ui.gameId = g.id;
+  S.tab = gameTab(g.mode);
   closeModal();
   save();
   toast(msg);
@@ -3952,7 +3659,7 @@ function saveGame() {
 
 /* ===== 12-lucky.js ===== */
 /* ---------- 럭키드로우 ----------
-   S.lucky = { nums: {참여자 id: 번호}, order: 돌림판 칸 순서(무작위), spins: [{ r: 참여자 id | 'double' }] }
+   S.lucky = { nums: {참여자 id: 번호}, order: 돌림판 칸 순서(무작위), spins: [{ r: 참여자 id | 'double', x2? }] }
    확률은 저장하지 않고 당첨 기록에서 매번 다시 계산해요. 초기화하면 기록을 비우고 칸 순서를 다시 섞어요.
    - 처음엔 모든 번호가 같은 확률, 묻고 더블로 가는 0.1%
    - 한 번이라도 당첨된 사람은 판이 지날 때마다 확률이 절반이 돼요. 나머지는 서로 같은 확률을 나눠 가져요
@@ -4029,7 +3736,6 @@ function luckySpin() {
   ui.lucky = { r, slots, doubled, from, total, crawl: seg * (1.6 + Math.random() * 0.8), t0: performance.now() };
   ui.luckyResult = null;
   render();
-  const stopRoll = sfxDrumroll(SPIN_MS);
   let lastSeg = -1;
   const frame = (now) => {
     const sp = ui.lucky;
@@ -4049,8 +3755,6 @@ function luckySpin() {
     ui.luckyResult = { r: sp.r, x2: sp.doubled, show: true };
     ui.lucky = null;
     persist();
-    stopRoll();
-    sfxCrash();
     if (sp.r === DOUBLE) {
       [392, 523, 659, 784, 1046].forEach((f, k) => tone(f, 0.35, 'sawtooth', 0.08, k * 0.12));
     } else {
@@ -4146,16 +3850,17 @@ function luckyClose() {
 /* ---------- 초성퀴즈 토너먼트 경기 화면 (워크샵 대전) ----------
    대진표의 경기 하나를 두 팀이 3판 2선승제로 겨뤄요. 한 판은 한 팀이 5문제를 맞히면 끝나요.
    기록은 g.quiz.matches[경기 키] = { teams: [a, b], sets: [판, …] } 이고
-   판 = { cat, queue: [정답, …], idx, revealed, hint(지금 문제에서 연 힌트 수), winners: [{ id, qi }], phase: ready → play → done } 이에요.
+   판 = { cat, setNo, queue: [정답, …], codes: [정답표 위치, …], idx, revealed, hints: [힌트 본 문제 번호, …],
+          winners: [{ id, qi }], phase: ready → play → done } 이에요.
+   판마다 정답표 세트 하나를 골라 그 순서대로 내고, 모자라면 다음 세트에서 이어서 내요.
+   hints에는 힌트를 볼 때마다 그 문제 번호가 하나씩 쌓여요. 한 문제에 HINT_PER_WORD번까지 볼 수 있어요.
    판 점수, 판 승자, 경기 승자는 저장하지 않고 winners에서 셈해요.
    경기에 나선 팀이 바뀌면(앞 경기 결과를 고친 경우) 예전 기록은 없는 것으로 봐요. */
 const SET_POINTS = 5;
 const SETS_TO_WIN = 2;
-// 문제마다 힌트를 막연한 것부터 하나씩, 최대 5개까지 열어요
-const hintList = (set) => (QUIZ_REF.get(set.queue[set.idx])?.hints || []).slice(0, 5);
-const hintsLeft = (set) => hintList(set).length - (+set.hint || 0);
+const HINT_PER_WORD = 5;
 const curGame = () => S.games.find((x) => x.id === ui.gameId);
-const letterCount = (a) => [...a].filter((c) => /[^s/]/.test(c)).length;
+const letterCount = (a) => [...a].filter((c) => c.trim() && c !== '/').length;
 function findMatch(g, key) {
   const bd = bracketData(g);
   if (!bd) return null;
@@ -4182,13 +3887,13 @@ const matchWinner = (rec) => rec.teams.find((_, i) => setWins(rec)[i] >= SETS_TO
 const curSet = (rec) => rec?.sets.at(-1);
 const asked = (set) => (set.phase === 'ready' ? [] : set.queue.slice(0, set.idx + 1));
 const allSets = (g) => Object.values(g.quiz.matches).flatMap((r) => r.sets || []);
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // 보통·어려움 문제가 앞쪽에 오기 쉬운 무작위 순서 (가중치 무작위 정렬)
 const weightedOrder = (items) =>
   items
     .map((it) => ({ it, k: Math.random() ** (1 / QUIZ_WEIGHT[it.level - 1]) }))
     .sort((a, b) => b.k - a.k)
     .map((x) => x.it.answer);
+// 이번 게임에서 안 쓴 세트를 고르고, 그 세트부터 다음 세트로 이어 붙여 문제 순서를 만들어요.
 function drawSet(g) {
   const sets = allSets(g),
     seen = new Set(sets.flatMap(asked));
@@ -4196,8 +3901,87 @@ function drawSet(g) {
   const fresh = QUIZ.filter((c) => !sets.some((s) => s.cat === c.name));
   const pool = fresh.length ? fresh : QUIZ.filter((c) => unseen(c).length >= SET_POINTS * 2);
   const cat = pick(pool.length ? pool : QUIZ);
-  const queue = [...weightedOrder(unseen(cat)), ...shuffle(cat.items.filter((it) => seen.has(it.answer))).map((it) => it.answer)];
-  return { cat: cat.name, queue, idx: 0, revealed: false, hint: 0, winners: [], phase: 'ready' };
+  const book = QUIZ_SETS.get(cat.name),
+    usedNos = new Set(sets.filter((s) => s.cat === cat.name).map((s) => s.setNo));
+  const nos = book.map((_, i) => i + 1).filter((n) => !usedNos.has(n));
+  const setNo = pick(nos.length ? nos : book.map((_, i) => i + 1));
+  const queue = [],
+    codes = [];
+  for (let k = 0; k < book.length && queue.length < cat.items.length; k++) {
+    const no = ((setNo - 1 + k) % book.length) + 1;
+    book[no - 1].forEach((it, j) => {
+      if (queue.includes(it.answer)) return;
+      queue.push(it.answer);
+      codes.push(`${no}세트 ${j + 1}번`);
+    });
+  }
+  return { cat: cat.name, setNo, queue, codes, idx: 0, revealed: false, hints: [], winners: [], phase: 'ready' };
+}
+const quizItem = (catName, answer) => quizCat(catName)?.items.find((it) => it.answer === answer);
+const hintCount = (set) => (set.hints || []).filter((q) => q === set.idx).length;
+const hintList = (ref) => (ref?.hints || []).slice(0, HINT_PER_WORD);
+/* 판 분위기 표. 위에 있는 것이 먼저예요. 배경(.m-이름), 배경음악(BGM), 효과음(MOOD_SFX), 바뀔 때 띄우는 문구가 함께 바뀌어요.
+   event가 붙은 분위기는 방금 들어간 점수 하나로 생기는 장면이라, 다음 점수가 나올 때까지만 이어지고 생길 때마다 문구를 띄워요. */
+// prevLead는 이번 점수 전에 마지막으로 앞서 있던 팀이에요(동점은 건너뛰어요). 역전은 이 팀이 아닌 쪽이 앞서게 된 순간이에요.
+const lead = ([a, b]) => (a === b ? -1 : a > b ? 0 : 1);
+function scoreStory(rec, set) {
+  const score = setScore(rec, set),
+    last = set.winners.at(-1);
+  if (!last) return { score, before: score, scorer: -1, streak: 0, prevLead: -1 };
+  const scorer = rec.teams.indexOf(last.id),
+    before = score.map((v, i) => (i === scorer ? v - 1 : v)),
+    run = [0, 0];
+  let streak = 0,
+    prevLead = -1;
+  for (let i = set.winners.length - 1; i >= 0 && set.winners[i].id === last.id; i--) streak++;
+  set.winners.slice(0, -1).forEach((w) => {
+    run[rec.teams.indexOf(w.id)]++;
+    if (lead(run) !== -1) prevLead = lead(run);
+  });
+  return { score, before, scorer, streak, prevLead };
+}
+const MP = SET_POINTS - 1;
+const MOODS = [
+  { key: 'deuce', when: ({ score: [a, b] }) => a === MP && b === MP, text: () => `${MP}:${MP} 동점! 이번 문제로 끝나요`, say: ['다음 문제를 맞히는 팀이 이겨요!', '손에 땀을 쥐는 마지막 한 문제!', '여기까지 온 두 팀 모두 박수!'] },
+  { key: 'matchpoint', when: ({ score: [a, b] }) => a === MP || b === MP, text: (st, n) => `🔥 ${n[lead(st.score)]} 매치 포인트!`, say: ['{lead}, 한 문제만 더 맞히면 이 판을 가져가요!', '{trail}, 여기서 막아야 해요!', '운명의 한 문제가 다가와요'] },
+  { key: 'comeback', event: true, when: (st) => st.prevLead === 1 - st.scorer && lead(st.score) === st.scorer, text: (st, n) => `🔄 ${n[st.scorer]} 역전!`, say: ['{scorer}, 경기를 뒤집었어요!', '드라마 같은 역전극!', '{trail}, 이대로 무너지나요?'] },
+  { key: 'equalize', event: true, when: (st) => lead(st.before) === 1 - st.scorer && lead(st.score) === -1, text: (st, n) => `🤝 ${n[st.scorer]} 따라붙었어요!`, say: ['다시 원점! {a} 대 {b}', '{scorer}, 끝내 따라잡았어요!', '승부는 지금부터예요!'] },
+  { key: 'rally', event: true, when: (st) => lead(st.before) === 1 - st.scorer && st.streak >= 2, text: (st, n) => `📈 ${n[st.scorer]} 무섭게 치고 올라와요!`, say: ['{scorer}의 반격이 시작됐어요!', '슬금슬금 따라오는 {scorer}!', '{lead}, 뒤를 조심하세요!'] },
+  { key: 'streak', event: true, when: (st) => st.streak >= 3 && lead(st.score) === st.scorer, text: (st, n) => `🔥 ${n[st.scorer]} ${st.streak}연속 정답!`, say: ['{scorer} {n}연속 정답! 손이 아주 뜨거워요', '누가 {scorer} 좀 말려 주세요~', '{scorer}의 질주가 멈추지 않아요'] },
+  { key: 'blowout', when: ({ score: [a, b] }) => Math.abs(a - b) >= 3, text: (st, n) => `🚀 ${n[lead(st.score)]} 독주 중!`, say: ['{lead}, 이대로 굳히기 들어가나요?', '{trail}, 아직 포기하긴 일러요!', '{gap}점 차! {trail}에게 기적이 필요해요'] },
+  { key: 'close', when: ({ score: [a, b] }) => a + b >= 2 && Math.abs(a - b) <= 1, text: () => '⚡ 막상막하!', say: ['⚡ 한 치 앞을 알 수 없는 접전이에요', '두 팀 다 만만치 않아요! 먼저 치고 나갈 팀은?', '{a} 대 {b}, 숨 막히는 승부!'] },
+  { key: 'normal', when: () => true, text: () => '', say: ['정답을 아는 팀은 손을 들어주세요!', '자, 기선 제압할 팀은 어디일까요?', '아직은 탐색전! 침착하게 가 볼게요', '한 문제 한 문제가 소중해요'] },
+];
+const moodOf = (story) => MOODS.find((m) => m.when(story));
+// 사회자 멘트. 같은 문제·같은 점수에서는 늘 같은 줄이 나와요.
+function casterLine(mood, st, names, set) {
+  const [a, b] = st.score,
+    l = lead(st.score),
+    pick = mood.say[(set.idx + a + b) % mood.say.length];
+  const v = { a, b, gap: Math.abs(a - b), n: st.streak, scorer: names[st.scorer], lead: names[l], trail: names[1 - l] };
+  return pick.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+}
+function syncBgm(rec, set) {
+  const on = ui.quizOpen && playing(set) && S.sound;
+  bgm(on ? moodOf(scoreStory(rec, set)).key : null);
+}
+/* 넘어가기 멘트. 연속으로 넘어간 문제 수(min 이상)에 맞는 줄을 골라요. 같은 문제에서는 늘 같은 멘트가 나와요. */
+const PASS_LINES = [
+  { min: 7, lines: ['🫠 {n}문제 연속 넘어가기! 오늘 출제자 누구예요?!', '🧊 {n}연속 침묵… 여기 얼음 땡 하는 곳 아니에요'] },
+  { min: 5, lines: ['🥶 {n}연속 아무도 못 맞혔어요… 사회자도 당황했어요', '📢 {n}문제째 정적! 힌트를 아끼지 마세요'] },
+  { min: 3, lines: ['😱 벌써 {n}문제 연속 패스! 정신 차려요!', '🙀 {n}연속 패스! 다음 문제는 꼭 맞혀봐요'] },
+  { min: 1, lines: ['😭 아무도 못 맞혔어요', '🙈 이건 너무 어려웠나요?', '😅 정답은 바로 이거였어요!', '🤔 아깝다! 다음 문제 가요', '💨 바람처럼 지나갑니다~'] },
+];
+function passStreak(set) {
+  const won = new Set(set.winners.map((w) => w.qi));
+  let n = 0;
+  for (let q = set.idx; q >= 0 && !won.has(q); q--) n++;
+  return n;
+}
+function passLine(set) {
+  const n = passStreak(set),
+    row = PASS_LINES.find((r) => n >= r.min);
+  return row.lines[(set.idx * 7 + set.cat.length) % row.lines.length].replace('{n}', n);
 }
 const sfxDingdong = () => {
   tone(784, 0.4, 'triangle', 0.2);
@@ -4236,7 +4020,6 @@ function qOpen(key) {
 function qClose() {
   ui.quizOpen = false;
   ui.qSpin = false;
-  ui.qLevel = null;
   bgm(null);
   $('#quiz').innerHTML = '';
   document.body.classList.remove('noscroll');
@@ -4282,12 +4065,16 @@ const playing = (set) => set?.phase === 'play';
 function qCredit(slot) {
   const { rec, set } = qCtx();
   if (!playing(set) || set.revealed) return;
+  const before = moodOf(scoreStory(rec, set)).key;
   set.winners.push({ id: rec.teams[slot], qi: set.idx });
   set.revealed = true;
   ui.qAnim = true;
   ui.qStamp = true;
+  const after = moodOf(scoreStory(rec, set));
+  ui.qMoodFlash = (after.event || after.key !== before) && after.key !== 'normal' && !setWinner(rec, set) ? after.key : null;
   persist();
   sfxDingdong();
+  if (ui.qMoodFlash) setTimeout(() => sfxMood(after.key), 1200);
   setTimeout(() => {
     sfxFanfare();
     confetti();
@@ -4300,13 +4087,19 @@ function qPass() {
   set.revealed = true;
   ui.qAnim = true;
   persist();
-  sfxWah();
+  const n = passStreak(set);
+  if (n >= 3) {
+    ui.qMoodFlash = 'pass';
+    sfxPassStreak(n);
+  } else sfxWah();
   renderQuiz();
 }
 function qHint() {
   const { set } = qCtx();
-  if (!playing(set) || set.revealed || hintsLeft(set) <= 0) return;
-  set.hint = (+set.hint || 0) + 1;
+  if (!playing(set) || set.revealed) return;
+  const item = set.queue[set.idx];
+  if (hintCount(set) >= hintList(quizItem(set.cat, item)).length) return;
+  set.hints = [...(set.hints || []), set.idx];
   persist();
   sfxSparkle();
   renderQuiz();
@@ -4327,7 +4120,6 @@ function qNext() {
   if (set.idx + 1 >= set.queue.length) set.queue.push(...shuffle(set.queue.slice(0, 30)));
   set.idx++;
   set.revealed = false;
-  set.hint = 0;
   ui.qAnim = true;
   persist();
   sfxDudung();
@@ -4351,88 +4143,10 @@ function setRows(rec, names) {
     })
     .join('');
 }
-/* 판 점수로 분위기 단계를 정해요. 단계마다 배경음악, 배경색, 단계가 바뀔 때 뜨는 알림이 달라요.
-   한 팀이 3점: 2점 넘게 앞서면 지는 팀 응원, 아니면 불붙음. 한 문제만 더 맞히면 이기는 팀이 있으면 무조건 매치 포인트예요. */
-const LEVELS = {
-  lobby: { track: 'lobby' },
-  calm: { track: 'calm' },
-  cheer: {
-    track: 'cheer',
-    alert: ({ g, rec, set }) => {
-      const [a, b] = setScore(rec, set);
-      return `💪 ${esc(entName(g, rec.teams[a < b ? 0 : 1]))} 힘내라!`;
-    },
-    sfx: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 0.6 : 0.18, 'sawtooth', 0.06, i * 0.14)),
-  },
-  hot: { track: 'hot', alert: '🔥 불붙었다!', sfx: () => tone(300, 0.4, 'square', 0.06, 0, 900) },
-  match: {
-    track: 'match',
-    alert: '🚨 매치 포인트!',
-    sfx: () => [0, 0.45].forEach((w) => tone(660, 0.4, 'sawtooth', 0.08, w, 990)),
-  },
-  deuce: {
-    track: 'deuce',
-    alert: '⚡ 듀스! 매치 포인트',
-    sfx: () => {
-      sfxCrash();
-      tone(70, 1, 'sine', 0.4, 0, 40);
-    },
-  },
-  win: { track: null },
-};
-function qLevel(rec, set) {
-  if ((rec && matchWinner(rec)) || (set && setWinner(rec, set))) return 'win';
-  if (!playing(set)) return 'lobby';
-  const [a, b] = setScore(rec, set),
-    top = Math.max(a, b),
-    lead = Math.abs(a - b);
-  if (a === SET_POINTS - 1 && b === SET_POINTS - 1) return 'deuce';
-  if (top === SET_POINTS - 1) return 'match';
-  if (top >= SET_POINTS - 2) return lead >= 2 ? 'cheer' : 'hot';
-  return 'calm';
-}
 function renderQuiz() {
-  const reopened = !!$('#quiz .qz');
-  drawQuiz();
-  const el = $('#quiz .qz');
-  if (!el) return bgm(null);
-  if (reopened) el.style.animation = 'none'; // 처음 열 때만 서서히 나타나요. 다시 그릴 때마다 깜빡이지 않게.
-  const ctx = qCtx(),
-    { rec, set } = ctx,
-    lv = qLevel(rec, set),
-    L = LEVELS[lv];
-  el.classList.add('lv-' + lv);
-  if (L.alert && lv !== ui.qLevel) {
-    el.insertAdjacentHTML('beforeend', `<div class="qz-alert">${typeof L.alert === 'function' ? L.alert(ctx) : L.alert}</div>`);
-    if (S.sound) setTimeout(L.sfx, 250);
-  }
-  ui.qLevel = lv;
-  bgm(L.track);
-}
-// 초성 타일 판. 정답의 '/'에서 줄을 나눠요(나라-수도: 첫 줄 나라, 둘째 줄 수도).
-function choBoard(set, item) {
-  const lines = item.split('/').map((l) => l.trim().split(' ')),
-    perRow = Math.min(Math.max(...lines.map((ws) => [...ws.join(' ')].length)), 12),
-    longest = Math.max(...lines.flat().map((w) => [...w].length));
-  // 힌트 줄이 보이거나 줄이 둘이면 그만큼 타일 높이를 줄여서 한 화면에 들어오게 해요
-  const share = (0.22 - (set.hint ? 0.07 : 0)) * (lines.length > 1 ? 0.55 : 1);
-  const size = Math.round(
-    Math.max(48, Math.min(220, (Math.min(innerWidth, 1800) * 0.9) / (Math.max(perRow, longest) * 1.2), innerHeight * share))
-  );
-  let li = 0;
-  const tile = (ch) =>
-    `<span class="qz-tile ${set.revealed ? 'rev' : ''}" style="--d:${li++ * 45}ms">${esc(set.revealed ? ch : cho(ch))}</span>`;
-  const rows = lines
-    .map(
-      (ws) =>
-        `<div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${ws.map((w) => `<span class="qz-word">${[...w].map(tile).join('')}</span>`).join('')}</div>`
-    )
-    .join('');
-  return `<div class="qz-board">${rows}</div>`;
-}
-function drawQuiz() {
   const box = $('#quiz');
   const { g, m, rec, set } = ui.quizOpen ? qCtx() : {};
+  syncBgm(rec, set);
   if (!m) {
     box.innerHTML = '';
     return;
@@ -4452,14 +4166,12 @@ function drawQuiz() {
     const used = new Set(allSets(g).map((s) => s.cat)),
       no = (rec?.sets.length || 0) + 1,
       last = rec && set;
-    const rules = `<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
     const head = last
       ? `<div class="qz-big">🏆 ${names[rec.teams.indexOf(setWinner(rec, set))]} ${no - 1}판 승리!</div><div class="qz-rank">${setRows(rec, names)}</div>`
-      : vs + rules;
-    const cats = `<div class="qz-cats">${QUIZ.map((c) => `<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
-  ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}`;
+      : `${vs}<div class="qz-rule"><p>🎯 한 판은 <b>5문제</b>를 먼저 맞힌 팀이 이겨요</p><p>🏆 <b>3판 2선승제</b>로 이긴 팀이 다음 라운드로</p><p>🎲 판마다 카테고리를 <b>무작위</b>로 뽑아요. 이번 게임에서 나온 카테고리는 다시 안 나와요</p></div>`;
     box.innerHTML = `<div class="qz">${top}<div class="qz-main"><div class="qz-cat">워크샵 대전 · ${no}판</div>${head}
-  ${cats}
+  <div class="qz-cats">${QUIZ.map((c, i) => `${i === Math.ceil(QUIZ.length / 2) ? '<span class="qz-br"></span>' : ''}<span class="pl ${used.has(c.name) ? 'used' : ''}"><span class="key">${c.no}</span>${esc(c.name)}</span>`).join('')}</div>
+  ${last ? '' : '<div class="qz-note">👀 관전 포인트: 오답으로 터지는 드립과 티키타카, 단종된 제품과 긴 상품명의 반전!</div>'}
   <button class="pbtn lg go" data-a="qDraw">🎲 ${no}판 카테고리 뽑기<kbd>Enter</kbd></button></div></div>`;
     return;
   }
@@ -4471,34 +4183,75 @@ function drawQuiz() {
     return;
   }
   const item = set.queue[set.idx],
-    ref = QUIZ_REF.get(item),
-    score = setScore(rec, set);
-  const label = `${esc(set.cat)} 편 · ${letterCount(item)}글자`;
+    ref = quizItem(set.cat, item),
+    score = setScore(rec, set),
+    story = scoreStory(rec, set),
+    mood = moodOf(story),
+    hints = hintList(ref),
+    used = hintCount(set),
+    lines = item.split('/'),
+    total = letterCount(item);
+  const perRow = Math.max(
+    ...lines.map((l) => Math.min([...l].length, Math.max(12, ...l.split(' ').map((w) => [...w].length))))
+  );
+  const size = Math.round(
+    Math.max(44, Math.min(150, (Math.min(innerWidth, 1400) * 0.84) / (perRow * 1.2), (innerHeight * 0.16) / Math.max(1, lines.length * 0.75)))
+  );
+  const labels = lines.length > 1 ? set.cat.split('-') : [];
+  let li = 0;
+  const tiles = lines
+    .map(
+      (l, n) =>
+        `<div class="qz-line">${labels[n] ? `<span class="qz-ll">${esc(labels[n])}</span>` : ''}${l
+          .split(' ')
+          .map(
+            (w) =>
+              `<span class="qz-word">${[...w]
+                .map((ch) => {
+                  const k = li++;
+                  return `<span class="qz-tile ${set.revealed ? 'rev' : ''}" style="--d:${k * 45}ms">${esc(set.revealed ? ch : cho(ch))}</span>`;
+                })
+                .join('')}</span>`
+          )
+          .join('')}</div>`
+    )
+    .join('');
   const thisWin = set.revealed ? set.winners.find((w) => w.qi === set.idx) : null;
   const line = thisWin
     ? `🎉 <b>${esc(entName(g, thisWin.id))}</b> 정답!`
     : set.revealed
-      ? '😭 아무도 못 맞혔어요'
-      : '정답을 아는 팀은 손을 들어주세요!';
-  const ends = !!setWinner(rec, set);
+      ? esc(passLine(set))
+      : casterLine(mood, story, names, set);
+  const ends = !!setWinner(rec, set),
+    max = hints.length;
   const ctrl = set.revealed
     ? `<button class="pbtn lg go" data-a="qNext">${ends ? '🏆 판 결과 보기' : '다음 문제 →'}<kbd>Enter</kbd></button>`
-    : `<button class="pbtn" data-a="qHint" ${hintsLeft(set) <= 0 ? 'disabled' : ''}>💡 힌트 공개 <small>남은 ${hintsLeft(set)}</small><kbd>H</kbd></button><button class="pbtn" data-a="qPass">⏭ 넘어가기<kbd>P</kbd></button>`;
+    : `<button class="pbtn" data-a="qHint" ${used >= max ? 'disabled' : ''}>💡 힌트 공개 ${used}/${max}<kbd>H</kbd></button><button class="pbtn" data-a="qPass">⏭ 넘어가기<kbd>P</kbd></button>`;
   const players = rec.teams
     .map(
       (id, i) =>
         `<button class="pl ${thisWin?.id === id ? 'ch' : ''}" data-a="qCh" data-i="${i}" ${set.revealed ? 'disabled' : ''}><span class="key">${i + 1}</span><span class="pn">${names[i]}</span><span class="sc">${score[i]}</span></button>`
     )
     .join('');
-  box.innerHTML = `<div class="qz">${top}${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}<div class="qz-main">
-  <div class="qz-cat">${label}</div>${ref ? `<div class="qz-code">정답표 ${ref.cat.no}-${ref.no}</div>` : ''}
-  <div class="qz-prize">${line}</div>
-  ${set.hint ? `<div class="qz-hint">💡 ${hintList(set).slice(0, set.hint).map((h, i) => `<span><b>${i + 1}</b>${esc(h)}</span>`).join("")}</div>` : ""}
-  ${choBoard(set, item)}
+  const code = set.codes?.[set.queue.indexOf(item)];
+  // 왼쪽은 사회자 멘트, 오른쪽은 지금 분위기 리액션이에요. 리액션은 분위기가 바뀌거나 사건(역전 등)이 날 때 튀어나와요.
+  const pass = ui.qMoodFlash === 'pass',
+    react = pass ? `😱 ${passStreak(set)}연속 패스!` : mood.text(story, names);
+  const reaction = react ? `<div class="qz-react ${ui.qMoodFlash ? (pass ? 'pop now' : 'pop') : ''}">${react}</div>` : '';
+  box.innerHTML = `<div class="qz m-${mood.key}">${top}${ui.qStamp ? `<div class="stamp o">딩동댕!</div>` : ''}<div class="qz-stage">
+  <aside class="qz-side l"><div class="qz-prize"><span class="qz-mc">🎤 사회자</span>${line}</div></aside><div class="qz-main">
+  <div class="qz-cat">${esc(set.cat)} 편 · ${total}글자</div>${code ? `<div class="qz-code">정답표 ${quizCat(set.cat)?.no}번 ${esc(set.cat)} · ${code}</div>` : ''}
+  ${used ? `<ol class="qz-hints">${hints
+    .slice(0, used)
+    .map((h, i) => `<li class="${i === used - 1 ? 'new' : ''}"><b>${i + 1}</b>${esc(h)}</li>`)
+    .join('')}</ol>` : ''}
+  <div class="qz-board"><div class="qz-tiles ${ui.qAnim ? 'anim' : ''}" style="--s:${size}px">${tiles}</div></div>
   <div class="qz-ctrl">${ctrl}</div></div>
+  <aside class="qz-side r">${reaction}</aside></div>
   <div class="qz-foot"><div class="qz-foot-t">맞힌 팀을 누르거나 숫자 키 1, 2를 누르면 정답 처리하고 1점을 줘요</div><div class="qz-players">${players}</div></div></div>`;
   ui.qAnim = false;
   ui.qStamp = null;
+  ui.qMoodFlash = null;
 }
 
 /* ===== 14-data.js ===== */
@@ -4542,7 +4295,7 @@ $('#importFile').addEventListener('change', (e) => {
 const A = {
   tab: (el) => {
     S.tab = el.dataset.v;
-    if (S.tab !== 'games') ui.gameId = null;
+    ui.gameId = null;
     save();
     scrollTo(0, 0);
   },
@@ -4552,7 +4305,7 @@ const A = {
     renderQuiz();
     if (S.sound) sfxDing();
   },
-  lspeed: (el) => {
+  dspeed: (el) => {
     S.drawSpeed = el.dataset.v;
     sfxClick();
     save();
@@ -4696,6 +4449,7 @@ const A = {
     if (!teamCheck().ok || L.some((x) => !x)) return;
     S.teams = L.map((lid, i) => ({ id: uid(), name: '', leaderId: lid, members: [] }));
     S.draw.pool = S.participants.map((p) => p.id).filter((id) => !L.includes(id));
+    S.draw.round = 0;
     S.draw.status = S.draw.pool.length ? 'drawing' : 'naming';
     S.lucky = defaultState().lucky;
     assignLuckyNums(S.participants.map((p) => p.id));
@@ -4704,8 +4458,8 @@ const A = {
     save();
     scrollTo(0, 0);
   },
-  lottoPick: () => runPick(false),
-  lottoAll: () => runAll(),
+  round: () => runRound(false),
+  roundAll: () => runAll(),
   toNaming: () => {
     S.draw.status = 'naming';
     save();
@@ -4743,7 +4497,7 @@ const A = {
       '다시 하기',
       () => {
         S.teams = [];
-        S.draw = { ...S.draw, status: 'setup', pool: [] };
+        S.draw = { ...S.draw, status: 'setup', pool: [], round: 0 };
         ui.lotto = null;
         save();
       }
@@ -4776,7 +4530,7 @@ const A = {
   newGame: () => openEditor(null),
   openGame: (el) => {
     ui.gameId = el.dataset.id;
-    S.tab = 'games';
+    S.tab = gameTab(S.games.find((g) => g.id === ui.gameId).mode);
     save();
     scrollTo(0, 0);
   },

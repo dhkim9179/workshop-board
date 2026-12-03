@@ -46,7 +46,20 @@ fs.writeFileSync(path.join(out, 'index.html'), html);
 const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
 console.log(`✔ dist/index.html 생성 (${kb} KB · CSS ${styles.length}개 · JS ${scripts.length}개)`);
 
-const bankCode = scripts.find((f) => f.name.includes('quiz-bank')).code;
-const quiz = new Function(`${bankCode}\nreturn { catalog: QUIZ, cho };`)();
-fs.writeFileSync(path.join(out, '사회자-정답표.html'), require('./answer-sheet')(quiz));
+// 정답표는 앱과 같은 문제 은행·세트 코드로 만들어서 번호가 늘 맞아요.
+const quizCode = scripts
+  .filter((f) => /^11-quiz-(bank|sets)\.js$/.test(f.name))
+  .map((f) => f.code)
+  .join('\n');
+const quiz = new Function(`${quizCode}\nreturn { catalog: QUIZ, sets: QUIZ_SETS, cho, makeSets };`)();
+const { quizSheet, relaySheet } = require('./answer-sheet');
+fs.writeFileSync(path.join(out, '사회자-정답표.html'), quizSheet(quiz));
 console.log(`✔ dist/사회자-정답표.html 생성 (카테고리 ${quiz.catalog.length}개)`);
+
+const words = fs
+  .readFileSync(path.join(src, 'relay-words.txt'), 'utf8')
+  .split(/\r?\n/)
+  .map((w) => w.trim())
+  .filter(Boolean);
+fs.writeFileSync(path.join(out, '이어말하기-정답표.html'), relaySheet({ sets: quiz.makeSets(words, '이어말하기') }));
+console.log(`✔ dist/이어말하기-정답표.html 생성 (단어 ${words.length}개)`);

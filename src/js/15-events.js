@@ -2,7 +2,7 @@
 const A = {
   tab: (el) => {
     S.tab = el.dataset.v;
-    if (S.tab !== 'games') ui.gameId = null;
+    ui.gameId = null;
     save();
     scrollTo(0, 0);
   },
@@ -12,7 +12,7 @@ const A = {
     renderQuiz();
     if (S.sound) sfxDing();
   },
-  lspeed: (el) => {
+  dspeed: (el) => {
     S.drawSpeed = el.dataset.v;
     sfxClick();
     save();
@@ -203,6 +203,8 @@ const A = {
       '다시 하기',
       () => {
         S.teams = [];
+        S.draw = { ...S.draw, status: 'setup', pool: [], round: 0 };
+        ui.lotto = null;
         S.draw = { ...S.draw, status: 'setup', pool: [] };
         ui.lotto = null;
         save();
@@ -236,7 +238,7 @@ const A = {
   newGame: () => openEditor(null),
   openGame: (el) => {
     ui.gameId = el.dataset.id;
-    S.tab = 'games';
+    S.tab = gameTab(S.games.find((g) => g.id === ui.gameId).mode);
     save();
     scrollTo(0, 0);
   },

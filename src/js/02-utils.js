@@ -16,3 +16,4 @@ const shuffle = (a) => {
 };
 const color = (i) => COLORS[i % COLORS.length];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
